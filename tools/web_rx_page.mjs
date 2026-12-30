@@ -46,7 +46,8 @@
 // téléchargement, voie téléchargement sur un appareil mobile et sur un écran tactile seul
 // simulés ; « Arrêter »
 // tenu 100 ms, 20 fois ; arrêt et onglet masqué pendant l'ouverture de la caméra ; onglet
-// masqué ; élément retiré puis réinséré ; fichier trop gros ; trois chemins de repli forcés ;
+// masqué ; élément retiré puis réinséré ; fichier trop gros ; trois chemins de repli forcés ; réglages
+// d'une webcam simulée (pose, gain, refus, abandon, rétablissement avant extinction ; le reste dans tools/web_rx_webcam.mjs) ;
 // « Refuser » gardé d'une session à l'autre ; caméra refusée ; Worker tué (surveillance) ;
 // caméra interdite par le site ; politique longue ; page comme celle du site à 390 px ; aucune
 // violation de la politique, aucune erreur de console, aucune requête réseau après le chargement.
@@ -188,8 +189,13 @@ const proc = spawn(nav, ["--headless=new", "--remote-debugging-port=0", `--user-
   ...(info.contenu ? [] : ["--disable-background-networking"]), "--lang=fr-FR", "--use-fake-device-for-media-stream",
   `--use-file-for-fake-video-capture=${resolve(video)}`,
   ...(info.contenu ? [`--host-resolver-rules=MAP *.exampie.test 127.0.0.1:${cible.address().port}, MAP * 127.0.0.1:${serveur.address().port}`] : []),
-  "--autoplay-policy=no-user-gesture-required", "--window-size=1000,900", "about:blank"],
+  // Sans "--disable-gpu", le service de capture de Chrome plante parfois sur ce poste (voir web_rx_webcam.mjs).
+  "--disable-gpu", "--autoplay-policy=no-user-gesture-required", "--window-size=1000,900", "about:blank"],
 { stdio: ["ignore", "ignore", "pipe"] });
+// Services de Chrome plantés (capture vidéo, réseau) : vus sur un poste à court de mémoire, cités au bilan. Un
+// contrôle qui échoue alors est à rejouer, il ne dit rien du composant.
+const plantages = [];
+proc.stderr.on("data", (d) => { for (const l of String(d).split("\n")) if (/service.*crash|crash.*service/i.test(l)) plantages.push(l.trim().slice(0, 160)); });
 const wsUrl = await new Promise((res, rej) => {
   let tampon = "";
   const t = setTimeout(() => rej(new Error("DevTools : pas d'adresse")), 20000);
@@ -250,7 +256,7 @@ try {
     const g = navigator.mediaDevices && navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     window.__gumDelay = 0;
     if (g) navigator.mediaDevices.getUserMedia = async (c) => { window.__gum += 1; const st = await g(c);
-      if (window.__gumDelay) await new Promise(r => setTimeout(r, window.__gumDelay)); window.__streams.push(st); return st; };
+      if (window.__gumDelay) await new Promise(r => setTimeout(r, window.__gumDelay)); if (window.__webcam) window.__webcam.poser(st.getVideoTracks()[0]); window.__streams.push(st); return st; };
     window.__events = [];
     for (const t of ['vorqalux-state','vorqalux-camera','vorqalux-question','vorqalux-progress','vorqalux-file','vorqalux-error'])
       document.addEventListener(t, e => window.__events.push([t, e.type === 'vorqalux-file' ? { ...e.detail, blob: e.detail.blob && e.detail.blob.size } : e.detail]));
@@ -315,12 +321,12 @@ try {
       rootLang: sr.querySelector(".root").lang, htmlLang: document.documentElement.getAttribute("lang"),
       adopted: sr.adoptedStyleSheets.length, secure: isSecureContext,
       prive: ["_openCamera", "_answer", "_save", "_another"].filter(k => k in el),
-      panelBg: getComputedStyle(sr.querySelector(".panel")).backgroundColor,
+      panelBg: getComputedStyle(el).backgroundColor,
       ecran: document.title + " " + sr.querySelector(".root").textContent };
   })()`);
   controle(r1.state === "idle" && r1.inWorker && r1.maxBytes === 33554432 && r1.gum === 0 && r1.secure,
     `chargement : état ${r1.state}, moteur dans un Worker ${r1.inWorker}, taille maximale ${r1.maxBytes} octets, caméra demandée ${r1.gum} fois, contexte sûr ${r1.secure}, bouton « ${r1.button} »`);
-  controle(r1.adopted === 1 && r1.panelBg === "rgb(21, 23, 28)", `style appliqué sous la politique sans 'unsafe-inline' (feuille construite ${r1.adopted}, fond ${r1.panelBg})`);
+  controle(r1.adopted === 1 && r1.panelBg === "rgb(7, 24, 39)", `style appliqué sous la politique sans 'unsafe-inline' (feuille construite ${r1.adopted}, fond ${r1.panelBg})`);
   controle(r1.title === "Recevoir un fichier" && r1.rootLang === "fr" && r1.htmlLang === null,
     `langue : page sans attribut lang, navigateur fr-FR : « ${r1.title} », lang="${r1.rootLang}" posé dans le composant`);
   const avis = readFileSync(join(dist, "vorqalux-receiver-notice.txt"), "utf8").split(/\r?\n/);
@@ -658,6 +664,7 @@ try {
   const t3 = Date.now();
   await cliquer("open");
   const eq = await attendreEtat(["question", "error", "denied"], 60000);
+  if (eq !== "question") throw new Error(`aucune question : état ${eq}, ${await ev(`JSON.stringify(${EL}._message)`)}`);
   const q = await ev(`(async () => { const el = ${EL}; const sr = el.shadowRoot;
     const acc = sr.querySelector('[data-act="accept"]');
     const out = { q: el._status.question, storage: el._status.storage_bytes, text: sr.querySelector(".panel").textContent,
@@ -685,7 +692,17 @@ try {
   controle(r3b.focus && r3b.changes === 0 && r3b.enabled,
     `pendant 3 s de question : panneau jamais reconstruit (${r3b.changes} changement), focus clavier gardé sur « Refuser » (${r3b.focus})`);
   await cliquer("accept", 150);
+  // Aperçu et qualité de lecture pendant la réception, relevés à chaque image affichée.
+  await ev(`(() => { const el = ${EL}, sr = el.shadowRoot; window.__vue = { miroir: new Set(), lecture: [] };
+    const pas = () => { if (el.state === "receiving") { window.__vue.miroir.add(getComputedStyle(sr.querySelector("video")).transform);
+      const p = sr.querySelector(".read"), l = p.hidden ? "(caché)" : p.textContent; if (window.__vue.lecture.at(-1) !== l) window.__vue.lecture.push(l); }
+      if (el.state === "receiving" || el.state === "question") requestAnimationFrame(pas); }; pas(); })()`);
   const er = await attendreEtat(["received", "error"], 120000);
+  const vue3 = await ev(`({ miroir: [...window.__vue.miroir], lecture: window.__vue.lecture })`);
+  controle(vue3.miroir.join() === "matrix(-1, 0, 0, 1, 0, 0)" && er === "received",
+    `aperçu en miroir pendant toute la réception (${vue3.miroir.join(" ; ")}), fichier reçu quand même : les images décodées ne sont pas retournées`);
+  controle(vue3.lecture.includes("Lecture : bonne") && vue3.lecture.every((l) => l === "" || l === "Lecture : bonne"),
+    `qualité de lecture sous l'aperçu, vidéo nette : ${JSON.stringify(vue3.lecture)}`);
   const r3 = await ev(`(async () => { const el = ${EL}; const f = el.file;
     const sha = f ? [...new Uint8Array(await crypto.subtle.digest("SHA-256", await f.arrayBuffer()))].map(b => b.toString(16).padStart(2, "0")).join("") : null;
     const d = el.diagnostics;
@@ -1378,6 +1395,94 @@ try {
     }
     await ev(`${EL}.removeAttribute("frame-path"); ${EL}.reset()`);
 
+    // 12 ter. Miroir selon la caméra (facingMode SIMULÉ sur la piste de la fausse caméra) : l'image seule est
+    // retournée ; cadre symétrique, consigne lisible.
+    {
+      const vues = [];
+      for (const f of ["user", "environment", null]) {
+        await ev(`(() => { const p = MediaStreamTrack.prototype; window.__gs = window.__gs || p.getSettings; const v = ${JSON.stringify(f)};
+          p.getSettings = function () { const s = { ...window.__gs.call(this) }; if (v) s.facingMode = v; else delete s.facingMode; return s; }; })()`);
+        await cliquer("open");
+        const e = await attendreEtat(["question", "error"], 60000);
+        vues.push(await ev(`(() => { const sr = ${EL}.shadowRoot, t = (q) => getComputedStyle(sr.querySelector(q)).transform;
+          const c = sr.querySelector(".frame").getBoundingClientRect(), z = sr.querySelector(".stage").getBoundingClientRect();
+          return { e: "${e}", video: t("video"), cadre: t(".frame"), consigne: t(".aim"), ecart: Math.abs((c.left - z.left) - (z.right - c.right)) }; })()`));
+        await cliquer("stop");
+        await ev(`${EL}.reset()`);
+      }
+      await ev(`MediaStreamTrack.prototype.getSettings = window.__gs`);
+      const m = vues.map((v) => v.video.startsWith("matrix(-1"));
+      controle(vues.every((v) => v.e === "question" && v.cadre === "none" && !v.consigne.startsWith("matrix(-1") && v.ecart < 1) && m.join() === "true,false,true",
+        `aperçu en miroir : caméra frontale ${m[0]}, arrière ${m[1]}, sans indication sur un ordinateur ${m[2]} ; question atteinte à chaque fois, consigne non retournée, cadre centré`);
+    }
+
+    // 12 bis. Réglages d'une webcam SIMULÉE : plages relevées par le propriétaire le 2026-12-30 (Chrome sous
+    // Windows), posées sur la piste de la fausse caméra ; l'image ne change pas. Accroche réelle, sur la vidéo ; les
+    // autres passages (page masquée, mémoire, caméra muette) sont dans tools/web_rx_webcam.mjs.
+    {
+      await ev(`(() => {
+        window.__uad = Object.getOwnPropertyDescriptor(Navigator.prototype, "userAgentData");
+        Object.defineProperty(navigator, "userAgentData", { value: { mobile: false, platform: "Windows" }, configurable: true });
+        window.__webcam = { journal: [], refuser: () => false, poser(tr) {
+          const w = this; w.journal = [];
+          w.etat = { exposureMode: "continuous", exposureTime: 156.25, exposureCompensation: 64, whiteBalanceMode: "continuous", colorTemperature: 4600 };
+          const caps = tr.getCapabilities.bind(tr), set = tr.getSettings.bind(tr), stop = tr.stop.bind(tr);
+          tr.getCapabilities = () => ({ ...caps(), exposureMode: ["continuous", "manual"], exposureTime: { min: 39.0625, max: 10000, step: 39.0625 },
+            exposureCompensation: { min: 0, max: 128, step: 1 }, whiteBalanceMode: ["continuous", "manual"], colorTemperature: { min: 2800, max: 6500, step: 10 } });
+          tr.getSettings = () => ({ ...set(), ...w.etat });
+          tr.applyConstraints = async (c) => { const a = c.advanced[0];
+            if (tr.readyState !== "live") throw new DOMException("piste éteinte", "InvalidStateError");
+            await new Promise(r => setTimeout(r, 20));
+            if (w.refuser(a)) { w.journal.push("refus " + JSON.stringify(a)); throw new DOMException("refus simulé", "OverconstrainedError"); }
+            // L'automatisme rendu reprend sa pose.
+            Object.assign(w.etat, a, a.exposureMode === "continuous" ? { exposureTime: 156.25 } : {}); w.journal.push(JSON.stringify(a)); };
+          tr.stop = () => { if (tr.readyState === "live") w.journal.push("éteinte"); stop(); };
+        } };
+      })()`);
+      const POSE = '{"exposureMode":"manual","exposureTime":78.125}';
+      const GAIN = '{"exposureCompensation":128}';
+      const BLANCS = '{"whiteBalanceMode":"manual","colorTemperature":4600}';
+      const RENDU = '{"exposureMode":"continuous","exposureCompensation":64,"whiteBalanceMode":"continuous"}';
+      /** Ouvre, attend la question et `n` lignes au journal, arrête, attend l'extinction. */
+      const essai = async (avant, n) => {
+        await ev(`${EL}.reset(); ${avant}`);
+        await cliquer("open");
+        await attendreEtat(["question", "error"], 60000);
+        return ev(`(async () => { const el = ${EL}, w = window.__webcam; const tr = window.__streams.at(-1).getVideoTracks()[0];
+          const jusqua = async (f, ms) => { const fin = performance.now() + ms; while (!f() && performance.now() < fin) await new Promise(r => setTimeout(r, 10)); };
+          await jusqua(() => w.journal.length >= ${n}, 8000); await new Promise(r => setTimeout(r, 200));
+          const pendant = [...w.journal]; const regles = { ...w.etat };
+          const t0 = performance.now(); el.stop(); const etat = el.state;
+          await jusqua(() => tr.readyState === "ended", 3000);
+          return { pendant, regles, etat, ms: Math.round(performance.now() - t0), piste: tr.readyState, fin: w.journal.slice(pendant.length), apres: { ...w.etat }, d: el.diagnostics.camera.locks }; })()`, 80000);
+      };
+      const w1 = await essai("", 3);
+      controle(JSON.stringify(w1.pendant) === JSON.stringify([POSE, GAIN, BLANCS]) && w1.d.webcam.exposureTime === 78.125 && w1.d.before.exposureCompensation === 64,
+        `webcam simulée, écran accroché : pose de 7,8 ms, gain au maximum, blancs figés (${w1.pendant.join(" ; ")})`);
+      controle(w1.etat === "stopped" && JSON.stringify(w1.fin) === JSON.stringify([RENDU, "éteinte"]) && w1.apres.exposureMode === "continuous" && w1.apres.exposureCompensation === 64 && w1.piste === "ended",
+        `« Arrêter » : réglages rendus d'un seul appel, PUIS caméra éteinte, en ${w1.ms} ms (${w1.fin.join(" ; ")})`);
+      const w2 = await essai("window.__webcam.refuser = (a) => a.exposureTime === 78.125 || Object.values(a).filter((v) => v === 'continuous').length > 1;", 4);
+      controle(w2.pendant[0] === `refus ${POSE}` && w2.pendant[1] === '{"exposureMode":"continuous"}' && w2.pendant[2] === '{"exposureMode":"manual","exposureTime":156.25}' && !w2.pendant.includes(GAIN)
+        && w2.fin.length === 4 && w2.fin[0].startsWith("refus") && w2.fin.at(-1) === "éteinte" && w2.apres.exposureMode === "continuous" && w2.apres.whiteBalanceMode === "continuous",
+        `pose refusée : origine redemandée (le refus peut avoir eu un effet), pose courante figée, gain laissé ; rendus un par un, puis caméra éteinte (${[...w2.pendant, ...w2.fin].join(" ; ")})`);
+      // Écran perdu deux fois juste après la pose et le gain de webcam : abandonnés (états remis au composant).
+      await ev(`window.__webcam.refuser = () => false; ${EL}.reset()`);
+      await cliquer("open");
+      await attendreEtat(["question", "error"], 60000);
+      const w6 = await ev(`(async () => { const el = ${EL}, w = window.__webcam; const pause = (ms) => new Promise(r => setTimeout(r, ms));
+        const vrai = el._worker.onmessage; let accroche = true;
+        el._worker.onmessage = (e) => { if (e.data.status) e.data.status.locked_recently = accroche; vrai(e); };
+        for (let i = 0; i < 2; i += 1) { accroche = true; await pause(2000); accroche = false; await pause(3600); }
+        accroche = true; await pause(2000);
+        el._worker.onmessage = vrai; const out = { journal: [...w.journal], events: el.diagnostics.camera.locks.events, samples: el.diagnostics.samples };
+        el.stop(); return out; })()`, 40000);
+      controle(w6.journal.filter((l) => l === POSE).length === 2 && w6.journal.at(-2) === '{"exposureMode":"manual","exposureTime":156.25}' && w6.events.some((e) => /abandonnés/.test(e)),
+        `écran perdu deux fois juste après ces réglages : abandonnés, l'automatisme est figé ensuite (${w6.journal.length} appels)`);
+      controle(w6.samples.rows.length >= 1 && w6.samples.rows.every((l) => l.split(" ").length === w6.samples.columns.split(" ").length),
+        `relevé périodique du diagnostic : « ${w6.samples.columns} » : ${w6.samples.rows.join(" | ")}`);
+      await ev(`${EL}.reset(); window.__webcam = null; delete navigator.userAgentData;`);
+    }
+
     // 13. « Refuser » : plus proposé tant que la page reste ouverte, même dans une nouvelle session.
     await cliquer("open");
     await attendreEtat(["question"], 60000);
@@ -1476,6 +1581,68 @@ try {
       `page comme celle du site (/demo/vorqalux-receiver.js, élément dans le flux, ${r19.h} px de haut, 390 px de large) : moteur dans un Worker, « ${r19.title} », question atteinte (${e19}), aucune violation`);
     controle(r19b.acts.includes("stop") && r19b.acts.includes("accept") && r19b.over === 0,
       `à 390 px pendant la question : boutons ${JSON.stringify(r19b.acts)}, « Arrêter » présent, recouvrement ${r19b.over} px²`);
+
+    // 20. Présentation : hauteur du contenu, aucun défilement intérieur (sauf le texte du diagnostic), action principale
+    // unique et dans la fenêtre, rien qui bouge quand l'étape change ou qu'un message paraît.
+    for (const [L, H, mobile] of [[1366, 647, false], [390, 844, true]]) {
+      await s("Emulation.setDeviceMetricsOverride", { width: L, height: H, deviceScaleFactor: 1, mobile });
+      await s("Page.navigate", { url: `${origine}/site/recevoir.html` });
+      await ev(`(async () => { for (let i = 0; i < 200 && document.readyState !== "complete"; i++) await new Promise(r => setTimeout(r, 25));
+        await customElements.whenDefined("vorqalux-receiver"); await ${EL}._ensureEngine(); })()`);
+      const vues = [];
+      const voir = async (nom) => vues.push(await ev(`(() => { const el = ${EL}, sr = el.shadowRoot; ${EL}.scrollIntoView({ block: "start" });
+        const vu = (n) => n.checkVisibility({ contentVisibilityAuto: true }); const z = el.getBoundingClientRect();
+        const bs = [...sr.querySelectorAll("button")].filter(vu); const fort = bs.filter((b) => !b.classList.length), q = (fort[0] || sr.querySelector(".stop")).getBoundingClientRect();
+        return { nom: "${nom}", etat: el.state, h: Math.round(z.height), forts: fort.length, dedans: q.top >= 0 && q.bottom <= innerHeight, y: Math.round(q.top - z.top), apercu: Math.round(sr.querySelector(".stage").getBoundingClientRect().height),
+          stop: vu(sr.querySelector(".stop")) ? Math.round(sr.querySelector(".stop").getBoundingClientRect().top - z.top) : null, large: document.documentElement.scrollWidth <= innerWidth,
+          defile: [...sr.querySelectorAll("*")].filter((n) => vu(n) && /auto|scroll/.test(getComputedStyle(n).overflowY)).map((n) => n.localName) }; })()`));
+      await voir("avant");
+      await ev(`(() => { const el = ${EL}; el._message = { text: "Un message qui paraît après coup.", err: true }; el._debt = true; el._render(); })()`);
+      await voir("message");
+      await ev(`(() => { const el = ${EL}; el._message = null; el._debt = false; el._render(); })()`);
+      await cliquer("open");
+      await attendreEtat(["searching", "question"], 30000);
+      await voir("camera");
+      await attendreEtat(["question", "error"], 60000);
+      await voir("question");
+      await cliquer("accept", 0, 900);
+      await attendreEtat(["receiving", "received"], 20000);
+      await voir("reception");
+      await attendreEtat(["received", "error"], 120000);
+      await voir("recu");
+      await ev(`${EL}.shadowRoot.querySelector("summary").click()`);
+      await voir("diagnostic");
+      const parNom = Object.fromEntries(vues.map((v) => [v.nom, v])); const live = vues.filter((v) => v.stop !== null);
+      const suite20 = ["avant", "camera", "question", "reception"].map((n) => parNom[n].h);
+      controle(vues.every((v) => v.large && v.dedans && v.forts <= 1 && v.defile.join() === (v.nom === "diagnostic" ? "pre" : "")) && new Set(vues.map((v) => v.apercu)).size === 1
+        && new Set(live.map((v) => v.stop)).size === 1 && parNom.avant.y === parNom.message.y && Math.max(...suite20) - Math.min(...suite20) <= 2,
+        `présentation à ${L} × ${H} : aucun défilement intérieur sauf le diagnostic ouvert, au plus une action principale, toujours dans la fenêtre ; aperçu ${parNom.avant.apercu} px partout, « Arrêter » immobile, `
+        + `bouton à la même place quand un message paraît (${parNom.avant.y} et ${parNom.message.y} px), hauteur ${suite20.join(", ")} px de l'ouverture à la réception ; ${vues.map((v) => `${v.nom} ${v.h}`).join(", ")}`);
+    }
+    // Texte long : replié dans la page, déplié à la demande, sans défilement intérieur.
+    const r20 = await ev(`(() => { const el = ${EL}, base = el._file; el._file = { ...base, delivered: { kind: "text", shown: "Une ligne assez longue pour être repliée. ".repeat(80), cut: false } };
+      el._renderKey = null; el._render(); const p = el.shadowRoot.querySelector(".panel"), t = p.querySelector(".text"), b = p.querySelector('[data-act="unfold"]');
+      const a = [t.clientHeight, b.hidden, b.textContent, b.getAttribute("aria-expanded")]; b.click(); const c = [t.clientHeight >= t.scrollHeight, b.textContent, b.getAttribute("aria-expanded")];
+      const o = getComputedStyle(t).overflowY; b.click(); return { a, c, o, fin: t.clientHeight, forts: [...p.querySelectorAll("button")].filter((x) => !x.classList.length).map((x) => x.dataset.act) }; })()`);
+    // Même texte, court en largeur, long une fois l'écran tourné ; hauteur fixée par la page ; conseil dit une fois ; lignes jetées du relevé.
+    const tourne = async (w) => { await s("Emulation.setDeviceMetricsOverride", { width: w, height: 740, deviceScaleFactor: 1, mobile: true });
+      return ev(`(async () => { await new Promise((r) => setTimeout(r, 300)); const p = ${EL}.shadowRoot.querySelector(".panel"), t = p.querySelector(".text"); return { coupe: t.scrollHeight > t.clientHeight + 1, bouton: !p.querySelector('[data-act="unfold"]').hidden }; })()`); };
+    await ev(`(() => { const el = ${EL}; el._file = { ...el._file, delivered: { kind: "text", shown: "Une ligne assez longue. ".repeat(14), cut: false } }; el._renderKey = null; el._render(); })()`);
+    const rot = [await tourne(740), await tourne(360), await tourne(740)];
+    controle(!rot[0].coupe && !rot[0].bouton && rot[1].coupe && rot[1].bouton && !rot[2].coupe && !rot[2].bouton,
+      `texte qui tient à 740 px de large et plus à 360 : « Tout afficher » paraît quand l'écran tourne, disparaît au retour (${JSON.stringify(rot)})`);
+    const r21 = await ev(`(async () => { const el = ${EL}, sr = el.shadowRoot;
+      const libre = el.getBoundingClientRect().height; el.style.height = "200px"; const bas = sr.querySelector("details").getBoundingClientRect().bottom - el.getBoundingClientRect().bottom; const fixe = el.getBoundingClientRect().height; el.style.height = "";
+      const live = sr.querySelector(".sr"), dits = [], mo = new MutationObserver(() => dits.push(live.textContent)); mo.observe(live, { childList: true });
+      const etat = el._state, st = el._status; el._state = "receiving"; el._farSaid = false; for (const n of ["far", "good", "far", "poor", "far"]) { el._gauge.level = n; el._render(); await 0; } mo.disconnect(); el._state = etat; el._gauge.reset(); el._render();
+      const d = el._diag, garde = d.samples; const l = (f) => ({ line: "x", sums: { type: "c6:0", frames: f, scale: f * f, clean: f, rms: 0, cells: f, agreeing: f } });
+      d.samples = [l(10), l(20), l(30), l(40)].filter((v, i) => i % 2 === 1); const lignes = el.diagnostics.samples.rows; d.samples = garde;
+      return { libre, fixe, bas, dits, lignes }; })()`);
+    controle(Math.abs(r21.fixe - r21.libre) < 1 && r21.bas <= 1, `hauteur de 200 px fixée par la page : l'élément garde celle de son contenu (${Math.round(r21.fixe)} px), rien ne passe sous la suite`);
+    controle(r21.dits.filter((t) => /Rapprochez la caméra/.test(t)).length === 1 && !r21.dits.some((t) => /Lecture : (bonne|moyenne|mauvaise)$/.test(t)), `conseil « Rapprochez » dit une seule fois aux lecteurs d'écran, les niveaux jamais (${JSON.stringify(r21.dits)})`);
+    controle(r21.lignes.join("|") === "x 20 0 1 0|x 60 0 1 0", `relevé éclairci : les moyennes couvrent tout l'intervalle depuis la ligne gardée d'avant (${r21.lignes.join(" | ")})`);
+    controle(!r20.a[1] && r20.a[2] === "Tout afficher" && r20.a[3] === "false" && r20.c[0] && r20.c[1] === "Réduire" && r20.c[2] === "true" && r20.o === "visible" && r20.fin === r20.a[0] && r20.forts.join() === "copy-received",
+      `texte long : replié (${r20.a[0]} px), « Tout afficher » puis « Réduire », aucun défilement intérieur ; « Copier » seule action principale`);
   }
   } // suite
   console.log(`navigateur ${nav} ; vidéo ${video} (${info.camera.join("x")}, trame ${info.frame.join("x")}, M ${info.module}, ${info.program})`);
@@ -1492,5 +1659,6 @@ try {
 }
 if (echecs > 0) code = 1;
 if (telechargementsEtrangers.size) console.log(`NOTE   téléchargements que la page n'a pas demandés, écartés : ${[...telechargementsEtrangers.values()].map((t) => `« ${t.nom} » (${t.url})`).join(", ")}`);
+if (plantages.length) console.log(`NOTE   services de Chrome plantés pendant le contrôle : ${plantages.join(" | ")}`);
 console.log(code === 0 ? "web_rx_page : tout passe ; code 0" : `web_rx_page : ${echecs} écart(s) ; code ${code}`);
 process.exit(code);

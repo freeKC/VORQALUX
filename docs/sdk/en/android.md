@@ -1,8 +1,8 @@
 # Android
 
-The Kotlin SDK, `com.vorqalux.sdk`, is a first draft: it sends and receives a file on a PC's JVM,
-and its AAR carries the native libraries for Android, but it has never run on a device and no app
-uses it yet. This page shows the code that works today, what is missing before an app can depend
+The Kotlin SDK, `com.vorqalux.sdk`, is a first draft: it sends and receives a file on a PC's JVM and,
+with the native libraries of its AAR, in a simulated transfer on one phone; it has never been used
+with a camera, and no app uses it yet. This page shows the code that works today, what is missing before an app can depend
 on it, and what the VORQALUX app itself uses in the meantime.
 
 [Overview](index.md) · [Rust](rust.md) · [C and C++](c-cpp.md) · Android · [Web](web.md) ·
@@ -12,11 +12,11 @@ on it, and what the VORQALUX app itself uses in the meantime.
 
 | | Emission | Reception |
 |---|---|---|
-| Kotlin SDK `com.vorqalux.sdk` (`apps/android/sdk`) | In progress: `VorqaluxSender`, tested on a PC's JVM | In progress: `VorqaluxReceiver`, tested on a PC's JVM |
+| Kotlin SDK `com.vorqalux.sdk` (`apps/android/sdk`) | In progress: `VorqaluxSender`, tested on a PC's JVM; simulated transfer on one phone | In progress: `VorqaluxReceiver`, tested on a PC's JVM; simulated transfer on one phone |
 | VORQALUX app (version 0.3.5, on Google Play since 2026-12-23) | Internal JNI bridge `libvq_ffi_tx.so`, class `com.vorqalux.receiver.tx.TxNative` | Internal JNI bridge `libvq_ffi.so`, class `com.vorqalux.receiver.core.NativeCore` |
 
 The SDK calls the same libraries as the C interface, `vorqalux_rx` and `vorqalux_tx`, through JNI,
-with the same experimental ABI 3.4 and the same error codes ([c-cpp.md](c-cpp.md)). The app's own
+with the same experimental ABI 3.5 and the same error codes ([c-cpp.md](c-cpp.md)). The app's own
 bridges are tied to its package names and will go once the app moves to the SDK.
 
 Since 2026-12-20, part of this binding belongs to the ABI of `vorqalux_rx`: the name of the
@@ -38,9 +38,11 @@ of `RxNative`. A signature change, even one made on both sides at once, therefor
 until the list is edited by hand, together with the ABI number and the changelog. `TxNative` has
 no frozen list. Versions 3.1 and 3.2 changed no function of `RxNative`; version 3.3
 (2026-12-28) adds one, `nativeClassifyDelivered`, and version 3.4 (same day) six: several cameras,
-device state and trace. The SDK asks for 3.4: it refuses an older library on
-first use, with a `VorqaluxException` whose code is `E_ABI_MISMATCH`. The shared handles are read in the code; `libvorqalux_rx.so` has been built for Android since 2026-12-27, but this project has not
-loaded it on a device yet.
+device state and trace. Version 3.5 (2026-12-30) adds none: the consent passed to `nativeOpen` accepts one more
+value. The SDK asks for 3.5: it refuses an older library on
+first use, with a `VorqaluxException` whose code is `E_ABI_MISMATCH`. The shared handles are
+read in the code; `libvorqalux_rx.so` has been built for Android since 2026-12-27, and loaded on one phone
+through `RxNative` only.
 
 ## What works today
 
@@ -83,28 +85,31 @@ Receiving a file. The camera is yours: `nextImage` returns a Y plane, `accept` a
 ```kotlin
 /**
  * Reçoit un fichier dans [store]. [nextImage] rend l'image suivante de la caméra, ou `null` pour
- * arrêter ; [accept] montre le nom et la taille et demande l'accord ; [received] reçoit le fichier
- * vérifié et son sens : fichier, texte ou lien.
+ * arrêter ; [accept] montre le nom et la taille et demande l'accord ; [receiving] montre la réception en
+ * cours, seul signe d'une reprise : [accept] n'est pas appelé pour un contenu déjà accepté ; [received]
+ * range ailleurs le fichier vérifié, dont le sens est fichier, texte ou lien.
  */
 fun receive(
     store: File,
     nextImage: () -> CameraImage?,
     accept: (VorqaluxReceiver.Offer) -> Boolean,
+    receiving: (VorqaluxReceiver.Progress) -> Unit,
     received: (File, DeliveredContent) -> Unit,
 ) {
-    VorqaluxReceiver.open(store, VorqaluxReceiver.Config(diskBudgetBytes = 1L shl 30)).use { rx ->
-        var offer: VorqaluxReceiver.Offer? = null
-        while (rx.progress().state != 6) { // 6 : VQRX_STATE_COMPLETE, fichier reçu et vérifié
-            val image = nextImage() ?: break
+    val done = VorqaluxReceiver.open(store, VorqaluxReceiver.Config(diskBudgetBytes = 1L shl 30)).use { rx ->
+        while (true) {
+            val progress = rx.progress()
+            if (progress.hasSession) receiving(progress)
+            if (progress.allVerified) break
+            val image = nextImage() ?: return
             rx.submitFrame(image.luma, image.width, image.height, image.rowStride, image.timestampNs)
-            if (offer == null) {
-                offer = rx.pendingOffer() ?: continue
-                if (!accept(offer)) return
-                rx.confirm(offer.sessionId) // rien n'est écrit avant
-            }
+            val offer = if (progress.hasSession) null else rx.pendingOffer()
+            if (offer != null) if (accept(offer)) rx.confirm(offer.sessionId) else return // rien n'est écrit avant
         }
-        if (rx.complete().passed) received(rx.finalFile()!!, rx.deliveredContent()!!)
+        rx.complete().also { if (it.passed) received(rx.finalFile()!!, rx.deliveredContent()!!) }
     }
+    // Rangé : sans cela, le même contenu revu serait aussitôt annoncé reçu, sans question.
+    if (done.passed) VorqaluxReceiver.deleteSession(store, done.sessionId)
 }
 ```
 
@@ -123,13 +128,13 @@ emission settings defined in the test class. The same step runs it.
         val prepared = tx.prepareBytes("source.bin", source)
         assertEquals(100_000L, prepared.fileSize)
         assertArrayEquals(sha256(source), prepared.fileSha256)
-        val info = tx.start(settings, VorqaluxSender.Surface(1280, 800, 120.0, label = "essai JVM"))
+        val info = tx.start(settings, VorqaluxSender.Surface(1280, 800, 120.0).apply { label = "essai JVM" })
         assertEquals(1280, info.frameWidth)
         assertEquals(6, info.hold)
         assertTrue(tx.startJson().startsWith("{"))
         val rx = VorqaluxReceiver.open(
             store,
-            VorqaluxReceiver.Config(diskBudgetBytes = 1L shl 30, advancedJson = """{"input_queue": 4096, "degrade": false}"""),
+            VorqaluxReceiver.Config(1L shl 30).apply { advancedJson = """{"input_queue": 4096, "degrade": false}""" },
         )
         val size = info.frameWidth * info.frameHeight
         var pending = ByteBuffer.allocateDirect(size)
@@ -202,20 +207,49 @@ cd apps/android
 VQ_SDK_NATIVE_DIR=<cargo target directory>/debug ./gradlew :sdk:testDebugUnitTest
 ```
 
+## Resume an interrupted reception
+
+A content the person has already accepted resumes without a new question as soon as the camera sees it
+again, even after the app was restarted, if you reopen the same folder. `pendingOffer` then returns
+nothing: `progress` tells that a reception is running, and `snapshotJson` holds the file name
+(`manifest`). Show it on screen, since nobody was asked: `receiving` does this in the example.
+
+This applies to the first content a reception sees, from `open` to `complete`. As soon as another one, even a
+new one, has been offered or received, a content already accepted is offered (`resumable`) and waits for
+`confirm`: nothing starts while your question is on screen. Without an answer it is not received, and `complete`
+always returns the file that has just finished. If the resume is impossible, the content is offered too, and
+`confirm` throws the error. Answer before `complete`: after it, `confirm` throws `E_INVALID_STATE`.
+
+Call `pause` when your app goes to the background: everything received is then written. Android may kill a process
+without notice. Without `pause` or `close`, verified chunks (256 KiB each) are kept, but what arrived for the others
+in about the last second may be missing: the sender gives it again. Nothing is kept before `confirm`. A phone that
+loses power was not tried.
+
+The same content means the same size, the same SHA-256 and the same name: a modified or renamed file is
+asked about, like any new content. The consent does not expire: it holds as long as the session is in the
+folder, to be kept in the private storage of the app. Not calling `confirm` erases nothing: the content resumes
+at the next reception. To forget a refused content, or once you have put the file away, close the receiver
+and call `deleteSession`. Otherwise the same content, seen again, is reported as received at once, and if you
+moved the published file, it can no longer be received.
+
+To ask at each resume, open with `Config(budget).apply { askBeforeResume = true }`. Tried on simulated images,
+on the JVM of a PC (`ResumeJvmTest`).
+
 ## Recognize a received text or link
 
 After `complete`, `deliveredContent` tells whether the published file is an ordinary file, a short
 text or a single link. The rule is the one of `vqrx_classify_delivered`
 ([c-cpp.md](c-cpp.md#recognize-a-received-text-or-link)): the SDK calls the same code and has no rule
-of its own. For a name and bytes you already hold, call `DeliveredContent.classify`.
+of its own. For a name and bytes you already hold, call `DeliveredContent.classify`. Keep the `else`
+branch: a later version may add a kind, to be handled as a file.
 
 <!-- snippet: apps/android/sdk/src/test/java/com/vorqalux/sdk/MinimalExamplesTest.kt#kotlin_content -->
 ```kotlin
 /** Ce qu'un écran montre : jamais le texte brut, l'hôte d'un lien avant son adresse. */
 fun describe(content: DeliveredContent): String = when (content) {
-    DeliveredContent.File -> "Fichier reçu"
     is DeliveredContent.Text -> "Texte reçu : ${content.display}" // « Copier » emploie content.text
     is DeliveredContent.Link -> "Lien reçu\n${content.host}\n${content.url}"
+    else -> "Fichier reçu" // DeliveredContent.File, ou un genre ajouté par une version suivante
 }
 
 /** Dans le geste « Ouvrir le lien », et nulle part ailleurs : [open] ne reçoit qu'une adresse revalidée. */
@@ -248,18 +282,23 @@ comes from. There are at most 8 sources, and source 0 exists as soon as the rece
 ```kotlin
 /** Ajoute une caméra qui filme le même écran ; bloquante. La source 0 est celle de `submitFrame`. */
 fun addCamera(rx: VorqaluxReceiver, source: Int) =
-    rx.declareSource(source, SourceSettings(frontThreads = 1, ldpcThreads = 1))
+    rx.declareSource(source, SourceSettings().apply { frontThreads = 1; ldpcThreads = 1 })
 
 /** Sur le fil de cette caméra ; pose et sensibilité inconnues : `null`. [generation] change à chaque réouverture. */
 fun onImage(rx: VorqaluxReceiver, source: Int, image: CameraImage, exposureNs: Long?, iso: Int?, generation: Long): SubmitOutcome =
     rx.submitSourceFrame(
         source, image.luma, image.width, image.height, image.rowStride,
-        timestampNs = image.timestampNs, exposureNs = exposureNs, iso = iso, generation = generation,
+        FrameInfo().apply {
+            timestampNs = image.timestampNs
+            this.exposureNs = exposureNs
+            this.iso = iso
+            this.generation = generation
+        },
     )
 ```
 
-A value the camera does not give is passed as `null`, never as -1: a negative value throws an exception, on
-the camera thread. The exposure and the sensitivity change nothing in the reception: you read them back in
+A value the camera does not give stays `null` in `FrameInfo`, never -1: a negative value throws an exception,
+on the camera thread. The exposure and the sensitivity change nothing in the reception: you read them back in
 `snapshotJson`. `droppedBefore` reports the images the camera lost, if your app counts them.
 
 `stopSource` stops a lost camera and loses nothing of what it brought; its next images return
@@ -304,14 +343,19 @@ dependencies limited to the Android system. The AAR,
 `sdk-release.aar`, in the folder `build/outputs/aar` of the module, holds the four files. Gradle
 refuses to build it if one of them is missing or if the sources have changed since they were built.
 
-These checks read the files. They do not say that the SDK works on a phone: no Android device or
-emulator has loaded these libraries yet.
+These checks read the files. A single phone has loaded these libraries, on 2026-12-30: a Galaxy S24+ (arm64-v8a,
+Android 17, 4,096-byte pages). A small test application, plain then shrunk by R8, passed 100,000 bytes from the
+sender to the receiver inside one process, with the right SHA-256, then resumed a closed reception. This is a simulation: no screen was filmed and no camera was used. x86_64 and 16 KiB pages were
+not tried.
 
 ## What is missing before an app can use it
 
-Nothing has been tried on a device, and nothing is published to a Maven repository: the AAR is
-built from the repository. The SDK captures no camera image and draws nothing: your app gives it
-the Y plane and draws the buffer. The minimum Android version declared by the module is API 26.
+No file has yet been received through a camera with this SDK, and nothing is published to a Maven repository:
+the AAR is built from the repository. A new Android project, outside the repository, compiles the examples of this page
+against that AAR (2026-12-30); it was not run. The AAR carries the third-party notices in `licenses/`: include
+them in the legal notices of your app. The SDK captures no camera image and draws nothing: your app gives it
+the Y plane and draws the buffer. Your app must compile with `compileSdk` 34 or later (tried with 34) and
+have a `minSdk` of at least API 26.
 
 ## Lessons from the app
 

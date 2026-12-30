@@ -99,7 +99,7 @@ concerned, resolved by a script in the revision that contains this directory; it
 | SC-1 | `docs/spec/DOSSIER.md`, l. 121<br>`docs/adr/0021-chiffrement-optionnel-par-code.md`, l. 33 |
 | SC-2 | `apps/android/app/src/main/java/com/vorqalux/receiver/start/PlainText.kt`, l. 279<br>`apps/desktop/src/plain.rs`, l. 58<br>`apps/ios/VORQALUX/Resources/en.lproj/Localizable.strings`, l. 86<br>`web/sender/vorqalux-sender.js`, l. 226 |
 | SC-3 | `docs/adr/0017-principe-general-de-normalisation.md`, l. 468<br>`web/sender/vorqalux-sender.js`, l. 1102<br>`web/sender/vorqalux-sender.js`, l. 626 |
-| UP-1 to UP-15 | `docs/adr/0023-designation-du-profil-universel-candidat.md`, sections 3 and 5; no code implements them |
+| UP-1 to UP-15 | `docs/adr/0023-designation-du-profil-universel-candidat.md`, sections 3, 5 and 13.5; format of the header, types and states, and rule of UP-10 and UP-11: `crates/vq-ff1/src/universal/`; no sender or receiver implements the others |
 
 ## D.2 By section: the files that prevail
 
@@ -123,7 +123,7 @@ concerned, resolved by a script in the revision that contains this directory; it
 | Annex B.6 Default settings | `crates/vorqalux-tx/src/runtime/host/settings.rs`<br>`apps/ios/VORQALUX/Logic/SendLogic.swift`<br>`crates/web-tx/src/reglages.rs`<br>`apps/desktop/src/fast_form.rs`<br>`apps/desktop/src/fast_args.rs` |
 | 9 Delivered content | `crates/rx/src/delivered.rs` |
 | 10 Registries | `docs/adr/0014-statut-experimental-identifiants-normatif.md` |
-| 16 Universal profile (candidate) | `docs/adr/0023-designation-du-profil-universel-candidat.md`<br>`docs/adr/0015-criteres-du-profil-universel.md`<br>`research/reports/data/profil_universel/candidat.py` |
+| 16 Universal profile (candidate) | `docs/adr/0023-designation-du-profil-universel-candidat.md`<br>`docs/adr/0015-criteres-du-profil-universel.md`<br>`research/reports/data/profil_universel/candidat.py`<br>`crates/vq-ff1/src/universal/` |
 | Annex B.1 Carousel | `crates/sched/src/fast.rs` |
 | Annex B.2 Order of the types | `crates/vq-ff1/src/program.rs` |
 | Annex B.3 Fitting the frame | `crates/vorqalux-tx/src/runtime/surface.rs` |

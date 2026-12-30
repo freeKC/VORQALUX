@@ -360,6 +360,22 @@ inexact, reste en l'état jusqu'à un commit dédié d'un lot qui touche `crates
 
 Aucune au 2026-12-06. Format d'une ligne : date ; espace ; valeur ; sens ; ADR et commit ; lot.
 
+Première attribution le 2026-12-30, pour le profil universel **candidat** (ADR 0023, § 5 ; ni qualifié, ni gelé, ni normatif). Toutes
+ces valeurs sont d'essai ou propres à ce candidat ; aucune valeur normative n'est attribuée, et `0x03` (octet 0) comme `0x01` (profil)
+restent seulement proposées. Commit : celui qui ajoute ces lignes et `crates/vq-ff1/src/universal/`.
+
+| Date | Espace | Valeur | Sens | ADR | Lot |
+|---|---|---|---|---|---|
+| 2026-12-30 | octet [0] du bandeau, plage expérimentale | `0xF2` | version de l'en-tête commun, valeur d'essai | 0023, § 5 | `IND-I3-00` |
+| 2026-12-30 | identifiant de profil (octet [1] de l'en-tête commun ; espace nouveau, plage expérimentale `0xC0` à `0xDF`) | `0xC0` | profil universel, révision 1, candidat ; valeur d'essai | 0023, § 5 | `IND-I3-00` |
+| 2026-12-30 | numéro de type du profil `0xC0` (espace nouveau) | `0x01`, `0x02`, `0x03`, `0x10`, `0x11`, `0x12` | `c2:3`, `c2:2`, `c4:3`, `c6:0`, `c4:0`, `c8:0` | 0023, § 5 | `IND-I3-00` |
+| 2026-12-30 | sorte de bloc du profil `0xC0` (espace nouveau) | 0, 1, 2 | données ; manifeste et données ; bourrage | 0023, § 5 | `IND-I3-00` |
+| 2026-12-30 | constantes de domaine | `UP01GEN1`, `UP01SCR1`, `UP01PRM1` (entiers de 64 bits) | générateur, brouillage des blocs, permutation du candidat | 0023, § 5 | `IND-I3-00` |
+
+La constante `UP01GEN1` prend la place de la condition `0xF1` dans la clé du générateur, mais sur 64 bits : elle n'est pas une valeur de
+l'espace « Condition du générateur (`u16`) », dont `0xF2` reste la plus petite valeur libre. Prochaines valeurs libres : `0xF3` à
+l'octet [0], `0xC1` comme profil.
+
 ## Précision du 2026-12-20 : durée de lecture de FF1-H par les récepteurs
 
 Décision du propriétaire du 2026-12-20, à la demande d'une application qui embarque VORQALUX. Les

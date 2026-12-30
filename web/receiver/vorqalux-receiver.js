@@ -3,8 +3,8 @@
 // Module ES sans dépendance ni outil de construction. Le même fichier sert de Worker
 // (`new Worker(import.meta.url, { type: "module" })`) : le décodage (module WebAssembly
 // `vorqalux-receiver.wasm`, crates/web-rx, un seul fil) tourne hors du fil de l'affichage ; le
-// fil principal ouvre la caméra, montre l'aperçu et passe au Worker une image à la fois : tant que
-// la précédente n'est pas décodée, les nouvelles sont sautées (comptées), jamais mises en file.
+// fil principal ouvre la caméra, montre l'aperçu et passe au Worker une image à la fois. Une seule
+// image attend, la plus récente : une nouvelle la remplace, et l'image remplacée est comptée sautée.
 //
 // Vie privée : rien ne quitte l'appareil. Aucune requête réseau après le chargement du module (sauf ce
 // script, redemandé quand le visiteur recharge une page dont le module est d'une autre version) ;
@@ -19,12 +19,16 @@
 // (`click`, `isTrusted`, activation utilisateur en cours quand le navigateur l'expose) ; libérée
 // à l'arrêt, à la fin de la réception, quand l'onglet est masqué, quand l'élément est retiré ;
 // une piste obtenue après un tel arrêt est éteinte aussitôt. Un refus est un état normal, expliqué.
-// Réglages de la caméra figés seulement quand l'écran émetteur est accroché, relâchés quand il est
-// perdu (politique de l'application Android).
+// Réglages de la caméra changés seulement quand l'écran émetteur est accroché, relâchés quand il est
+// perdu (politique de l'application Android) et à l'arrêt. Webcam d'ordinateur : pose et gain de
+// l'application Windows (`webcamSettings`) ; ailleurs, réglages figés tels que l'automatisme les a mis.
+// Un navigateur refuse tout réglage à une page masquée, et une webcam garde ce qu'on lui a mis : ses
+// réglages d'origine sont écrits dans cette page (`cameraMemory`) AVANT d'y toucher, et n'en sortent
+// qu'une fois rendus et relus. Sinon la page le dit et les rend à la prochaine ouverture (README § 4).
 //
 // Contrat (README.md du paquet) : attributs `lang` (fr, en), `max-size`, `resolution` (max, 2160,
-// 1080, 720), `frame-path` (auto, processor, callback, canvas, animation), `save` (auto,
-// download, picker), `fill` ; méthodes `stop()`, `reset()` ; propriétés `state`, `file`,
+// 1080, 720), `frame-path` (auto, processor, callback, canvas, animation), `camera-settings` (auto,
+// lock, none), `save` (auto, download, picker), `fill` ; méthodes `stop()`, `reset()` ; propriétés `state`, `file`,
 // `diagnostics` ; événements `vorqalux-state`, `vorqalux-camera`, `vorqalux-question`,
 // `vorqalux-progress`, `vorqalux-file`, `vorqalux-error` (bubbles, composed).
 
@@ -34,6 +38,14 @@ const IS_WORKER = typeof WorkerGlobalScope !== "undefined" && globalThis instanc
 /** Formats de VideoFrame dont le premier plan est la luminance 8 bits. */
 const YUV_FORMATS = new Set(["I420", "I420A", "I422", "I422A", "I444", "I444A", "NV12", "NV12A", "NV21"]);
 const STAGES = ["front", "assemblage", "etalonnage", "ldpc", "transport", "total"];
+/**
+ * Plus petits modules qui emploient ce que celui du récepteur exige : instructions vectorielles (SIMD
+ * 128 bits), puis indice de table sur cinq octets (types référence, plus récents dans Chrome).
+ */
+const WASM_PROBES = [
+  [0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11],
+  [0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 4, 4, 1, 112, 0, 1, 10, 13, 1, 11, 0, 65, 0, 17, 0, 128, 128, 128, 128, 0, 11],
+];
 
 // ---------------------------------------------------------------------------------------------
 // Moteur, exécuté dans le Worker (jamais sur le fil principal). Messages reçus : init, open, frame, answer,
@@ -72,7 +84,25 @@ function createEngine(post) {
     return JSON.parse(text());
   }
 
-  /** Image écrite dans le tampon du module : rend [code, largeur, hauteur, décalage, pas]. */
+  /**
+   * Luminance du centre de l'image (60 % de chaque côté, 2 304 points) : valeurs sous lesquelles tombent
+   * 10, 50 et 90 % des points. Pour le diagnostic seulement : dit si l'image est trop sombre (90 % bas) ou
+   * trop claire (50 % près du maximum : les blancs ont mangé les noirs).
+   */
+  function lumaStats(offset, stride, w, h) {
+    const y = new Uint8Array(x.memory.buffer, offset, stride * (h - 1) + w);
+    const counts = new Uint32Array(256);
+    for (let r = 0; r < 36; r += 1) {
+      const row = Math.floor(h * (0.2 + (0.6 * r) / 36)) * stride;
+      for (let c = 0; c < 64; c += 1) {
+        counts[y[row + Math.floor(w * (0.2 + (0.6 * c) / 64))]] += 1;
+      }
+    }
+    const below = (n) => { let v = 0; for (let k = counts[0]; k <= n && v < 255; k += counts[v]) v += 1; return v; };
+    return [below(230), below(1152), below(2073)];
+  }
+
+  /** Image écrite dans le tampon du module : rend [code, largeur, hauteur, décalage, pas, chemin, adresse]. */
   async function writeFrame(m) {
     if (m.kind === "videoframe") {
       const vf = m.frame;
@@ -86,7 +116,7 @@ function createEngine(post) {
           if (p === 0) throw new Error(text());
           const layout = await vf.copyTo(new Uint8Array(x.memory.buffer, p, size));
           const code = YUV_FORMATS.has(f) ? 1 : (f[0] === "R" ? 4 : 5);
-          return [code, w, h, layout[0].offset, layout[0].stride, `VideoFrame ${f}`];
+          return [code, w, h, layout[0].offset, layout[0].stride, `VideoFrame ${f}`, p];
         }
         // Format inconnu ou opaque : dessin sur un canvas hors écran.
         return drawn(vf, w, h, `VideoFrame ${f || "opaque"} dessinée`);
@@ -106,7 +136,7 @@ function createEngine(post) {
     const p = x.vq_rx_frame_buffer(data.length);
     if (p === 0) throw new Error(text());
     new Uint8Array(x.memory.buffer, p, data.length).set(data);
-    return m.kind === "luma" ? [1, m.w, m.h, 0, m.w, "luminance"] : [4, m.w, m.h, 0, m.w * 4, "RGBA lue par le fil principal"];
+    return m.kind === "luma" ? [1, m.w, m.h, 0, m.w, "luminance", p] : [4, m.w, m.h, 0, m.w * 4, "RGBA lue par le fil principal", p];
   }
 
   function drawn(source, w, h, path) {
@@ -120,7 +150,7 @@ function createEngine(post) {
     const p = x.vq_rx_frame_buffer(img.data.length);
     if (p === 0) throw new Error(text());
     new Uint8Array(x.memory.buffer, p, img.data.length).set(img.data);
-    return [4, w, h, 0, w * 4, path];
+    return [4, w, h, 0, w * 4, path, p];
   }
 
   async function handle(m) {
@@ -166,8 +196,9 @@ function createEngine(post) {
         }
         const t0 = now();
         try {
-          const [code, w, h, off, stride, path] = await writeFrame(m);
+          const [code, w, h, off, stride, path, p] = await writeFrame(m);
           const t1 = now();
+          const luma = code === 1 ? lumaStats(p + off, stride, w, h) : null;
           const r = x.vq_rx_submit(code, w, h, off, stride, m.ts, m.dropped || 0);
           if (r !== 1) {
             post({ t: "done", sid, seq: m.seq, refused: text(), path, w, h });
@@ -175,7 +206,7 @@ function createEngine(post) {
           }
           const timings = STAGES.map((_, i) => x.vq_rx_timing(i));
           post({ t: "done", sid, seq: m.seq, status: status(), timings, copyMs: t1 - t0, ms: now() - t0,
-            path, w, h, memory: x.memory.buffer.byteLength });
+            path, w, h, luma, memory: x.memory.buffer.byteLength });
         } catch (e) {
           if (e instanceof WebAssembly.RuntimeError) { lost("frame", e, sid); break; }
           post({ t: "done", sid, seq: m.seq, refused: message(e) });
@@ -289,6 +320,8 @@ const TEXTS = {
     openLink: "Open the link",
     linkFailed: "The link could not be opened.",
     copyText: "Copy",
+    unfold: "Show it all",
+    fold: "Show less",
     copyAddress: "Copy the address",
     copyDone: "Copied",
     copyFailed: "Copying failed.",
@@ -311,6 +344,17 @@ const TEXTS = {
     stopped: "Camera stopped. What was already received is kept.",
     resume: "Resume",
     hiddenStopped: "The camera was released when the tab was hidden. What was already received is kept.",
+    debt: "The camera was adjusted for reception, and this page could not put it back as it was, or could not check that it did: its picture may stay dark or grainy in your other programs. Click “Restore the camera settings” and keep this page in view; the camera turns on for a moment.",
+    debtFix: "Restore the camera settings",
+    debtBusy: "Restoring…",
+    debtHide: "Hide this message",
+    debtDone: "The camera has its settings back.",
+    debtLeft: "The camera settings were changed elsewhere since then: they are left as they are.",
+    debtAgain: "The camera did not confirm that its settings are back. Try again, or open the camera on this page.",
+    gainLost: "This camera still had the settings of a reception interrupted elsewhere (another browser, a private window or an application). It is back to automatic, but its gain is still at the maximum: the earlier value is lost. If its picture is grainy in your other programs, lower the gain in the camera settings.",
+    read: { good: "Reading: good", fair: "Reading: fair", poor: "Reading: poor", still: "Nothing new received", lost: "Screen not found in the picture",
+      far: "Reading: poor. Move the camera and the screen closer together." },
+    keepNote: "Click “Stop” before you switch tabs: otherwise your webcam may keep the reception settings.",
     deniedTitle: "Camera not allowed",
     denied: "Without the camera, this page cannot receive. Allow the camera for this site in the browser, then try again.",
     blocked: "This page is not allowed to use the camera (site setting).",
@@ -321,7 +365,7 @@ const TEXTS = {
     failed: "Reception stopped because of a problem. Try again; if it happens again, reload the page.",
     outdated: "This page is out of date: reload it.",
     reload: "Reload the page",
-    unsupported: "This browser cannot run the receiver (WebAssembly or Worker missing).",
+    unsupported: "This browser cannot run the receiver (recent WebAssembly, or Worker, missing). Update it, or use another one.",
     percent: (p) => `${p}%`,
     videoLabel: "Camera preview",
     progressLabel: "Reception progress",
@@ -360,6 +404,8 @@ const TEXTS = {
     openLink: "Ouvrir le lien",
     linkFailed: "Le lien n'a pas pu être ouvert.",
     copyText: "Copier",
+    unfold: "Tout afficher",
+    fold: "Réduire",
     copyAddress: "Copier l'adresse",
     copyDone: "Copié",
     copyFailed: "La copie n'a pas pu se faire.",
@@ -382,6 +428,17 @@ const TEXTS = {
     stopped: "Caméra arrêtée. Ce qui a déjà été reçu est gardé.",
     resume: "Reprendre",
     hiddenStopped: "La caméra a été libérée quand l'onglet a été masqué. Ce qui a déjà été reçu est gardé.",
+    debt: "La caméra a été réglée pour la réception, et cette page n'a pas pu la remettre comme avant, ou n'a pas pu le vérifier : son image peut rester sombre ou granuleuse dans vos autres programmes. Cliquez sur « Rendre ses réglages à la caméra » et gardez cette page affichée ; la caméra s'allume un instant.",
+    debtFix: "Rendre ses réglages à la caméra",
+    debtBusy: "Rétablissement…",
+    debtHide: "Ne plus afficher",
+    debtDone: "La caméra a retrouvé ses réglages.",
+    debtLeft: "Les réglages de la caméra ont été changés ailleurs depuis : ils sont laissés tels quels.",
+    debtAgain: "La caméra n'a pas confirmé le retour de ses réglages. Réessayez, ou ouvrez la caméra sur cette page.",
+    gainLost: "Cette caméra portait encore les réglages d'une réception interrompue ailleurs (autre navigateur, fenêtre privée ou application). Elle est revenue en automatique, mais son gain est resté au maximum : sa valeur d'avant est perdue. Si son image est granuleuse dans vos autres programmes, baissez le gain dans les réglages de la caméra.",
+    read: { good: "Lecture : bonne", fair: "Lecture : moyenne", poor: "Lecture : mauvaise", still: "Rien de nouveau reçu", lost: "Écran non trouvé dans l'image",
+      far: "Lecture : mauvaise. Rapprochez la caméra et l'écran." },
+    keepNote: "Cliquez sur « Arrêter » avant de changer d'onglet : sinon, votre webcam peut garder les réglages de la réception.",
     deniedTitle: "Caméra non autorisée",
     denied: "Sans la caméra, cette page ne peut pas recevoir. Autorisez la caméra pour ce site dans le navigateur, puis réessayez.",
     blocked: "Cette page n'a pas le droit d'utiliser la caméra (réglage du site).",
@@ -392,7 +449,7 @@ const TEXTS = {
     failed: "La réception s'est arrêtée à cause d'un problème. Réessayez ; si cela se reproduit, rechargez la page.",
     outdated: "Cette page n'est plus à jour : rechargez-la.",
     reload: "Recharger la page",
-    unsupported: "Ce navigateur ne peut pas faire tourner le récepteur (WebAssembly ou Worker absent).",
+    unsupported: "Ce navigateur ne peut pas faire tourner le récepteur (WebAssembly récent, ou Worker, absent). Mettez-le à jour ou employez-en un autre.",
     percent: (p) => `${p} %`,
     videoLabel: "Aperçu de la caméra",
     progressLabel: "Progression de la réception",
@@ -430,6 +487,30 @@ const KEEP_TIMINGS = 600;
  * dessous de 1080 lignes, seuls les états les plus robustes passent, en SIMULATION).
  */
 const LOW_RES = 1080;
+/**
+ * Pose visée pour une webcam, et pose la plus longue admise (unité du navigateur : 100 µs) : 7,8 et
+ * 15,6 ms, celles du récepteur natif (`apps/webcam-rx/src/recommended.rs` : 2^-7 et 2^-6 s).
+ */
+const EXPOSURE_TARGET = 78.125;
+const EXPOSURE_AT_MOST = 156.25;
+/** Écran perdu moins de ce délai après les réglages de webcam (ms) : ils ont pu le faire perdre. */
+const SETTINGS_TRIAL_MS = 8000;
+/** Pertes de ce genre avant de renoncer aux réglages de webcam (l'automatisme est alors figé). */
+const SETTINGS_STRIKES = 2;
+/** Attente du rétablissement des réglages avant d'éteindre la caméra (ms, au plus). */
+const RESTORE_MS = 1500;
+/** Une webcam non rendue est oubliée après ce délai (ms, 90 jours) : débranchée pour de bon, ou identifiant changé. */
+const DEBT_KEEP_MS = 90 * 86400000;
+/**
+ * Règle de la trace de l'ancienne version (`frozenByOldVersion`) : sur vorqalux.com seulement, où cette
+ * version a tourné, et jusqu'au 2027-03-31 compris.
+ */
+const OLD_VERSION_UNTIL = Date.UTC(2027, 3, 1);
+const oldVersionHere = () => /(^|\.)vorqalux\.com$/.test(location.hostname) && Date.now() < OLD_VERSION_UNTIL;
+/** Relevé périodique du diagnostic : premier intervalle (ms), lignes gardées (au-delà, une sur deux). */
+const SAMPLE_MS = 5000;
+const MAX_SAMPLES = 40;
+const SAMPLE_COLUMNS = "s images sautées états_vus états_émis blocs_robustes_lus blocs_robustes symboles lum10 lum50 lum90 pose gain échelle erreur_réf propres résidu";
 /** Images refusées de suite par le module avant l'état d'erreur. */
 const MAX_REFUSALS = 15;
 /** Sans réponse du Worker pendant ce délai alors qu'une image est en décodage : échec (ms). */
@@ -449,6 +530,16 @@ const SAVE_GRACE_MS = 10000;
 const SAVE_STALL_MS = 60000;
 /** Après un téléchargement demandé, « Enregistrer » ignoré pendant ce délai (double clic, ms). */
 const SAVE_REPEAT_MS = 1000;
+/** Qualité de lecture : fenêtre (et sa limite si les blocs sont rares), durée minimale d'un niveau, puis
+ * d'un niveau avant une panne (ms) ; blocs nécessaires pour en juger. */
+const READ_WINDOW_MS = 4000;
+const READ_WINDOW_MAX_MS = 8000;
+const READ_HOLD_MS = 4000;
+const READ_FAULT_HOLD_MS = 2000;
+const READ_MIN_BLOCKS = 8;
+/** « Rien de nouveau reçu » : au plus ce nombre de blocs (un état) pendant cette durée (ms). */
+const READ_STILL_MS = 4000;
+const READ_STILL_BLOCKS = 2;
 /** Adresse `blob:` d'un téléchargement gardée ce délai après l'oubli du fichier (ms). */
 const BLOB_KEEP_MS = 60000;
 
@@ -491,6 +582,280 @@ class LockPolicy {
   }
 }
 
+/** Type d'états le plus robuste d'un relevé (plus grande cellule, puis premier code) : « c6:0 » avant « c4:3 ». */
+function robustType(st) {
+  const rank = (e) => { const [c, k] = e.type.slice(1).split(":").map(Number); return 16 * c - k; };
+  return st.states.by_type.reduce((a, e) => (!a || rank(e) > rank(a) ? e : a), null);
+}
+
+/** Cumuls d'un relevé dont on tire des moyennes par différence (type le plus robuste). */
+function readingSums(st) {
+  const e = robustType(st) || {};
+  const u = (st.signal && st.signal.sums) || {};
+  return { type: e.type || null, blocks: e.blocks || 0, read: e.blocks_decoded || 0, cells: e.reference_cells || 0,
+    agreeing: e.reference_agreeing || 0, frames: u.frames || 0, scale: u.scale || 0, clean: u.clean_rows || 0, rms: u.rms_px || 0 };
+}
+
+/**
+ * Qualité de lecture montrée sur l'aperçu : part des blocs lus parmi ceux du type le plus robuste, sur
+ * les `READ_WINDOW_MS` dernières secondes (davantage si les blocs sont rares). `update` rend "good", "fair",
+ * "poor", "far" (mauvaise, avec des cellules trop petites sur la caméra : la seule cause que les mesures
+ * établissent), "still" (écran trouvé, mais au plus un état nouveau en `READ_STILL_MS`), "lost" (écran non trouvé)
+ * ou null (pas encore assez de blocs). Deux seuils par passage et une durée minimale par niveau : pas de
+ * clignotement. Flou, mouvement et manque de contraste ne se distinguent pas : jamais nommés.
+ * Pure (contrôlée sous Node).
+ */
+class ReadingGauge {
+  constructor() { this.reset(); }
+
+  reset() {
+    this.level = null;
+    this.since = -Infinity;
+    this.past = [];
+  }
+
+  /** `now` en ms, `st` relevé du module, `size` = [largeur, hauteur] de l'image de la caméra. */
+  update(now, st, size) {
+    if (!st.locked_recently) {
+      this.past = [];
+      return this.#hold(now, "lost");
+    }
+    const s = readingSums(st);
+    const past = this.past;
+    const last = past[past.length - 1];
+    if (last && (last.type !== s.type || s.blocks < last.blocks || s.frames < last.frames)) past.length = 0;
+    past.push({ now, ...s });
+    // Départ de la fenêtre : au moins sa durée, et assez de blocs si `READ_WINDOW_MAX_MS` le permet.
+    while (past.length > 2 && past[1].now <= now - READ_WINDOW_MS
+      && (s.blocks - past[1].blocks >= READ_MIN_BLOCKS || past[1].now <= now - READ_WINDOW_MAX_MS)) past.shift();
+    let old = null;
+    for (const v of past) if (v.now <= now - READ_STILL_MS) old = v;
+    if (old && s.blocks - old.blocks <= READ_STILL_BLOCKS) return this.#hold(now, "still");
+    const a = past[0];
+    const blocks = s.blocks - a.blocks;
+    if (blocks < READ_MIN_BLOCKS) {
+      if (this.level === "lost") { this.level = null; this.since = now; }
+      return this.level;
+    }
+    const share = (s.read - a.read) / blocks;
+    const was = this.level === "far" ? "poor" : this.level;
+    let next = "fair";
+    if (share >= (was === "good" ? 0.7 : 0.8)) next = "good";
+    else if (share < (was === "poor" ? 0.45 : 0.35)) next = "poor";
+    if (next === "poor" && this.#tooFar(st, s, a, size)) next = "far";
+    return this.#hold(now, next);
+  }
+
+  /** Sans relevé du module depuis `READ_STILL_MS` (caméra muette) : rien de nouveau non plus. */
+  quiet(now) {
+    const last = this.past[this.past.length - 1];
+    return last && now - last.now >= READ_STILL_MS ? this.#hold(now, "still") : this.level;
+  }
+
+  #tooFar(st, s, a, size) {
+    const n = s.frames - a.frames;
+    const screen = st.signal && st.signal.screen;
+    if (!n || !s.type || !screen || !size) return false;
+    const scale = (s.scale - a.scale) / n;
+    const cell = scale * Number(s.type.slice(1).split(":")[0]);
+    // Écran qui remplit déjà l'image : se rapprocher n'est plus possible.
+    const fills = (screen[0] * screen[1] * scale * scale) / (size[0] * size[1]) > 0.5;
+    return !fills && cell < (this.level === "far" ? 2 : 1.8);
+  }
+
+  /** Niveau gardé `READ_HOLD_MS` ; une panne (écran perdu, plus rien de nouveau) est dite plus vite. */
+  #hold(now, next) {
+    const wait = next === "lost" || next === "still" ? READ_FAULT_HOLD_MS : READ_HOLD_MS;
+    const fault = this.level === "still";
+    if (next !== this.level && (this.level === null || fault || now - this.since >= wait)) {
+      this.level = next;
+      this.since = now;
+    }
+    return this.level;
+  }
+}
+
+/**
+ * Aperçu en miroir : caméra tournée vers la personne. `facing` est le `facingMode` de la piste ; s'il
+ * manque (webcam, le plus souvent), miroir sur un ordinateur seulement : `host` s'il est connu, sinon
+ * `mouse` (pointeur principal précis, avec survol). « Linux » sans souris : téléphone Android qui demande la version
+ * pour ordinateur, pas de miroir ; `ipad` : iPad avec souris, pas de miroir. Ailleurs, aperçu inchangé. Pure.
+ */
+function mirrored(facing, host, mouse, ipad) {
+  if (facing) return facing === "user";
+  if (ipad) return false;
+  return host ? !host.mobile && host.os !== "Android" && (host.os !== "Linux" || !!mouse) : !!mouse;
+}
+
+/** iPad, qui se présente comme un Mac : aucun Mac n'a d'écran tactile. */
+function isIpad() {
+  return /^(iPad|Mac)/.test(navigator.platform || "") && navigator.maxTouchPoints > 1;
+}
+
+/** Système et genre d'appareil (indications client) ; null si le navigateur ne les donne pas. */
+function hostPlatform() {
+  const u = navigator.userAgentData;
+  return u && typeof u.mobile === "boolean" ? { os: u.platform || "", mobile: u.mobile } : null;
+}
+
+/**
+ * Réglages d'une webcam d'ordinateur, ceux du récepteur natif (`recommended.rs` : pose de 7,8 ms, sinon
+ * la plus proche d'au plus 15,6 ms ; gain au maximum) : `{ exposureTime, gain }`, ou null (téléphone,
+ * système inconnu, pose non réglable ou toujours trop longue). Sous Windows, Chromium donne le gain du
+ * pilote sous le nom `exposureCompensation`, et les poses admises doublent d'un pas à l'autre ; ailleurs
+ * ce nom désigne une correction de l'automatisme, sans effet en pose manuelle : jamais touchée. Pure.
+ */
+function webcamSettings(caps, host) {
+  if (!caps || !host || host.mobile || host.os === "Android") return null;
+  const t = caps.exposureTime;
+  if (!Array.isArray(caps.exposureMode) || !caps.exposureMode.includes("manual") || !t || !(t.min > 0) || !(t.max >= t.min)) return null;
+  const most = Math.min(t.max, EXPOSURE_AT_MOST);
+  if (t.min > most) return null;
+  const windows = host.os === "Windows";
+  let exposureTime = t.min;
+  if (windows) {
+    const ratio = t.step > 0 ? 1 + t.step / t.min : 2;
+    const away = (v) => Math.abs(Math.log2(v / EXPOSURE_TARGET));
+    // À égale distance, la plus longue (plus de lumière), comme le récepteur natif.
+    for (let v = t.min; v <= most * (1 + 1e-6); v *= ratio) if (away(v) <= away(exposureTime) + 1e-9) exposureTime = v;
+  } else {
+    const v = Math.min(Math.max(EXPOSURE_TARGET, t.min), most);
+    exposureTime = t.step > 0 ? t.min + Math.round((v - t.min) / t.step) * t.step : v;
+    if (exposureTime > most) exposureTime -= t.step;
+  }
+  const g = caps.exposureCompensation;
+  return { exposureTime, gain: windows && g && g.max > g.min ? g.max : null };
+}
+
+/** Réglages que le composant peut changer, et la valeur qui va avec chaque mode en manuel. */
+const CAMERA_VALUES = { focusMode: "focusDistance", exposureMode: "exposureTime", whiteBalanceMode: "colorTemperature" };
+
+/**
+ * Réglages d'origine à rendre, d'après ceux que la caméra porte : modes automatiques, ou manuels avec leur
+ * valeur ; gain. Un réglage absent du résultat ne pourrait pas être rendu : il n'est jamais changé.
+ * `automatic` : modes manuels pris pour un reste d'une version d'avant (voir #adoptCamera). Pure.
+ */
+function originOf(settings, caps, automatic = false) {
+  const origin = {};
+  for (const [mode, value] of Object.entries(CAMERA_VALUES)) {
+    const offered = Array.isArray(caps[mode]) ? caps[mode] : [];
+    const manual = settings[mode] === "manual" && offered.includes("manual") && typeof settings[value] === "number";
+    if (offered.includes("continuous") && (automatic || !manual)) origin[mode] = "continuous";
+    else if (manual) { origin[mode] = "manual"; origin[value] = settings[value]; }
+  }
+  if (typeof settings.exposureCompensation === "number") origin.exposureCompensation = settings.exposureCompensation;
+  return origin;
+}
+
+/**
+ * Trace exacte de la version en ligne du 2026-12-28 au 2026-12-30, qui figeait à l'accroche TOUS les modes
+ * réglables à la valeur du moment et ne rendait rien : pose en manuel, et chaque autre mode que cette version
+ * savait figer en manuel aussi. Un seul resté automatique : ce n'est pas elle. Pure.
+ */
+function frozenByOldVersion(settings, caps) {
+  const modes = Object.keys(CAMERA_VALUES).filter((m) => Array.isArray(caps[m]) && caps[m].includes("manual") && settings[CAMERA_VALUES[m]] !== undefined);
+  return modes.includes("exposureMode") && modes.every((m) => settings[m] === "manual");
+}
+
+/** Contrainte qui rend le réglage `key` à son origine. Pure. */
+function originConstraint(origin, key) {
+  const value = CAMERA_VALUES[key];
+  return value && origin[key] === "manual" ? { [key]: "manual", [value]: origin[value] } : { [key]: origin[key] };
+}
+
+/** La caméra (réglages lus) porte-t-elle la contrainte `c` (nombres à 2 % près) ? Pure. */
+function bears(settings, c) {
+  return Object.entries(c).every(([k, v]) => (typeof v === "number"
+    ? typeof settings[k] === "number" && Math.abs(settings[k] - v) <= Math.max(0.02 * Math.abs(v), 1e-3) : settings[k] === v));
+}
+
+/**
+ * Le réglage `key`, accepté par la caméra puis relu, est-il celui d'origine ? Gain d'une caméra revenue en
+ * pose automatique : son acceptation suffit, l'automatisme peut le mener et le changer sans cesse. Pure.
+ */
+function isOrigin(settings, origin, key) {
+  if (key === "exposureCompensation" && origin.exposureMode === "continuous" && settings.exposureMode === "continuous") return true;
+  return bears(settings, originConstraint(origin, key));
+}
+
+/**
+ * Trace d'une réception interrompue dont la mémoire est ailleurs (autre navigateur, fenêtre privée, application
+ * de bureau) : la caméra porte exactement la pose ET le gain que ce composant pose. Pure.
+ */
+function cutElsewhere(settings, webcam) {
+  return !!webcam && webcam.gain !== null
+    && bears(settings, { exposureMode: "manual", exposureTime: webcam.exposureTime, exposureCompensation: webcam.gain });
+}
+
+/** Fiche lue dans la mémoire, réduite à ce qui est attendu, ou null si elle est inutilisable ou trop vieille. Pure. */
+function cleanDebt(e, now) {
+  if (!e || typeof e !== "object" || typeof e.at !== "number" || !(now - e.at < DEBT_KEEP_MS) || !e.origin || typeof e.origin !== "object" || !Array.isArray(e.changed)) return null;
+  const origin = {};
+  for (const [mode, value] of Object.entries(CAMERA_VALUES)) {
+    if (e.origin[mode] === "continuous") origin[mode] = "continuous";
+    else if (e.origin[mode] === "manual" && Number.isFinite(e.origin[value])) { origin[mode] = "manual"; origin[value] = e.origin[value]; }
+  }
+  if (Number.isFinite(e.origin.exposureCompensation)) origin.exposureCompensation = e.origin.exposureCompensation;
+  const changed = [...new Set(e.changed)].filter((k) => [...Object.keys(CAMERA_VALUES), "exposureCompensation"].includes(k) && origin[k] !== undefined);
+  if (!changed.length) return null;
+  const set = {};
+  for (const k of changed) if (e.set && e.set[k] && typeof e.set[k] === "object") set[k] = e.set[k];
+  return { at: e.at, origin, set, changed, ...(e.dismissed === true ? { dismissed: true } : {}) };
+}
+
+/**
+ * Mémoire durable des webcams que le composant a réglées et pas encore rendues : pour chacune, date, réglages
+ * d'origine, réglages changés et valeurs posées (`set`). Écrite AVANT le premier changement, effacée seulement quand la caméra
+ * relue porte ses réglages d'origine : elle survit à un onglet fermé, un plantage, un rechargement.
+ * Stockage local de ce site : elle ne quitte pas l'appareil et n'est jamais dans le diagnostic. La caméra y
+ * est désignée par une empreinte de l'identifiant que le navigateur donne à ce site.
+ */
+const cameraMemory = {
+  KEY: "vorqalux-receiver-cameras",
+  /** `{ fresh, stale, cams }` (`fresh` : jamais écrite ; `stale` : fiches écartées), ou null si le stockage est refusé. */
+  read() {
+    try {
+      const text = localStorage.getItem(this.KEY);
+      let cams = null;
+      try { cams = JSON.parse(text).cams; } catch { /* absente ou illisible */ }
+      const all = cams && typeof cams === "object" ? Object.entries(cams) : [];
+      const kept = all.map(([id, e]) => [id, cleanDebt(e, Date.now())]).filter(([, e]) => e);
+      return { fresh: text === null, stale: kept.length < all.length, cams: Object.fromEntries(kept) };
+    } catch { return null; }
+  },
+  /** Remplace (ou efface, `entry` null) la fiche d'une caméra ; rend vrai si c'est écrit et relu. */
+  put(id, entry) {
+    const m = this.read();
+    if (!m) return false;
+    if (entry) m.cams[id] = entry; else delete m.cams[id];
+    try {
+      const text = JSON.stringify({ v: 1, cams: m.cams });
+      localStorage.setItem(this.KEY, text);
+      return localStorage.getItem(this.KEY) === text;
+    } catch { return false; }
+  },
+};
+
+/** Empreinte d'un identifiant de caméra, pour la mémoire et le verrou (16 chiffres hexadécimaux). */
+async function cameraDigest(deviceId) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`vorqalux-receiver ${deviceId || ""}`));
+  return [...new Uint8Array(h, 0, 8)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Caméra réservée à cette page pour ses réglages (Web Locks, rendu par le navigateur à la fermeture ou au
+ * plantage) : rend une fonction qui la libère, ou null si une autre page ou un autre élément la règle déjà.
+ */
+function reserveCamera(id) {
+  if (!navigator.locks) return Promise.resolve(() => Promise.resolve());
+  return new Promise((resolve) => {
+    const held = navigator.locks.request(`vorqalux-camera-${id}`, { ifAvailable: true }, (lock) => {
+      if (!lock) { resolve(null); return undefined; }
+      return new Promise((free) => resolve(() => { free(); return held; }));
+    }).catch(() => resolve(null));
+  });
+}
+
 /**
  * Worker inoccupé gardé pour le prochain élément (un au plus) : un élément retiré rend le sien
  * au lieu de l'arrêter, car en recréer un exige de recharger le script, impossible hors ligne
@@ -518,53 +883,106 @@ function loadModule() {
   return moduleCache;
 }
 
+// Couleurs de la charte (assets/palette.json), sur sombre dans les deux thèmes du site : c'est un écran, comme
+// celui de l'émetteur. L'élément prend la hauteur de son contenu, la page seule défile. L'aperçu garde sa place
+// dans tous les états ; les actions sont à côté si la largeur le permet, sinon juste dessous.
 const STYLE = `
-:host { display: block; position: relative; min-height: 360px; background: #0b0c10; color: #e8e8e8;
-  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; contain: content; }
+/* min-height : une hauteur fixée par la page ne coupe rien et ne passe sous rien. */
+:host { display: block; position: relative; min-height: fit-content; background: #071827; color: #d3dee8; container-type: inline-size;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 :host([hidden]), [hidden] { display: none !important; }
-:host([fill]) { position: fixed; inset: 0; min-height: 0; z-index: 1; }
-.root { position: absolute; inset: 0; display: flex; flex-direction: column; }
-.stage { position: relative; flex: 1 1 60%; min-height: 160px; background: #000; overflow: hidden; }
-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
-.frame { position: absolute; border: 2px solid rgba(74, 110, 224, 0.85); border-radius: 12px; box-sizing: border-box; pointer-events: none; }
-.frame.locked { border-color: rgba(80, 200, 120, 0.95); }
-.aim { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: rgba(0, 0, 0, 0.65);
-  color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 16px; white-space: nowrap; }
-.bar { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 6px 12px; min-height: 56px;
-  box-sizing: border-box; background: #15171c; border-bottom: 1px solid #2a2d35; }
-.bar .status { flex: 1 1 auto; font-size: 15px; }
+:host([fill]) { position: fixed; inset: 0; min-height: 0; overflow: auto; z-index: 1; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr); }
+.stage { position: relative; align-self: start; width: 100%; aspect-ratio: 16 / 9; max-height: 56vh; overflow: hidden;
+  background: radial-gradient(70% 90% at 50% 45%, #0d2a40, #040f1a); }
+@supports (height: 1dvh) { .stage { max-height: 56dvh; } }
+.stage.live { background: #000; }
+.stage.portrait { aspect-ratio: 3 / 4; }
+.stage:not(.live) > :not(.art), .stage.live > .art { display: none; }
+.art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.art .done { display: none; }
+:host([data-state="received"]) .art .done { display: block; }
+:host([data-state="received"]) .art .cells { opacity: 0.25; }
+video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+video.mirror { transform: scaleX(-1); }
+.frame { position: absolute; border: 2px solid rgba(67, 221, 255, 0.85); border-radius: 12px; box-sizing: border-box; pointer-events: none; }
+.frame.locked { border-color: #59d5b0; }
+.aim, .read { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px);
+  box-sizing: border-box; margin: 0; padding: 7px 16px; border-radius: 20px; background: rgba(4, 15, 26, 0.88); color: #f1f5f9; text-align: center; }
+.read:empty { display: none; }
+.read::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 9px; border-radius: 50%; background: currentColor; }
+.read { color: #f0c58c; }
+.read.good { color: #7fe3c4; }
+.read.poor { color: #ff9f96; }
+/* Hauteur réservée : du premier écran à la réception, ce qui suit ne bouge pas. */
+.side { display: flex; flex-direction: column; box-sizing: border-box; min-width: 0; min-height: 276px; padding: 0 20px 14px; }
+.bar { display: flex; align-items: center; gap: 12px; min-height: 68px; border-bottom: 1px solid rgba(67, 221, 255, 0.14); }
+.bar .status { flex: 1 1 auto; color: #a6bbd0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.panel { flex: 0 1 auto; overflow: auto; padding: 14px 16px; box-sizing: border-box; background: #15171c; border-top: 1px solid #2a2d35; }
-:host([data-state="idle"]) .panel, :host([data-state="denied"]) .panel, :host([data-state="received"]) .panel,
-:host([data-state="error"]) .panel, :host([data-state="unsupported"]) .panel, :host([data-state="stopped"]) .panel { flex: 1 1 auto; }
-h2 { font-size: 18px; margin: 0 0 8px; color: #fff; }
-p { margin: 0 0 10px; }
-bdi { font-weight: 600; }
-.small { font-size: 13px; color: #9aa0ab; word-break: break-all; }
-.err { color: #ff8a80; }
-.ok { color: #8be0a4; }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0; }
-button { font: inherit; padding: 9px 16px; border-radius: 6px; border: 1px solid #4a6ee0; background: #2f55d4;
-  color: #fff; cursor: pointer; margin: 0; min-height: 44px; }
-button.secondary { background: transparent; color: #cfd6ff; border-color: #4a4f5c; }
-button.stop { background: #3a1e22; border-color: #e57373; color: #fff; flex: 0 0 auto; }
+.panel { padding: 18px 0 0; overflow-wrap: anywhere; }
+h2 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; color: #f1f5f9; letter-spacing: -0.01em; }
+p { margin: 0 0 12px; }
+bdi { font-weight: 700; color: #f1f5f9; }
+.small { font-size: 14px; color: #a6bbd0; }
+.err { color: #ff9f96; }
+.ok { color: #7fe3c4; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+button { font: inherit; font-weight: 700; line-height: 1.2; min-height: 46px; margin: 0; padding: 10px 22px; cursor: pointer;
+  border: 1px solid transparent; border-radius: 23px; color: #071827; background: linear-gradient(100deg, #43ddff 0%, #7fb6ff 48%, #9f86ff 100%); }
+button.secondary, button.stop { background: transparent; color: #f1f5f9; border-color: rgba(166, 187, 208, 0.45); }
+button.stop { flex: 0 0 auto; }
+button.secondary:hover, button.stop:hover { border-color: #43ddff; color: #43ddff; }
 button:disabled { opacity: 0.5; cursor: default; }
-button.done { background: #1f6b3a; border-color: #8be0a4; color: #fff; }
-.delivered { margin: 0 0 12px; padding: 0 0 4px; border-bottom: 1px solid #2a2d35; }
-.delivered .text { max-height: 40vh; overflow: auto; margin: 0 0 10px; padding: 12px; border: 1px solid #4a4f5c; border-radius: 8px;
-  background: #0b0c10; color: #fff; white-space: pre-wrap; overflow-wrap: anywhere; }
-.delivered .label { margin: 0; font-size: 13px; color: #9aa0ab; }
-.delivered .host { font-size: 20px; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
-.delivered .url { padding: 10px; border-radius: 8px; background: #0b0c10; color: #fff; overflow-wrap: anywhere;
-  font-family: ui-monospace, Consolas, Menlo, monospace; }
-.delivered .text:focus-visible, button:focus-visible { outline: 3px solid #ffd34d; outline-offset: 2px; }
-progress { width: 100%; height: 10px; }
-details { flex: 0 0 auto; background: #0f1014; border-top: 1px solid #2a2d35; font-size: 12px; }
-summary { cursor: pointer; padding: 6px 16px; color: #9aa0ab; }
-details p { margin: 4px 16px; }
-details pre { margin: 0; padding: 6px 16px; max-height: 40vh; overflow: auto; white-space: pre-wrap; color: #cfd2d8; }
-details button { margin: 4px 16px 8px; font-size: 13px; padding: 6px 12px; min-height: 0; }
+button.done { background: #59d5b0; color: #071827; }
+button.link { min-height: 0; padding: 4px 0; border: 0; border-radius: 4px; background: none; color: #43ddff; text-decoration: underline; text-underline-offset: 3px; }
+button:focus-visible, summary:focus-visible, pre:focus-visible, .text:focus-visible { outline: 3px solid #43ddff; outline-offset: 3px; }
+.keep { margin: auto 0 0; padding-top: 14px; font-size: 14px; color: #f0c58c; }
+.debt { margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(67, 221, 255, 0.14); font-size: 15px; }
+.debt .err { color: #f0c58c; }
+.debt button { font-size: 15px; }
+.debt button.secondary { padding: 8px 16px; }
+.debt .actions { margin-bottom: 6px; }
+.delivered .text { margin: 0 0 8px; padding: 12px 14px; border: 1px solid rgba(166, 187, 208, 0.3); border-radius: 12px;
+  background: #040f1a; color: #f1f5f9; white-space: pre-wrap; }
+.delivered .text.short { max-height: 9em; overflow: hidden; }
+.delivered .label { margin: 0; font-size: 14px; color: #a6bbd0; }
+.delivered .host { font-size: 21px; font-weight: 700; color: #f1f5f9; }
+.delivered .url { padding: 10px 14px; border-radius: 12px; background: #040f1a; color: #f1f5f9; font: 14px/1.5 ui-monospace, Consolas, Menlo, monospace; }
+progress { display: block; width: 100%; height: 10px; margin: 0 0 8px; border: 0; border-radius: 5px; overflow: hidden; appearance: none; background: #163048; }
+progress::-webkit-progress-bar { background: #163048; }
+progress::-webkit-progress-value { background: linear-gradient(90deg, #43ddff, #9f86ff); }
+progress::-moz-progress-bar { background: #43ddff; }
+.pct { font-size: 34px; font-weight: 700; line-height: 1.1; color: #f1f5f9; font-variant-numeric: tabular-nums; }
+details { padding: 0 20px 14px; font-size: 14px; }
+summary { display: inline-block; cursor: pointer; padding: 6px 0; color: #a6bbd0; text-decoration: underline; text-decoration-color: rgba(166, 187, 208, 0.45); text-underline-offset: 4px; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:hover { color: #f1f5f9; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 0 12px; }
+.tools p { flex: 1 1 16rem; margin: 0; }
+.tools button { min-height: 40px; padding: 8px 18px; font-size: 14px; }
+details pre { margin: 0; padding: 12px 14px; max-height: 260px; overflow: auto; border-radius: 12px; background: #040f1a; color: #a6bbd0;
+  font: 12px/1.5 ui-monospace, Consolas, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+@container (min-width: 760px) {
+  .main { grid-template-columns: minmax(0, 1fr) 340px; }
+  .stage, .stage.portrait { aspect-ratio: 16 / 9; min-height: 300px; max-height: calc(100vh - 290px); }
+  .side { padding: 0 24px 18px; }
+  details { padding: 4px 24px 14px; }
+}
 `;
+
+/** Dessin de l'aperçu, caméra éteinte : un écran qui émet dans le cadre de visée ; coche une fois le fichier reçu. */
+const ART = (() => {
+  let cells = "";
+  // Damier fixe, tiré d'une suite entière : le même à chaque affichage.
+  for (let i = 0, v = 5; i < 14 * 8; i += 1) {
+    v = (v * 73 + 41) % 1021;
+    if (v % 2) cells += `M${250 + (i % 14) * 10} ${140 + Math.floor(i / 14) * 10}h9v9h-9z`;
+  }
+  return `<svg class="art" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">`
+    + `<path d="M150 96V76a16 16 0 0 1 16-16h20M454 60h20a16 16 0 0 1 16 16v20M490 264v20a16 16 0 0 1-16 16h-20M186 300h-20a16 16 0 0 1-16-16v-20" fill="none" stroke="#43ddff" stroke-width="3" stroke-linecap="round"/>`
+    + `<rect x="232" y="122" width="176" height="116" rx="12" fill="#040f1a" stroke="#a6bbd0" stroke-opacity=".5" stroke-width="2"/><path class="cells" d="${cells}" fill="#7fb6ff" fill-opacity=".8"/>`
+    + `<g class="done"><circle cx="320" cy="180" r="42" fill="#59d5b0"/><path d="M301 181l13 13 26-28" fill="none" stroke="#071827" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+})();
 
 let sheetCache = null;
 function applyStyle(root) {
@@ -702,6 +1120,18 @@ async function removeIfEmpty(handle) {
   try { await handle.remove(); return "removed"; } catch { return "kept-empty"; }
 }
 
+/** Pourquoi une caméra ne s'est pas ouverte, dit à la personne. */
+function cameraErrorText(T, e) {
+  const n = e && e.name;
+  return n === "NotAllowedError" || n === "SecurityError" ? T.denied
+    : n === "NotFoundError" || n === "OverconstrainedError" ? T.noCamera : T.busy;
+}
+
+/** Caméra déjà autorisée pour ce site, avant de la demander. */
+async function cameraGranted() {
+  try { return (await navigator.permissions.query({ name: "camera" })).state === "granted"; } catch { return false; }
+}
+
 /** Promesse bornée : `fallback` si `p` n'a pas abouti après `ms`. */
 function within(p, ms, fallback) {
   let t = 0;
@@ -769,17 +1199,31 @@ class VorqaluxReceiver extends BaseElement {
     this._renderKey = null;
     this._liveText = null;
     this._lowRes = null;
-    this._fixable = [];
     this._lock = new LockPolicy();
+    this._gauge = new ReadingGauge();
+    this._waiting = null; // image la plus récente, en attente du Worker
+    this._grabbing = false;
+    this._cam = null; // réglages changés sur la piste en cours (#probeCamera)
+    this._restoring = null; // caméra d'avant : réglages en cours de rétablissement, puis extinction
+    this._debt = false; // une webcam attend encore ses réglages (cameraMemory)
+    this._debtWhy = null; // pourquoi le dernier essai du bouton n'a pas abouti
+    this._gainLost = false;
+    this._repairing = false;
+    this._granted = false;
     const root = this.attachShadow({ mode: "open" });
-    // Barre en haut : « Arrêter » garde sa place quel que soit le contenu du panneau (une question
-    // qui paraît ne le déplace pas sous le doigt ni sous la souris).
+    // Barre en tête des actions : « Arrêter » garde sa place quel que soit le contenu du panneau (une
+    // question qui paraît ne le déplace pas sous le doigt ni sous la souris).
     root.innerHTML = `<div class="root" part="root">
-  <div class="bar" part="bar" hidden><span class="status"></span><button type="button" class="stop" data-act="stop"></button></div>
-  <div class="stage" part="stage" hidden><video playsinline muted></video><div class="frame"></div><div class="aim"></div></div>
-  <span class="sr" role="status" aria-live="polite"></span>
-  <div class="panel" part="panel"></div>
-  <details part="diagnostics"><summary></summary><p class="small note"></p><pre></pre><button type="button" class="secondary" data-act="copy"></button></details>
+  <div class="main">
+    <div class="stage" part="stage">${ART}<video playsinline muted></video><div class="frame"></div><div class="aim"></div><p class="read" part="read" hidden></p></div>
+    <div class="side">
+      <div class="bar" part="bar" hidden><span class="status"></span><button type="button" class="stop" data-act="stop"></button></div>
+      <span class="sr" role="status" aria-live="polite"></span>
+      <div class="panel" part="panel"></div>
+      <p class="keep" part="keep" hidden></p>
+    </div>
+  </div>
+  <details part="diagnostics"><summary></summary><div class="tools"><button type="button" class="secondary" data-act="copy"></button><p class="small note"></p></div><pre tabindex="0"></pre></details>
 </div>`;
     applyStyle(root);
     this._root = root.querySelector(".root");
@@ -790,6 +1234,8 @@ class VorqaluxReceiver extends BaseElement {
     this._bar = root.querySelector(".bar");
     this._barText = root.querySelector(".bar .status");
     this._stopBtn = root.querySelector('[data-act="stop"]');
+    this._read = root.querySelector(".read");
+    this._keep = root.querySelector(".keep");
     this._live = root.querySelector(".sr");
     this._panel = root.querySelector(".panel");
     this._details = root.querySelector("details");
@@ -801,11 +1247,29 @@ class VorqaluxReceiver extends BaseElement {
     this._stopBtn.addEventListener("click", (e) => { if (this.#trusted(e, this._stopBtn)) this.#stopAll("button"); });
     this._copyBtn.addEventListener("click", () => this.#copyDiagnostics());
     this._details.addEventListener("toggle", () => this.#renderDiag());
-    this._onVisibility = () => { if (document.visibilityState !== "visible") this.#stopAll("hidden"); };
-    this._onPageHide = () => this.#stopAll("pagehide");
+    this._onVisibility = () => {
+      if (document.visibilityState === "visible") { this.#checkDebt(); return; }
+      if (this._repairing && this._restoring) this._restoring.stop();
+      this.#stopAll("hidden");
+    };
+    // Webcam rendue (ou réglée) par une autre fenêtre : message mis à jour ici aussi.
+    this._onStorage = (e) => { if (e.key === cameraMemory.KEY || e.key === null) this.#checkDebt(); };
+    this._onPageHide = () => {
+      if (this._restoring) this._restoring.stop(); // rétablissement déjà demandé : plus d'attente
+      this.#stopAll("pagehide");
+    };
+    // Page visible sur le point d'être quittée : rétablissement demandé ici, plus tôt qu'à `pagehide` où il
+    // arrive souvent trop tard. Écouteur posé seulement tant qu'une caméra est réglée (#remember).
+    this._onLeave = () => {
+      const cam = this._cam;
+      if (!cam || !cam.changed.size) return;
+      cam.since = null;
+      this._lock.reset(); // départ annulé : écran toujours accroché, réglages repris après une seconde
+      this.#releaseCamera(cam).catch(() => {});
+    };
     this._video.addEventListener("loadedmetadata", () => this.#placeFrame());
     this._video.addEventListener("resize", () => this.#placeFrame());
-    this._ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => this.#placeFrame()) : null;
+    this._ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { this.#placeFrame(); this.#foldText(); }) : null;
   }
 
   get state() { return this._state; }
@@ -825,21 +1289,25 @@ class VorqaluxReceiver extends BaseElement {
     if (this._ro) this._ro.observe(this._stage);
     document.addEventListener("visibilitychange", this._onVisibility);
     window.addEventListener("pagehide", this._onPageHide);
-    if (typeof WebAssembly !== "object" || typeof Worker === "undefined") {
+    window.addEventListener("storage", this._onStorage);
+    if (typeof WebAssembly !== "object" || !WASM_PROBES.every((b) => WebAssembly.validate(new Uint8Array(b))) || typeof Worker === "undefined") {
       this._setState("unsupported");
     } else {
       this._setState("idle");
       this._ensureEngine().catch((e) => this.#fail("init", e));
+      this.#checkDebt();
     }
     this._render();
   }
 
   disconnectedCallback() {
     // Retiré : ouverture annulée, caméra libérée, moteur rendu, tout revient à l'état initial.
+    if (this._repairing && this._restoring) this._restoring.stop();
     this.#stopAll("removed", true);
     if (this._ro) this._ro.disconnect();
     document.removeEventListener("visibilitychange", this._onVisibility);
     window.removeEventListener("pagehide", this._onPageHide);
+    window.removeEventListener("storage", this._onStorage);
     this._closeSession();
     this._parkEngine();
     this.#dropFile();
@@ -891,14 +1359,16 @@ class VorqaluxReceiver extends BaseElement {
         worker.onerror = (e) => {
           e.preventDefault();
           const msg = `Worker : ${e.message || "erreur de chargement"}`;
-          if (!settled) { settled = true; rejectReady(new Error(msg)); } else this.#fail("worker", msg);
+          // Worker lu comme un script ordinaire : navigateur sans Worker de module (Firefox avant 114).
+          if (!settled) { settled = true; rejectReady(Object.assign(new Error(msg), { unsupported: /SyntaxError/.test(e.message || "") })); } else this.#fail("worker", msg);
         };
         this._worker = worker;
         this._engine = { post: (m, tr) => worker.postMessage(m, tr || []), inWorker: true };
       } catch (e) {
         // Aucun repli sur le fil principal (même règle que <vorqalux-sender>) : le décodage y
         // figerait l'aperçu et les boutons. Script d'une autre origine ou Worker refusé : erreur.
-        throw new Error(`Worker de module refusé (script de même origine exigé) : ${e && e.message ? e.message : e}`);
+        throw Object.assign(new Error(`Worker de module refusé (script de même origine exigé) : ${e && e.message ? e.message : e}`),
+          { unsupported: !!e && ["TypeError", "SyntaxError", "NotSupportedError"].includes(e.name) });
       }
       this._engine.post({ t: "init", module });
       await ready;
@@ -942,6 +1412,7 @@ class VorqaluxReceiver extends BaseElement {
     this._exportAsked = false;
     this._answeredSeq = null; // numéros de question propres à chaque session
     this._shownSeq = null;
+    this._farSaid = false;
     this._engine.post({ t: "open", sid: this._sid, maxBytes: this._maxBytes(), refused: [...pageRefused] });
   }
 
@@ -974,6 +1445,9 @@ class VorqaluxReceiver extends BaseElement {
             d.path = m.path;
             d.size = [m.w, m.h];
             d.memory = m.memory;
+            if (m.ms > 1000 / 30) d.slow += 1;
+            if (m.ms > 2000 / 30) d.verySlow += 1;
+            if (m.luma) { m.luma.forEach((v, i) => { d.luma[i] += v; }); d.luma[3] += 1; }
             d.totals.push(m.ms);
             d.copies.push(m.copyMs);
             m.timings.forEach((v, i) => d.stages[i].push(v));
@@ -981,6 +1455,8 @@ class VorqaluxReceiver extends BaseElement {
           }
         }
         if (m.status) this.#onStatus(m.status);
+        if (d && m.status) this.#sample();
+        this.#sendWaiting();
         break;
       }
       case "status":
@@ -1012,6 +1488,7 @@ class VorqaluxReceiver extends BaseElement {
     const prev = this._status;
     if (prev && prev.phase !== "complete" && prev.file && st.file && prev.file.manifest_id === st.file.manifest_id) st.floor = percentOf(prev);
     this._status = st;
+    if (this._running) this._gauge.update(performance.now(), st, this._diag && this._diag.size);
     if (st.phase === "error") { this.#fail("receiver", st.error || "erreur du récepteur"); return; }
     if (st.phase === "complete") {
       // Fichier reçu : caméra libérée tout de suite, fichier demandé au Worker.
@@ -1095,9 +1572,15 @@ class VorqaluxReceiver extends BaseElement {
       return;
     }
     if (gen !== this._openGen) return; // ouverture annulée pendant l'attente
+    if (this._restoring) { // caméra d'avant : réglages rendus et piste éteinte d'abord
+      await this._restoring.done;
+      if (gen !== this._openGen) return;
+    }
     const want = RESOLUTIONS[this.getAttribute("resolution") || "max"] || RESOLUTIONS.max;
     const constraints = { audio: false, video: { facingMode: { ideal: "environment" },
       width: { ideal: want[0] }, height: { ideal: want[1] }, frameRate: { ideal: 30 } } };
+    this._granted = await cameraGranted();
+    if (gen !== this._openGen) return;
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -1105,9 +1588,7 @@ class VorqaluxReceiver extends BaseElement {
       if (gen !== this._openGen) return;
       const n = e && e.name;
       this._message = {
-        text: n === "NotAllowedError" || n === "SecurityError" ? T.denied
-          : n === "NotFoundError" || n === "OverconstrainedError" ? T.noCamera : T.busy,
-        err: true, detail: `${n || "Error"} : ${e && e.message ? e.message : e}`,
+        text: cameraErrorText(T, e), err: true, detail: `${n || "Error"} : ${e && e.message ? e.message : e}`,
       };
       this._setState("denied");
       this._emit("vorqalux-error", { where: "camera", message: this._message.detail });
@@ -1125,20 +1606,25 @@ class VorqaluxReceiver extends BaseElement {
     this._track.addEventListener("ended", () => { if (this._running) this.#release("ended"); });
     if (!resuming) this._openSession();
     this.#startDiag(constraints, resuming);
+    // Affichage seulement : les images décodées viennent de la piste, jamais retournées.
+    this._video.classList.toggle("mirror", mirrored((this._track.getSettings ? this._track.getSettings() : {}).facingMode,
+      hostPlatform(), matchMedia("(hover: hover) and (pointer: fine)").matches, isIpad()));
     this._video.srcObject = stream;
     this._video.play().catch(() => {});
-    this._stage.hidden = false;
+    this._stage.classList.add("live");
     this._running = true;
     this._busy = false;
     this._refusals = 0;
     this._dropSince = 0;
     this._lock.reset();
+    this._gauge.reset();
     this._searchSince = performance.now();
     this._setState(resuming && this._status ? (this._status.phase === "receiving" ? "receiving" : "searching") : "searching");
     this.#startFrames();
     this.#probeCamera();
     clearInterval(this._watchdog);
     this._watchdog = setInterval(() => {
+      if (this._running && this._gauge.level !== this._gauge.quiet(performance.now())) this._render();
       if (this._running && this._busy && this._sentAt && performance.now() - this._sentAt > WATCHDOG_MS) {
         this.#fail("worker", `aucune réponse du Worker depuis ${WATCHDOG_MS / 1000} s`, true);
       }
@@ -1170,48 +1656,362 @@ class VorqaluxReceiver extends BaseElement {
     if (this._running) this.#release(reason, silent);
   }
 
-  /** Capacités de la caméra relevées à l'ouverture ; rien n'est figé avant l'accroche. */
+  /** Capacités de la caméra relevées à l'ouverture ; rien n'est changé avant l'accroche. */
   #probeCamera() {
     const tr = this._track;
     const d = this._diag;
     let caps = {};
     try { caps = (tr.getCapabilities && tr.getCapabilities()) || {}; } catch { /* absent */ }
     d.capabilities = Object.fromEntries(Object.entries(caps).filter(([k]) => /mode|exposure|focus|white|colorTemp|iso|zoom|frameRate|width|height/i.test(k)));
-    const fixable = ["focusMode", "exposureMode", "whiteBalanceMode"]
-      .filter((m) => Array.isArray(caps[m]) && (caps[m].includes("manual") || caps[m].includes("single-shot")));
-    this._fixable = fixable;
-    d.locks = fixable.length
-      ? { policy: "figés à l'accroche de l'écran (1 s), relâchés à sa perte (3 s), comme l'application", modes: fixable, events: [] }
-      : { policy: "le navigateur ne propose aucun réglage à figer : rien n'est figé", modes: [], events: [] };
+    const want = this.getAttribute("camera-settings") || "auto";
+    const host = hostPlatform();
+    const cam = this.#newCamera(tr, caps);
+    this._cam = cam;
+    if (want === "none") cam.modes = [];
+    else if (want === "auto") cam.webcam = webcamSettings(caps, host);
+    if (cam.webcam && cam.origin.exposureCompensation === undefined) cam.webcam.gain = null;
+    d.locks = {
+      policy: want === "none" ? "aucun réglage changé (attribut camera-settings)" : !cam.modes.length ? "le navigateur ne propose aucun réglage à figer : rien n'est figé"
+        : cam.webcam ? "pose et gain du récepteur natif à l'accroche de l'écran (1 s), rendus à sa perte (3 s) et à l'arrêt"
+          : "figés à l'accroche de l'écran (1 s), rendus à sa perte (3 s) et à l'arrêt, comme l'application",
+      modes: [...cam.modes], webcam: cam.webcam, before: publicSettings(cam.before), origin: cam.origin, memory: null, restored: null, events: [],
+    };
+    this.#queue(cam, () => this.#adoptCamera(cam));
   }
 
-  /** Fige (`lock`) ou relâche (`release`) les réglages que le navigateur sait régler. */
-  async #applyLocks(action) {
-    const tr = this._track;
-    const d = this._diag;
-    if (!tr || !tr.applyConstraints || !this._fixable.length) return;
-    let caps = {};
-    try { caps = tr.getCapabilities() || {}; } catch { /* absent */ }
-    const cur = tr.getSettings ? tr.getSettings() : {};
-    const value = { focusMode: "focusDistance", exposureMode: "exposureTime", whiteBalanceMode: "colorTemperature" };
-    for (const mode of this._fixable) {
-      const modes = caps[mode] || [];
-      let c = null;
-      if (action === "lock") {
-        if (modes.includes("manual") && cur[value[mode]] !== undefined) c = { [mode]: "manual", [value[mode]]: cur[value[mode]] };
-        else if (modes.includes("single-shot")) c = { [mode]: "single-shot" };
-      } else if (modes.includes("continuous")) {
-        c = { [mode]: "continuous" };
+  /**
+   * Caméra ouverte, du point de vue de ses réglages. `origin` : réglages à rendre ; `changed` : ceux que le
+   * composant a changés et pas encore rendus ; `keeps` : le pilote garde les réglages après l'extinction
+   * (ordinateur), donc la mémoire durable et le message à la personne ont un sens ; ailleurs (téléphone,
+   * système inconnu) la caméra repart d'elle-même en automatique.
+   */
+  #newCamera(track, caps) {
+    const before = track.getSettings ? track.getSettings() : {};
+    const origin = originOf(before, caps);
+    const host = hostPlatform();
+    return { track, caps, before, origin, webcam: null, changed: new Set(), set: {}, chain: Promise.resolve(), pending: 0, strikes: 0, since: null,
+      modes: Object.keys(CAMERA_VALUES).filter((m) => origin[m] && (caps[m].includes("manual") || caps[m].includes("single-shot"))),
+      keeps: !!host && !host.mobile && host.os !== "Android", id: null, free: null, closed: false };
+  }
+
+  /** Réglages demandés l'un après l'autre. */
+  #queue(cam, step) {
+    cam.pending += 1;
+    cam.chain = cam.chain.then(step).catch((e) => this.#noteCamera(`réglages : ${e && e.message ? e.message : e}`)).finally(() => { cam.pending -= 1; });
+    return cam.chain;
+  }
+
+  /**
+   * Avant tout réglage : caméra réservée, puis mémoire lue. Une fiche dit que la caméra n'a pas été rendue
+   * (page masquée, fermée, plantée) : ses réglages d'origine sont ceux de la fiche, jamais ceux que la
+   * caméra porte, et ils sont rendus d'abord. Sans réservation ni mémoire, rien ne sera changé.
+   */
+  async #adoptCamera(cam) {
+    if (!cam.keeps || !Object.keys(cam.origin).length) return;
+    const locks = this._diag && this._diag.locks;
+    const refuse = (why) => {
+      cam.modes = [];
+      cam.webcam = null;
+      if (locks) locks.memory = why;
+      this._render();
+    };
+    cam.id = await cameraDigest(cam.before.deviceId);
+    if (this._freeing) await this._freeing;
+    cam.free = await reserveCamera(cam.id);
+    if (!cam.free) { refuse("caméra déjà réglée par une autre page : aucun réglage changé ici"); return; }
+    const m = cameraMemory.read();
+    let entry = m && m.cams[cam.id];
+    let why = "réglages d'une ouverture précédente, rendus d'abord";
+    let cut = false;
+    if (m && !entry) {
+      // Réglages laissés sans fiche : un reste, pas un choix de la personne. Traités comme une fiche due.
+      cut = cutElsewhere(cam.before, webcamSettings(cam.caps, hostPlatform()));
+      const old = !cut && oldVersionHere() && m.fresh && this._granted && frozenByOldVersion(cam.before, cam.caps);
+      if (cut || old) {
+        entry = this.#leftover(cam); // null si la caméra n'a pas d'automatique où revenir
+        cut = cut && !!entry;
+        why = cut ? "réglages d'une réception interrompue ailleurs, rendus d'abord ; gain d'origine perdu" : "réglages laissés par la version d'avant, rendus d'abord";
       }
-      if (!c) continue;
-      try {
-        await tr.applyConstraints({ advanced: [c] });
-        d.locks.events.push(`${action} ${JSON.stringify(c)} accepté (lu : ${tr.getSettings()[mode]})`);
-      } catch (e) {
-        d.locks.events.push(`${action} ${JSON.stringify(c)} refusé : ${e && e.name}`);
-      }
-      if (d.locks.events.length > 40) d.locks.events.shift();
     }
+    if (entry) {
+      // Un réglage qui ne porte plus ce que le composant avait posé a été changé depuis par quelqu'un d'autre :
+      // laissé tel quel, il devient l'origine.
+      const ours = entry.changed.filter((k) => !entry.set[k] || bears(cam.before, entry.set[k]));
+      for (const k of ours) { delete cam.origin[CAMERA_VALUES[k]]; Object.assign(cam.origin, originConstraint(entry.origin, k)); }
+      cam.changed = new Set(ours);
+      cam.set = Object.fromEntries(ours.filter((k) => entry.set[k]).map((k) => [k, entry.set[k]]));
+      // Déjà revenus à l'origine (caméra qui se remet seule, départ de page) : rendus, pas « changés ailleurs ».
+      const others = entry.changed.filter((k) => !ours.includes(k) && !bears(cam.before, originConstraint(entry.origin, k)));
+      cam.left = others.length > 0;
+      if (locks) { locks.origin = cam.origin; locks.memory = ours.length ? why : cam.left ? "réglages changés ailleurs depuis : laissés tels quels" : "déjà revenus à l'origine"; }
+      if (cam.left) this.#noteCamera(`changés ailleurs depuis, laissés : ${others.join(", ")}`);
+      const written = this.#remember(cam);
+      if (await this.#releaseCamera(cam) && cut) this.#tellGainLost();
+      if (!written) refuse("stockage local refusé par le navigateur : réglages rendus, aucun autre changé");
+      this.#checkDebt();
+      return;
+    }
+    if (locks) { locks.origin = cam.origin; locks.memory = "aucun réglage à rendre"; }
+    // Mémoire essayée tout de suite : sans elle, une fermeture brutale laisserait la webcam réglée.
+    if (!cameraMemory.put(cam.id, null)) refuse("stockage local refusé par le navigateur : aucun réglage changé");
+  }
+
+  /** Fiche due d'une caméra trouvée réglée : ses modes manuels sont à rendre en automatique (s'il existe). */
+  #leftover(cam) {
+    const origin = originOf(cam.before, cam.caps, true);
+    const changed = Object.keys(CAMERA_VALUES).filter((k) => cam.before[k] === "manual" && origin[k] === "continuous");
+    return !changed.length ? null : { origin, changed, set: Object.fromEntries(changed.map((k) => [k, { [k]: "manual", [CAMERA_VALUES[k]]: cam.before[CAMERA_VALUES[k]] }])) };
+  }
+
+  /** Gain d'origine perdu : dit à la personne, jusqu'à ce qu'elle écarte le message. */
+  #tellGainLost() {
+    this._gainLost = true;
+    this._render();
+  }
+
+  /** `lock` ou `release`, à la suite des réglages déjà demandés. */
+  #applyLocks(action) {
+    const cam = this._cam;
+    if (!cam || !cam.modes.length || !cam.track.applyConstraints) return;
+    const now = performance.now();
+    if (action === "lock") {
+      cam.since = now;
+      this.#queue(cam, () => this.#lockCamera(cam));
+      return;
+    }
+    if (cam.webcam && cam.since !== null && now - cam.since < SETTINGS_TRIAL_MS) {
+      cam.strikes += 1;
+      if (cam.strikes >= SETTINGS_STRIKES) {
+        cam.webcam = null;
+        this.#noteCamera(`écran perdu ${cam.strikes} fois juste après la pose et le gain de webcam : abandonnés, l'automatisme sera figé`);
+      }
+    }
+    cam.since = null;
+    this.#queue(cam, () => this.#releaseCamera(cam));
+  }
+
+  /** Une contrainte demandée à la caméra ; rend vrai si elle est acceptée. Ne lève jamais. */
+  async #setCamera(cam, action, c) {
+    try {
+      await cam.track.applyConstraints({ advanced: [c] });
+      const s = cam.track.getSettings();
+      this.#noteCamera(`${action} ${JSON.stringify(c)} accepté (lu : ${Object.keys(c).map((k) => s[k]).join(", ")})`);
+      return true;
+    } catch (e) {
+      this.#noteCamera(`${action} ${JSON.stringify(c)} refusé : ${e && e.name}`);
+      return false;
+    }
+  }
+
+  /** Change un réglage, sa valeur d'origine d'abord mise en mémoire. */
+  async #changeCamera(cam, c) {
+    const [key] = Object.keys(c);
+    // Caméra arrêtée entre-temps, page masquée (refus certain) ou réglage impossible à rendre : rien.
+    if (cam.track !== this._track || document.visibilityState !== "visible" || cam.origin[key] === undefined) return false;
+    const first = !cam.changed.has(key);
+    cam.changed.add(key);
+    cam.set[key] = c;
+    if (cam.keeps && !this.#remember(cam)) { if (first) cam.changed.delete(key); return false; }
+    const ok = await this.#setCamera(cam, "lock", c);
+    if (ok) {
+      // Valeur que la caméra dit porter, arrondie peut-être : c'est elle qu'une ouverture suivante cherchera.
+      const cur = cam.track.getSettings();
+      cam.set[key] = Object.fromEntries(Object.keys(c).map((k) => [k, cur[k] ?? c[k]]));
+      this.#remember(cam);
+    } else if (first && document.visibilityState === "visible") {
+      // Refusé, mais peut-être appliqué : origine redemandée, et réglage oublié seulement si la caméra la porte.
+      await this.#setCamera(cam, "release", originConstraint(cam.origin, key));
+      if (bears(cam.track.getSettings(), originConstraint(cam.origin, key))) { cam.changed.delete(key); this.#remember(cam); }
+    }
+    return ok;
+  }
+
+  /** Mémoire mise à l'heure : ce qui reste à rendre, ou plus rien. */
+  #remember(cam) {
+    if (cam.closed) return false; // réponse tardive : la fiche appartient à l'ouverture suivante
+    window[cam.changed.size ? "addEventListener" : "removeEventListener"]("beforeunload", this._onLeave);
+    if (!cam.keeps || !cam.id) return true;
+    const changed = [...cam.changed];
+    const set = Object.fromEntries(changed.filter((k) => cam.set[k]).map((k) => [k, cam.set[k]]));
+    return cameraMemory.put(cam.id, changed.length ? { at: Date.now(), origin: cam.origin, set, changed } : null);
+  }
+
+  #noteCamera(text) {
+    const d = this._diag;
+    if (!d || !d.locks.events) return;
+    d.locks.events.push(`${((performance.now() - d.t0) / 1000).toFixed(1)} s : ${text}`);
+    if (d.locks.events.length > 40) d.locks.events.shift();
+  }
+
+  /** Écran accroché : pose et gain de webcam si connus et acceptés, le reste figé à sa valeur courante. */
+  async #lockCamera(cam) {
+    const tr = cam.track;
+    for (const mode of cam.modes) {
+      if (tr !== this._track) return;
+      const value = CAMERA_VALUES[mode];
+      const cur = tr.getSettings();
+      if (mode === "exposureMode" && cam.webcam
+        && await this.#changeCamera(cam, { exposureMode: "manual", exposureTime: cam.webcam.exposureTime })) {
+        // Gain déjà au maximum : non demandé, donc jamais « rendu ».
+        if (cam.webcam && cam.webcam.gain !== null && !bears(tr.getSettings(), { exposureCompensation: cam.webcam.gain })) await this.#changeCamera(cam, { exposureCompensation: cam.webcam.gain });
+        continue;
+      }
+      if (cam.caps[mode].includes("manual") && cur[value] !== undefined) await this.#changeCamera(cam, { [mode]: "manual", [value]: cur[value] });
+      else if (cam.caps[mode].includes("single-shot")) await this.#changeCamera(cam, { [mode]: "single-shot" });
+    }
+  }
+
+  /**
+   * Réglages changés rendus à leur origine : un seul appel, puis un par un s'il est refusé. Un réglage
+   * n'est tenu pour rendu (et oublié de la mémoire) que si la caméra l'a accepté ET si, relue, elle le
+   * porte. Rend vrai si plus rien n'est à rendre.
+   */
+  async #releaseCamera(cam) {
+    const keys = [...cam.changed];
+    if (keys.length) {
+      const accepted = new Set();
+      const all = Object.assign({}, ...keys.map((k) => originConstraint(cam.origin, k)));
+      if (await this.#setCamera(cam, "release", all)) keys.forEach((k) => accepted.add(k));
+      else if (keys.length > 1) for (const k of keys) if (await this.#setCamera(cam, "release", originConstraint(cam.origin, k))) accepted.add(k);
+      const cur = cam.track.getSettings();
+      for (const k of accepted) if (isOrigin(cur, cam.origin, k)) cam.changed.delete(k);
+      this.#remember(cam);
+      if (cam.changed.size) this.#noteCamera(`pas encore rendus : ${[...cam.changed].join(", ")}`);
+    }
+    if (this._diag && this._diag.locks.events) this._diag.locks.restored = cam.changed.size === 0;
+    return cam.changed.size === 0;
+  }
+
+  /**
+   * Webcam qui attend encore ses réglages : message et bouton tant qu'aucune caméra ne tourne ici, jusqu'à
+   * leur retour confirmé ou jusqu'à ce que la personne écarte le message. Une caméra réglée en ce moment par
+   * une autre page, ou débranchée, n'est pas signalée.
+   */
+  async #checkDebt() {
+    const m = cameraMemory.read();
+    if (m && m.stale) cameraMemory.put("", null); // fiches trop vieilles ou illisibles : retirées
+    let due = m ? Object.keys(m.cams).filter((id) => !m.cams[id].dismissed) : [];
+    if (due.length) {
+      try {
+        const held = navigator.locks ? (await navigator.locks.query()).held.map((l) => l.name) : [];
+        due = due.filter((id) => !held.includes(`vorqalux-camera-${id}`));
+        const present = await this.#presentCameras();
+        if (present) due = due.filter((id) => present.has(id));
+      } catch { /* dans le doute, signalé */ }
+    }
+    const debt = due.length > 0;
+    if (!debt) this._debtWhy = null;
+    if (debt === this._debt) return;
+    this._debt = debt;
+    this._render();
+  }
+
+  /** « Ne plus afficher » : message écarté, fiche gardée ; la prochaine ouverture rend quand même la caméra. */
+  #dismissDebt(ev, btn) {
+    if (!this.#trusted(ev, btn) || this._repairing) return;
+    const m = cameraMemory.read();
+    for (const [id, entry] of Object.entries(m ? m.cams : {})) cameraMemory.put(id, { ...entry, dismissed: true });
+    this._debt = false;
+    this._debtWhy = null;
+    this._render();
+  }
+
+  /** Caméras branchées (empreinte vers identifiant), ou null si le navigateur ne les nomme pas encore. */
+  async #presentCameras() {
+    const list = (await navigator.mediaDevices.enumerateDevices()).filter((i) => i.kind === "videoinput");
+    if (!list.length || list.some((i) => !i.deviceId)) return null;
+    return new Map(await Promise.all(list.map(async (i) => [await cameraDigest(i.deviceId), i.deviceId])));
+  }
+
+  /**
+   * « Rendre ses réglages à la caméra », sur un vrai clic : la caméra est rouverte sans aperçu ni décodage,
+   * ses réglages sont rendus et relus, elle est éteinte (RESTORE_MS au plus après son ouverture). Une caméra qui
+   * ne s'ouvre pas n'empêche pas d'essayer les suivantes ; le motif est dit à la personne.
+   */
+  async #repairCamera(ev, btn) {
+    if (!this.#trusted(ev, btn) || this._running || this._repairing || this._state === "opening") return;
+    this._repairing = true;
+    const had = this._debt;
+    let why = null;
+    let left = false;
+    this._debtWhy = null;
+    this._render();
+    let aborted = false; // page masquée ou quittée, élément retiré
+    let stream = null;
+    const off = () => { if (stream) stream.getTracks().forEach((t) => t.stop()); };
+    const stop = () => { aborted = true; off(); };
+    const run = async () => {
+      const m = cameraMemory.read();
+      const present = await this.#presentCameras();
+      for (const id of Object.keys(m ? m.cams : {})) {
+        const deviceId = present && present.get(id);
+        if ((present && !deviceId) || aborted) continue;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: deviceId ? { deviceId: { exact: deviceId } } : true });
+        } catch (e) {
+          why = why || cameraErrorText(this._t, e);
+          this.#noteCamera(`rétablissement : caméra non ouverte, ${e && e.name}`);
+          continue;
+        }
+        const [track] = stream.getVideoTracks();
+        if (!aborted && document.visibilityState === "visible") {
+          const cam = this.#newCamera(track, track.getCapabilities ? track.getCapabilities() || {} : {});
+          await within(this.#queue(cam, () => this.#adoptCamera(cam)), RESTORE_MS, null);
+          if (cam.changed.size) why = why || this._t.debtAgain;
+          else if (cam.left) left = true;
+          cam.closed = true;
+          if (cam.free) this._freeing = cam.free();
+        }
+        off();
+      }
+    };
+    const restoring = { stop, done: null };
+    restoring.done = run().catch((e) => this.#noteCamera(`rétablissement : ${e && e.name}`)).then(() => {
+      stop();
+      this._repairing = false;
+      if (this._restoring === restoring) this._restoring = null;
+    });
+    this._restoring = restoring;
+    await restoring.done;
+    await this.#checkDebt();
+    if (this._debt) this._debtWhy = why || this._t.debtAgain;
+    if (had && !this._debt && !this._running && this._state !== "opening" && this._state !== "received") this._message = { text: left ? this._t.debtLeft : this._t.debtDone, ok: true };
+    this._render();
+  }
+
+  /** Relevé périodique du diagnostic (une ligne, valeurs cumulées depuis l'ouverture). */
+  #sample() {
+    const d = this._diag;
+    const st = this._status;
+    const t = performance.now() - d.t0;
+    if (t < d.nextSample || !st || !st.states) return;
+    const cur = this._track && this._track.getSettings ? this._track.getSettings() : {};
+    const luma = d.luma[3] ? d.luma.slice(0, 3).map((v) => Math.round(v / d.luma[3])) : null;
+    const s = readingSums(st);
+    d.samples.push({ sums: s, line: [Math.round(t / 1000), d.processed, d.skipped, st.states.seen, st.states.span, s.read, s.blocks,
+      st.file ? st.file.symbols_useful : 0, ...(luma || ["-", "-", "-"]),
+      cur.exposureTime ?? "-", cur.exposureCompensation ?? "-"].join(" ") });
+    d.lastLuma = luma;
+    d.luma = [0, 0, 0, 0];
+    if (d.samples.length > MAX_SAMPLES) {
+      d.samples = d.samples.filter((v, i) => i % 2 === 1);
+      d.sampleMs *= 2;
+    }
+    d.nextSample = t + d.sampleMs;
+  }
+
+  /** Lignes du relevé ; dernières colonnes : moyennes depuis la ligne GARDÉE d'avant, pour juger la visée (échelle,
+   * erreur sur les cellules de référence du type robuste, rangées propres, résidu géométrique en pixels). */
+  #sampleRows() {
+    const zero = { cells: 0, agreeing: 0, frames: 0, scale: 0, clean: 0, rms: 0 };
+    const per = (v, n) => (n > 0 ? Math.round((v / n) * 1000) / 1000 : "-");
+    return this._diag.samples.map(({ sums: s, line }, i, all) => {
+      const b = i ? all[i - 1].sums : zero;
+      const p = b.frames <= s.frames ? b : zero;
+      const c = b.type === s.type && b.cells <= s.cells ? b : zero;
+      const n = s.frames - p.frames, m = s.cells - c.cells;
+      return [line, per(s.scale - p.scale, n), per(m - (s.agreeing - c.agreeing), m), per(s.clean - p.clean, n), per(s.rms - p.rms, n)].join(" ");
+    });
   }
 
   #startFrames() {
@@ -1306,17 +2106,16 @@ class VorqaluxReceiver extends BaseElement {
 
   /** Image de l'élément vidéo : ImageBitmap dessinée dans le Worker, ou RGBA lue ici. */
   #grab(ts) {
-    if (this._busy) { this.#skip(); return; }
+    // Worker occupé et place d'attente prise : image non convertie, donc sautée.
+    if (this._grabbing || (this._busy && this._waiting)) { this.#skip("grab"); return; }
     const v = this._video;
     if (!v.videoWidth || !v.videoHeight) return;
     if (this._path === "callback") {
-      this._busy = true;
-      this._sentAt = performance.now();
+      this._grabbing = true;
       createImageBitmap(v).then((bmp) => {
-        this._busy = false;
-        if (!this._running) { bmp.close(); return; }
+        this._grabbing = false;
         this.#offer({ kind: "bitmap", frame: bmp, ts }, [bmp], () => bmp.close());
-      }).catch(() => { this._busy = false; });
+      }).catch(() => { this._grabbing = false; });
       return;
     }
     if (!this._grabCanvas) this._grabCanvas = document.createElement("canvas");
@@ -1328,23 +2127,49 @@ class VorqaluxReceiver extends BaseElement {
     this.#offer({ kind: "rgba", buffer: img.data.buffer, w: c.width, h: c.height, ts }, [img.data.buffer], () => {});
   }
 
-  /** Passe l'image au moteur s'il est libre ; sinon la saute (jamais de file). */
+  /**
+   * Passe l'image au moteur s'il est libre ; sinon elle attend, seule, à la place de celle qui attendait
+   * (sautée). Un décodage un peu plus long que l'intervalle entre deux images n'en perd donc aucune.
+   */
   #offer(m, transfer, discard) {
-    if (!this._running || this._busy || !this._engine) { discard(); this.#skip(); return; }
+    if (!this._running || !this._engine) { discard(); return; }
+    const old = this._waiting;
+    if (old) {
+      this._waiting = null;
+      old.discard();
+      this._dropSince += old.m.dropped; // pertes d'avant l'image remplacée
+      this.#skip("replaced");
+    }
+    m.dropped = this._dropSince;
+    this._dropSince = 0;
+    if (this._busy) { this._waiting = { m, transfer, discard }; return; }
+    this.#send(m, transfer);
+  }
+
+  #send(m, transfer) {
     this._busy = true;
     this._sentAt = performance.now();
     this._seq += 1;
     m.t = "frame";
     m.sid = this._sid;
     m.seq = this._seq;
-    m.dropped = this._dropSince;
-    this._dropSince = 0;
     this._diag.sent += 1;
     this._engine.post(m, transfer);
   }
 
-  #skip() {
+  /** Worker libéré : l'image en attente part aussitôt. */
+  #sendWaiting() {
+    const w = this._waiting;
+    if (!w || this._busy) return;
+    this._waiting = null;
+    if (!this._running || !this._engine) { w.discard(); return; }
+    this._diag.waited += 1;
+    this.#send(w.m, w.transfer);
+  }
+
+  #skip(cause) {
     this._diag.skipped += 1;
+    this._diag.skips[cause] += 1;
     this._dropSince += 1;
   }
 
@@ -1364,12 +2189,14 @@ class VorqaluxReceiver extends BaseElement {
       cancelAnimationFrame(this._vfcHandle);
       this._vfcHandle = 0;
     }
-    if (this._stream) this._stream.getTracks().forEach((t) => t.stop());
+    if (this._waiting) { this._waiting.discard(); this._waiting = null; }
+    if (this._stream) this.#stopCamera(this._stream, reason);
     this._stream = null;
     this._track = null;
+    this._cam = null;
     this._mediaBase = null;
     this._video.srcObject = null;
-    this._stage.hidden = true;
+    this._stage.classList.remove("live");
     this._busy = false;
     if (this._diag) {
       const d = this._diag;
@@ -1383,6 +2210,39 @@ class VorqaluxReceiver extends BaseElement {
       this._setState("stopped");
       this._render();
     }
+  }
+
+  /**
+   * Éteint la caméra, tout de suite si rien n'y a été changé ; sinon après avoir rendu ses réglages
+   * (RESTORE_MS au plus). Page quittée : rétablissement demandé sans être attendu. Ce qui n'a pas pu être
+   * rendu reste en mémoire, et la page le dit.
+   */
+  #stopCamera(stream, reason) {
+    const cam = this._cam;
+    const tr = this._track;
+    if (this._diag && tr && tr.getSettings) this._diag.settings = publicSettings(tr.getSettings());
+    const stop = () => stream.getTracks().forEach((t) => t.stop());
+    const free = () => { window.removeEventListener("beforeunload", this._onLeave); if (cam) { cam.closed = true; if (cam.free) this._freeing = cam.free(); } };
+    if (!cam || (!cam.pending && !cam.changed.size)) { stop(); free(); return; }
+    if (reason === "pagehide") { this.#releaseCamera(cam).catch(() => {}).then(free); stop(); return; }
+    if (tr.readyState !== "live") { // débranchée ou reprise par le système
+      stop();
+      free();
+      Promise.resolve(this._freeing).then(() => this.#checkDebt());
+      return;
+    }
+    const back = this.#queue(cam, () => this.#releaseCamera(cam));
+    const restoring = { stop, done: null };
+    restoring.done = within(back, RESTORE_MS, null).then(async () => {
+      if (cam.changed.size && this._diag && this._diag.locks.events) this._diag.locks.restored = false;
+      stop();
+      free();
+      if (this._freeing) await this._freeing;
+      if (this._restoring === restoring) this._restoring = null;
+      await this.#checkDebt();
+      this.#renderDiag();
+    });
+    this._restoring = restoring;
   }
 
   // ------------------------------------------------------------------- API
@@ -1734,6 +2594,12 @@ class VorqaluxReceiver extends BaseElement {
     if (this._state === "opening") this._openGen += 1;
     if (this._running) this.#release("error", true);
     if (where === "init" || where === "worker" || fatal) this._dropEngine();
+    if (err && err.unsupported) {
+      this._setState("unsupported");
+      this._emit("vorqalux-error", { where, message });
+      this._render();
+      return;
+    }
     // Script et module de versions différentes : réessayer ne peut rien y faire, recharger oui.
     this._outdated = !!(err && err.outdated);
     this._message = { text: this._outdated ? this._t.outdated : this._t.failed, err: true, detail: `${where} : ${message}` };
@@ -1753,6 +2619,8 @@ class VorqaluxReceiver extends BaseElement {
   _emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true })); }
 
   #placeFrame() {
+    // Téléphone tenu droit : aperçu plus haut (feuille de style), sans effet quand les actions sont à côté.
+    this._stage.classList.toggle("portrait", this._video.videoHeight > this._video.videoWidth);
     const r = containRect(this._video.videoWidth, this._video.videoHeight, this._stage.clientWidth, this._stage.clientHeight);
     if (!r) { this._frame.hidden = true; return; }
     // Cadre posé sur l'image de la caméra elle-même, en retrait de 5 % (comme l'application) :
@@ -1776,6 +2644,8 @@ class VorqaluxReceiver extends BaseElement {
     this._diag = {
       t0: performance.now(), startedAt: new Date().toISOString(), constraints, pathWanted: null, timestamps: null,
       received: 0, sent: 0, processed: 0, skipped: 0, refused: 0, lostEstimate: 0, lastPresented: null,
+      skips: { replaced: 0, grab: 0 }, waited: 0, slow: 0, verySlow: 0,
+      samples: [], sampleMs: SAMPLE_MS, nextSample: SAMPLE_MS, luma: [0, 0, 0, 0], lastLuma: null,
       totals: [], copies: [], stages: STAGES.map(() => []), locks: {}, capabilities: null,
       path: null, size: null, memory: null, completeMs: null, stoppedMs: null,
       stopReason: null, check: null, error: null, resumes: 0, lastRefusal: null, settings: null, label: null,
@@ -1807,10 +2677,12 @@ class VorqaluxReceiver extends BaseElement {
       },
       frames: {
         path: d.pathWanted, conversion: d.path, timestamps: d.timestamps, size: d.size, received: d.received, sent: d.sent,
-        processed: d.processed, skipped: d.skipped, refused: d.refused, lostBeforeReceptionEstimate: d.lostEstimate,
-        lastRefusal: d.lastRefusal,
+        processed: d.processed, skipped: d.skipped, skippedReplaced: d.skips.replaced, skippedBeforeConversion: d.skips.grab,
+        sentAfterWaiting: d.waited, refused: d.refused, lostBeforeReceptionEstimate: d.lostEstimate,
+        lastRefusal: d.lastRefusal, luma10_50_90: d.lastLuma,
       },
-      decodeMs: { total: q(d.totals), copy: q(d.copies), stages: Object.fromEntries(STAGES.map((n, i) => [n, q(d.stages[i])])) },
+      // Quantiles sur les KEEP_TIMINGS dernières images ; dépassements sur toutes.
+      decodeMs: { window: Math.min(d.processed, KEEP_TIMINGS), over33: d.slow, over67: d.verySlow, total: q(d.totals), copy: q(d.copies), stages: Object.fromEntries(STAGES.map((n, i) => [n, q(d.stages[i])])) },
       durationS: r1((performance.now() - d.t0) / 1000), completeS: d.completeMs == null ? null : r1(d.completeMs / 1000),
       // Étapes (ms depuis l'ouverture de la caméra) et cadences sur le temps caméra allumée.
       timelineMs: { ...d.marks },
@@ -1818,7 +2690,8 @@ class VorqaluxReceiver extends BaseElement {
         decodedPerS: runS > 0 ? r1(d.processed / runS) : null },
       saves: d.saves,
       stopReason: d.stopReason, resumes: d.resumes, moduleMemoryMiB: d.memory == null ? null : r1(d.memory / 1048576),
-      receiver: st ? { phase: st.phase, frames: st.frames, states: st.states, transport: st.transport, file,
+      samples: { columns: SAMPLE_COLUMNS, rows: this.#sampleRows() },
+      receiver: st ? { phase: st.phase, frames: st.frames, signal: st.signal, states: st.states, transport: st.transport, file,
         complete: !!st.final, storageBytes: st.storage_bytes, maxFile: st.max_file, error: st.error } : null,
       check: d.check, error: d.error,
     };
@@ -1868,15 +2741,17 @@ class VorqaluxReceiver extends BaseElement {
     if (this._root.lang !== lang) this._root.lang = lang;
     this._video.setAttribute("aria-label", T.videoLabel);
     this._aim.textContent = T.aim;
-    this._aim.hidden = !(s === "searching" || s === "receiving" || s === "too_big");
     const live = LIVE_STATES.has(s);
     this._bar.hidden = !live;
+    // Webcam que ce composant règle ou va régler : dit sous l'aperçu, pendant toute la réception.
+    this._keep.textContent = T.keepNote;
+    this._keep.hidden = !(live && this._cam && this._cam.keeps && this._cam.modes.length);
     this._stopBtn.textContent = T.stop;
     this._stopBtn.hidden = !(live && s !== "verifying");
     const q = s === "question" && st ? st.question : null;
     const tb = s === "too_big" && st ? st.too_big : null;
     const key = [s, lang, q ? q.seq : "", tb ? tb.manifest_id : "", this._message ? this._message.text : "",
-      this._file ? String(this._file.saved) : "", !!this._saving, this._confirmDiscard, this._lowRes ? this._lowRes.join("x") : "",
+      this._file ? String(this._file.saved) : "", !!this._saving, this._confirmDiscard, this._lowRes ? this._lowRes.join("x") : "", this._debt, this._repairing, this._debtWhy, this._gainLost,
       s === "receiving" && st && st.file ? st.file.manifest_id : ""].join("|");
     if (key !== this._renderKey) {
       this._renderKey = key;
@@ -1890,7 +2765,7 @@ class VorqaluxReceiver extends BaseElement {
   #refresh(T, s, st) {
     const locked = !!(st && st.locked_recently);
     const bar = {
-      opening: T.opening, searching: locked ? T.found : T.searching, question: T.askTitle,
+      opening: T.opening, searching: locked ? T.found : T.searching, question: T.found,
       too_big: T.searching, receiving: T.receiving, verifying: T.verifying,
     }[s] || "";
     if (this._barText.textContent !== bar) this._barText.textContent = bar;
@@ -1898,11 +2773,24 @@ class VorqaluxReceiver extends BaseElement {
     const m = this._message ? this._message.text : "";
     const d = this._file && this._file.delivered;
     const received = this._saving ? T.savingTitle : m || (d ? (d.kind === "link" ? T.linkTitle : T.textTitle) : T.received);
-    const announce = { received, stopped: m, denied: m, error: m || T.failed }[s] || bar;
+    const debt = LIVE_STATES.has(s) ? "" : (this._debt ? ` ${this._debtWhy || T.debt}` : "") + (this._gainLost ? ` ${T.gainLost}` : "");
+    const announce = (({ received, stopped: m, denied: m, error: m || T.failed, idle: m, question: T.askTitle }[s] || bar) + debt).trim();
     if (announce && announce !== this._liveText) {
       this._liveText = announce;
       this._live.textContent = announce;
     }
+    // Qualité de lecture : ligne présente dès que l'écran est trouvé, puis gardée (l'aperçu ne bouge pas).
+    const level = this._gauge.level;
+    this._read.hidden = !(s === "receiving" || (s === "searching" && locked));
+    const line = level ? T.read[level] : "";
+    this._aim.hidden = !(s === "searching" || s === "too_big") || (!this._read.hidden && !!line);
+    // Le conseil est dit aux lecteurs d'écran, une fois par réception ; les autres niveaux jamais.
+    if (level === "far" && !this._read.hidden && !this._farSaid) {
+      this._farSaid = true;
+      this._live.textContent = line;
+    }
+    if (this._read.textContent !== line) this._read.textContent = line;
+    this._read.className = `read ${level === "far" || level === "lost" ? "poor" : level || ""}`.trim();
     const hint = this._panel.querySelector(".hint");
     if (hint) {
       const show = s === "searching" && !locked && performance.now() - this._searchSince > SEARCH_HINT_MS;
@@ -1929,7 +2817,7 @@ class VorqaluxReceiver extends BaseElement {
     let h = "";
     switch (s) {
       case "idle":
-        h = `<h2>${esc(T.title)}</h2><p>${esc(T.intro)}</p><div class="actions"><button type="button" data-act="open">${esc(T.open)}</button></div>`;
+        h = `<h2>${esc(T.title)}</h2><p>${esc(T.intro)}</p><div class="actions"><button type="button" data-act="open">${esc(T.open)}</button></div>${msg}`;
         break;
       case "searching":
         // Un seul avertissement : la faible résolution (qui dit déjà de se rapprocher) remplace
@@ -1963,9 +2851,9 @@ class VorqaluxReceiver extends BaseElement {
         // Texte ou lien : cadres vides ici, remplis plus bas par `textContent` (jamais comme HTML).
         if (!d) h = `<h2>${esc(T.received)}</h2>`;
         else if (d.kind === "text") {
-          h = `<h2>${esc(T.textTitle)}</h2><div class="delivered"><div class="text" dir="auto" tabindex="0" role="region" aria-label="${esc(T.textTitle)}"></div>`
-            + `${d.cut ? `<p>${esc(T.textLong)}</p>` : ""}<div class="actions"><button type="button" data-act="copy-received">${esc(T.copyText)}</button></div>`
-            + `<p class="err problem" hidden></p></div>`;
+          h = `<h2>${esc(T.textTitle)}</h2><div class="delivered"><div class="text short" dir="auto" tabindex="0" role="region" aria-label="${esc(T.textTitle)}"></div>`
+            + `<button type="button" class="link" data-act="unfold" aria-expanded="false" hidden>${esc(T.unfold)}</button>${d.cut ? `<p>${esc(T.textLong)}</p>` : ""}`
+            + `<div class="actions"><button type="button" data-act="copy-received">${esc(T.copyText)}</button></div><p class="err problem" hidden></p></div>`;
         } else {
           h = `<h2>${esc(T.linkTitle)}</h2><div class="delivered"><p class="label">${esc(T.linkSite)}</p><p class="host" dir="ltr"></p>`
             + `<p class="label">${esc(T.linkAddress)}</p><p class="url" dir="ltr"></p><p>${esc(T.linkCheck)}</p>`
@@ -1973,14 +2861,16 @@ class VorqaluxReceiver extends BaseElement {
             + `<button type="button" class="secondary" data-act="copy-received">${esc(T.copyAddress)}</button></div><p class="err problem" hidden></p></div>`;
         }
         if (f) {
-          h += `<p><bdi>${esc(f.info.name)}</bdi>, ${esc(size(f.info.size))}</p><p>${esc(d ? T.keepFile : T.receivedLine)}</p>${msg}`;
+          // Une seule action principale : copier ou ouvrir ce qui est arrivé, sinon enregistrer le fichier.
+          const save = `<button type="button"${d ? ' class="secondary"' : ""} data-act="save">${esc(T.save)}</button>`;
+          h += `<p><bdi>${esc(f.info.name)}</bdi>, ${esc(size(f.info.size))}</p><p>${esc(d ? T.keepFile : T.receivedLine)}</p>`;
           if (this._confirmDiscard) {
+            // Le bouton qui perd le fichier vient sous l'explication, jamais à la place de celui qu'on vient de cliquer.
             const dl = f.saved === "download";
-            h += `<p class="${dl ? "" : "err"}">${esc(dl ? T.discardAskDownload : T.discardAsk)}</p><div class="actions"><button type="button" data-act="save">${esc(T.save)}</button>`
-              + `<button type="button" class="secondary" data-act="discard">${esc(dl ? T.another : T.discardConfirm)}</button></div>`;
+            h += `<div class="actions">${save}</div><p class="${dl ? "" : "err"}">${esc(dl ? T.discardAskDownload : T.discardAsk)}</p>`
+              + `<div class="actions"><button type="button" class="secondary" data-act="discard">${esc(dl ? T.another : T.discardConfirm)}</button></div>`;
           } else {
-            h += `<div class="actions"><button type="button" data-act="save">${esc(T.save)}</button>`
-              + `<button type="button" class="secondary" data-act="another">${esc(T.another)}</button></div>`;
+            h += `<div class="actions">${save}<button type="button" class="secondary" data-act="another">${esc(T.another)}</button></div>${msg}`;
           }
         }
         break;
@@ -2001,6 +2891,15 @@ class VorqaluxReceiver extends BaseElement {
       default:
         break;
     }
+    // Webcam qui attend ses réglages : dit sous l'action de l'écran (qui ne bouge pas), sauf caméra en marche ou enregistrement en cours.
+    if (this._debt && !LIVE_STATES.has(s) && !this._saving) {
+      h += `<div class="debt"><p class="err">${esc(T.debt)}</p>${this._debtWhy ? `<p class="err why">${esc(this._debtWhy)}</p>` : ""}<div class="actions"><button type="button" class="secondary" data-act="restore-camera"${this._repairing ? " disabled" : ""}>`
+        + `${esc(this._repairing ? T.debtBusy : T.debtFix)}</button>`
+        + `<button type="button" class="link" data-act="dismiss-debt"${this._repairing ? " disabled" : ""}>${esc(T.debtHide)}</button></div></div>`;
+    }
+    if (this._gainLost && !this._saving && (!LIVE_STATES.has(s) || s === "searching")) {
+      h += `<div class="debt"><p class="err">${esc(T.gainLost)}</p><div class="actions"><button type="button" class="link" data-act="dismiss-gain">${esc(T.debtHide)}</button></div></div>`;
+    }
     const already = !!this._panel.querySelector(".delivered");
     this._panel.innerHTML = h;
     this.#fillDelivered(already);
@@ -2016,6 +2915,9 @@ class VorqaluxReceiver extends BaseElement {
     on("discard", (e, b) => this.#another(e, b, true));
     on("retry", (e, b) => this.#retry(e, b));
     on("reload", (e, b) => this.#reload(e, b));
+    on("restore-camera", (e, b) => this.#repairCamera(e, b));
+    on("dismiss-debt", (e, b) => this.#dismissDebt(e, b));
+    on("dismiss-gain", (e, b) => { if (this.#trusted(e, b)) { this._gainLost = false; this._render(); } });
     clearTimeout(this._armTimer);
     if (q) {
       // Question nouvelle : boutons armés après ARM_MS.
@@ -2025,6 +2927,12 @@ class VorqaluxReceiver extends BaseElement {
         for (const b of this._panel.querySelectorAll("[data-seq]")) if (Number(b.dataset.seq) === q.seq) b.disabled = false;
       }, ARM_MS);
     }
+  }
+
+  /** Texte plus long que son cadre : « Tout afficher », revu dès que la largeur change (rotation, fenêtre, zoom). */
+  #foldText() {
+    const text = this._panel.querySelector(".text.short");
+    if (text) this._panel.querySelector('[data-act="unfold"]').hidden = text.scrollHeight <= text.clientHeight + 1;
   }
 
   /**
@@ -2049,7 +2957,15 @@ class VorqaluxReceiver extends BaseElement {
       // Entrée maintenue : un bouton répète le clic à chaque répétition de la touche ; un seul geste ici.
       link.addEventListener("keydown", (e) => { if (e.repeat && e.key === "Enter") e.preventDefault(); });
     } else {
-      box.querySelector(".text").textContent = d.shown;
+      const text = box.querySelector(".text"), more = box.querySelector('[data-act="unfold"]');
+      text.textContent = d.shown;
+      this.#foldText();
+      if (this._ro) this._ro.observe(text);
+      more.addEventListener("click", () => {
+        const open = !text.classList.toggle("short");
+        more.setAttribute("aria-expanded", String(open));
+        more.textContent = open ? this._t.fold : this._t.unfold;
+      });
     }
     const arm = (on) => {
       copy.disabled = !on;
@@ -2066,4 +2982,4 @@ if (!IS_WORKER && typeof customElements !== "undefined" && !customElements.get("
 }
 
 // Pour les contrôles sous Node (tools/web_rx.mjs) : moteur du Worker et règles pures.
-export { createEngine, containRect, percentOf, deliveredView, openable, LockPolicy, publicSettings, saveWay };
+export { createEngine, containRect, percentOf, deliveredView, openable, LockPolicy, ReadingGauge, mirrored, webcamSettings, originOf, frozenByOldVersion, cutElsewhere, cleanDebt, originConstraint, isOrigin, WASM_PROBES, publicSettings, saveWay };

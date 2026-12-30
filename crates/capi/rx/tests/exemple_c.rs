@@ -203,7 +203,8 @@ fn store_listing(root: &Path) -> Vec<(String, u64)> {
 /// Relecture MIG-10, C5 : une session acceptée puis interrompue ne reprend PAS d'elle-même à la
 /// réouverture du magasin. Sans accord, elle est seulement offerte (marquée reprise) et rien
 /// n'est écrit ; sous un autre SHA-256 attendu, rien n'est écrit ; avec le SHA-256 attendu (ou
-/// --oui), elle reprend et le fichier est publié.
+/// --oui), elle reprend et le fichier est publié. ABI 3.5 : avec --reprise-auto, elle reprend sans
+/// accord dans un NOUVEAU processus ; un magasin qui n'a rien accepté est seulement interrogé.
 #[test]
 fn a_persisted_session_resumes_only_with_consent() {
     if ccomp::skip_without_compiler("programme C d'exemple") {
@@ -225,10 +226,10 @@ fn a_persisted_session_resumes_only_with_consent() {
     .unwrap();
     ccomp::place_library(&dll, d);
     let store = d.join("magasin");
-    let run = |args: &[&str]| {
+    let run_in = |store: &Path, args: &[&str]| {
         let out = std::process::Command::new(&exe)
             .arg(&frames)
-            .arg(&store)
+            .arg(store)
             .args(args)
             .output()
             .unwrap();
@@ -236,6 +237,7 @@ fn a_persisted_session_resumes_only_with_consent() {
         eprintln!("{args:?} -> {:?}\n{text}", out.status.code());
         (out.status.code(), text)
     };
+    let run = |args: &[&str]| run_in(&store, args);
     // 1. Accord puis arrêt au premier tiers (fichier incomplet).
     let k = (n / 9).max(4).to_string();
     let (code, text) = run(&["--oui", "--interrompre", &k]);
@@ -260,7 +262,27 @@ fn a_persisted_session_resumes_only_with_consent() {
         before,
         "aucune écriture pour un autre SHA-256"
     );
-    // 4. SHA-256 attendu : la session reprend et le fichier est publié.
+    // 4. Reprise automatique : même magasin, autre processus, ni offre ni accord ; ailleurs, offre.
+    let copy = d.join("magasin-auto");
+    for (p, _) in &before {
+        let to = copy.join(p);
+        std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+        std::fs::copy(store.join(p), to).unwrap();
+    }
+    let (code, text) = run_in(&copy, &["--reprise-auto"]);
+    assert_eq!(code, Some(0), "{text}");
+    assert!(
+        !text.contains("OFFRE") && !text.contains("ACCORD"),
+        "{text}"
+    );
+    assert!(text.contains(&format!("RESULTAT statut=1 taille=100000 sha256={want}")));
+    let (code, text) = run_in(&d.join("magasin-neuf"), &["--reprise-auto"]);
+    assert_eq!(code, Some(1));
+    assert!(
+        text.contains("reprise=0") && !text.contains("ACCORD"),
+        "{text}"
+    );
+    // 5. SHA-256 attendu : la session reprend et le fichier est publié.
     let (code, text) = run(&["--sha256", &want]);
     assert_eq!(code, Some(0), "{text}");
     assert!(text.contains(&format!("RESULTAT statut=1 taille=100000 sha256={want}")));

@@ -780,7 +780,11 @@ impl FastSession {
         let cfg = FastConfig::parse(config_json)?;
         let lease = StoreLease::acquire(store)?;
         let mut rx = Receiver::open(lease.path(), cfg.limits())?;
-        rx.set_resume_needs_confirmation(cfg.resume == config::Resume::Manual);
+        rx.set_resume_rule(match cfg.resume {
+            config::Resume::Auto => vq_rx::ResumeRule::Auto,
+            config::Resume::AutoUnlessOffered => vq_rx::ResumeRule::AutoUnlessOffered,
+            config::Resume::Manual => vq_rx::ResumeRule::Ask,
+        });
         let fusion = MultiCollector::new(Ff1Ingest::new(rx, cfg.codes()), cfg.collector_limits());
         let core = IngestCore::new(fusion, &cfg)?;
         let shared = Arc::new(Shared {
@@ -1321,7 +1325,16 @@ impl FastSession {
         let id = parse_hex32(manifest_id_hex.trim()).ok_or_else(|| {
             FfiError::InvalidArgument("manifest_id : 64 chiffres hexadécimaux attendus".into())
         })?;
-        self.with_core(|core, s| core.confirm(id, s.now_ms()))
+        self.with_core(|core, s| {
+            core.confirm(id, s.now_ms())?;
+            // Contenu déjà publié : fichier relevé tout de suite. Au tour suivant, l'offre d'un autre contenu
+            // pourrait masquer l'état COMPLETE, et la finalisation ne rendrait rien. Règle de l'ABI C 3.5
+            // seulement : les autres gardent leur suite d'événements.
+            if s.cfg.resume == config::Resume::AutoUnlessOffered {
+                core.note_published(s.now_ms(), s);
+            }
+            Ok(())
+        })
     }
 
     fn check_running(&self) -> Result<(), FfiError> {

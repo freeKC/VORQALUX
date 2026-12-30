@@ -33,11 +33,12 @@ use std::collections::VecDeque;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use vq_fast::ff1::{
-    DecodeJob, Ff1Assembly, Ff1DecodeStage, Ff1Front, Ff1ReceiverConfig, Ff1Type, LdpcWorker,
-    StateDecoded, TrackingOptions, MAX_TYPES,
+    DecodeJob, Ff1Assembly, Ff1DecodeStage, Ff1FrameOutput, Ff1Front, Ff1ReceiverConfig, Ff1Type,
+    LdpcWorker, StateDecoded, TrackingOptions, MAX_TYPES,
 };
 use vq_fast::front::FrameInput;
 use vq_ff1::packet::BlockView;
+use vq_ff1::program::most_robust_of;
 use vq_ff1::{DecodedStateView, Ff1CodeSet};
 use vq_rx::delivered::{classify_delivered, MAX_TEXT_BYTES};
 use vq_rx::ff1::{ff1_limits, BlockOutcome, Ff1Ingest, IngestObserver};
@@ -239,20 +240,25 @@ impl Timings {
     }
 }
 
-/// Dégradation propre au fil unique : le module, seul sur son fil, est presque toujours en
-/// retard sur la caméra (il saute des images) ; un état dont le LDPC n'aboutit pas lui coûte
-/// jusqu'à une seconde (MESURE sous Node, `research/reports/WEB_reception_cout_wasm.md`), pendant
-/// laquelle toutes les images sont sautées. Aucune donnée fausse n'en résulte (blocs contrôlés
-/// par CRC, symboles par Merkle et SHA-256) : seulement moins d'états décodés.
+/// Dégradation propre au fil unique : un état dont le LDPC n'aboutit pas coûte cher au module,
+/// seul sur son fil (MESURE sous Node, `research/reports/WEB_reception_cout_wasm.md`), et des
+/// images sont sautées pendant ce temps. Aucune donnée fausse n'en résulte (blocs contrôlés par
+/// CRC, symboles par Merkle et SHA-256) : seulement moins d'états décodés.
+///
+/// Le type le plus ROBUSTE de la session (`most_robust_of`, la règle de `vq-fast`) échappe aux deux
+/// règles : c'est souvent le seul que lit une webcam. Il n'est jamais sauté, comme dans `vq-fast`. Il
+/// n'est pas plafonné tant que l'état a au plus [`FULL_LDPC_BLOCKS`] blocs ; le pipeline temps réel de
+/// l'application, lui, plafonne tous les types dès que deux états attendent.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Degrade {
-    /// Plafond d'itérations LDPC par bloc, appliqué à chaque état : la règle (3) du pipeline
-    /// temps réel de l'application (`ldpc_capped_iterations` = 20, appliqué là quand des états
-    /// attendent le LDPC). `None` : 50 itérations (décodeur du format).
+    /// Plafond d'itérations LDPC par bloc : la règle (3) du pipeline temps réel de l'application
+    /// (`ldpc_capped_iterations` = 20, appliqué là quand des états attendent le LDPC). `None` :
+    /// 50 itérations (décodeur du format).
     pub ldpc_cap: Option<u32>,
     /// Saut du LDPC des types qui échouent ([`WEB_SKIP_FAILURES`] états de suite sans aucun
     /// bloc) : réessai après 2, 4… jusqu'à 64 états du type, et au plus tard après
-    /// [`WEB_SKIP_MAX_MS`]. S'ajoute à la politique de saut de `vq-fast` (sauts d'au plus 2 s,
+    /// [`WEB_SKIP_MAX_MS`]. Un état sauté compte comme un échec pour la politique de saut de
+    /// `vq-fast`, qui évite alors aussi la démodulation du type. S'ajoute à la politique de saut de `vq-fast` (sauts d'au plus 2 s,
     /// jamais pour un type qui a décodé un bloc depuis 30 s), conçue pour un récepteur à
     /// plusieurs fils.
     pub type_skip: bool,
@@ -280,8 +286,15 @@ impl Default for Degrade {
 pub const WEB_SKIP_FAILURES: u32 = 3;
 /// Niveau maximal du saut (2^6 = 64 états du type).
 pub const WEB_SKIP_MAX_LEVEL: u32 = 6;
-/// Durée maximale d'un saut (ms d'horodatage des images).
-pub const WEB_SKIP_MAX_MS: u64 = 4_000;
+/// Durée maximale d'un saut (ms d'horodatage des images) ; atteinte seulement aux derniers
+/// niveaux, par un type qui n'a rien décodé en huit essais au moins.
+pub const WEB_SKIP_MAX_MS: u64 = 16_000;
+/// Écran perdu depuis plus longtemps que ce délai (ms), puis retrouvé : le visiteur a bougé, les
+/// sauts repartent de zéro et chaque type est réessayé aussitôt.
+pub const WEB_SKIP_FORGET_MS: u64 = 1_000;
+/// Blocs d'un état du type le plus robuste jusqu'auxquels son LDPC garde ses 50 itérations : un
+/// lot du décodeur (`vq-fast` décode 16 blocs à la fois ; un lot incomplet coûte autant).
+pub const FULL_LDPC_BLOCKS: usize = 16;
 
 #[derive(Clone, Copy, Debug)]
 struct WebSkipEntry {
@@ -319,8 +332,12 @@ impl WebSkip {
         &mut self.entries[i]
     }
 
-    /// `true` : LDPC de cet état du type `kind` sauté.
-    fn decide(&mut self, kind: Ff1Type, now: u64) -> bool {
+    /// `true` : LDPC de cet état du type `kind` sauté. `robust` : type le plus robuste de la
+    /// session, jamais sauté.
+    fn decide(&mut self, kind: Ff1Type, robust: bool, now: u64) -> bool {
+        if robust {
+            return false;
+        }
         let e = self.entry(kind);
         let Some((left, start)) = e.window else {
             return false;
@@ -583,28 +600,156 @@ pub struct Counters {
     pub new_epochs: u64,
     /// États dont le LDPC a été sauté (type qui échoue, [`Degrade::type_skip`]).
     pub ldpc_skipped: u64,
-    /// Par type (« c6:0 ») : états décodés, blocs annoncés, blocs décodés.
-    pub by_type: Vec<(String, u64, u64, u64)>,
+    /// Par type, dans l'ordre d'apparition.
+    pub by_type: Vec<TypeCounters>,
+    /// Compteurs d'état distincts vus sur une image (au moins une rangée propre).
+    pub states_seen: u64,
+    /// États émis entre le premier et le dernier compteur vus d'une époque (les deux compris).
+    pub states_span: u64,
+    /// Images verrouillées dont les règles ont été lues, somme de leurs fractions de rangées
+    /// propres et de leurs échelles (pixels capteur par pixel d'écran).
+    pub rows_frames: u64,
+    pub rows_clean_sum: f64,
+    pub scale_sum: f64,
+    /// Mêmes images : somme des résidus de l'homographie (pixels capteur).
+    pub rms_sum: f64,
+}
+
+/// Compteurs d'un type d'état.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TypeCounters {
+    pub kind: Ff1Type,
+    /// États passés au LDPC, leurs blocs annoncés et décodés.
+    pub states: u64,
+    pub blocks: u64,
+    pub blocks_decoded: u64,
+    /// Blocs perdus : non-convergence, CRC faux, aucune cellule vue.
+    pub not_converged: u64,
+    pub crc: u64,
+    pub erased: u64,
+    /// États dont le LDPC a été sauté par le module ([`Degrade::type_skip`]).
+    pub ldpc_skipped: u64,
+    /// Observations écartées avant démodulation par la politique de saut de `vq-fast`.
+    pub front_skipped: u64,
+    /// Images ayant contribué aux états passés au LDPC.
+    pub frames: u64,
+    /// Cellules de référence de ces états, et celles lues au niveau émis.
+    pub reference_cells: u64,
+    pub reference_agreeing: u64,
+}
+
+impl TypeCounters {
+    fn new(kind: Ff1Type) -> TypeCounters {
+        TypeCounters {
+            kind,
+            states: 0,
+            blocks: 0,
+            blocks_decoded: 0,
+            not_converged: 0,
+            crc: 0,
+            erased: 0,
+            ldpc_skipped: 0,
+            front_skipped: 0,
+            frames: 0,
+            reference_cells: 0,
+            reference_agreeing: 0,
+        }
+    }
+
+    fn json(&self) -> Value {
+        json!({
+            "type": format!("c{}:{}", self.kind.cell_px, self.kind.code),
+            "states": self.states,
+            "blocks": self.blocks,
+            "blocks_decoded": self.blocks_decoded,
+            "not_converged": self.not_converged,
+            "crc": self.crc,
+            "erased": self.erased,
+            "ldpc_skipped": self.ldpc_skipped,
+            "front_skipped": self.front_skipped,
+            "frames": self.frames,
+            "reference_cells": self.reference_cells,
+            "reference_agreeing": self.reference_agreeing,
+            "reference_error": ratio(
+                self.reference_cells - self.reference_agreeing,
+                self.reference_cells,
+            ),
+        })
+    }
+}
+
+/// `a / b` arrondi au dix-millième ; nul si `b` est nul.
+fn ratio(a: u64, b: u64) -> Option<f64> {
+    mean(a as f64, b)
+}
+
+fn mean(sum: f64, n: u64) -> Option<f64> {
+    (n > 0).then(|| (sum / n as f64 * 1e4).round() / 1e4)
 }
 
 impl Counters {
-    fn add_type(&mut self, st: &StateDecoded) {
-        let k = st.session.kind();
-        let key = format!("c{}:{}", k.cell_px, k.code);
-        let i = match self.by_type.iter().position(|e| e.0 == key) {
+    /// Compteurs du type `kind` (`None` : trop de types distincts, non compté).
+    fn of(&mut self, kind: Ff1Type) -> Option<&mut TypeCounters> {
+        let i = match self.by_type.iter().position(|e| e.kind == kind) {
             Some(i) => i,
             None => {
                 if self.by_type.len() >= 2 * MAX_TYPES {
-                    return;
+                    return None;
                 }
-                self.by_type.push((key, 0, 0, 0));
+                self.by_type.push(TypeCounters::new(kind));
                 self.by_type.len() - 1
             }
         };
-        let e = &mut self.by_type[i];
-        e.1 += 1;
-        e.2 += st.report.blocks as u64;
-        e.3 += st.report.decoded as u64;
+        Some(&mut self.by_type[i])
+    }
+
+    fn add_type(&mut self, st: &StateDecoded) {
+        let Some(e) = self.of(st.session.kind()) else {
+            return;
+        };
+        let r = &st.report;
+        e.states += 1;
+        e.blocks += r.blocks as u64;
+        e.blocks_decoded += r.decoded as u64;
+        e.not_converged += r.lost_not_converged as u64;
+        e.crc += r.lost_crc as u64;
+        e.erased += r.lost_erased as u64;
+        e.frames += r.frames as u64;
+        e.reference_cells += r.reference_cells as u64;
+        e.reference_agreeing += r.reference_agreeing.min(r.reference_cells) as u64;
+    }
+
+    /// Relevés du front pour une image (`seen_max` : dernier compteur vu de l'époque).
+    fn add_frame(&mut self, f: &Ff1FrameOutput, seen_max: &mut Option<u64>) {
+        for &pos in &f.seen {
+            match *seen_max {
+                Some(m) if pos <= m => {}
+                Some(m) => {
+                    self.states_seen += 1;
+                    self.states_span += pos - m;
+                    *seen_max = Some(pos);
+                }
+                None => {
+                    self.states_seen += 1;
+                    self.states_span += 1;
+                    *seen_max = Some(pos);
+                }
+            }
+        }
+        if f.locked && f.ruler_rows > 0 && f.clean_row_fraction.is_finite() && f.scale.is_finite() {
+            self.rows_frames += 1;
+            self.rows_clean_sum += f.clean_row_fraction;
+            self.scale_sum += f.scale;
+            if f.rms_px.is_finite() {
+                self.rms_sum += f.rms_px;
+            }
+        }
+        // Aucun filtre de types ici : la politique de saut est la seule cause d'écart.
+        for d in &f.type_drops {
+            if let Some(e) = self.of(d.kind) {
+                e.front_skipped += 1;
+            }
+        }
     }
 }
 
@@ -618,6 +763,13 @@ pub struct Engine {
     ldpc: LdpcWorker,
     degrade: Degrade,
     web_skip: WebSkip,
+    /// Types vus depuis le début de l'époque (choix du plus robuste).
+    kinds: Vec<Ff1Type>,
+    /// Dernier compteur d'état vu dans l'époque.
+    seen_max: Option<u64>,
+    /// Taille de la trame émise (pixels d'écran) et côté de module, d'après la session lue.
+    screen: Option<(u16, u16, u8)>,
+    codes: Ff1CodeSet,
     ingest: Ff1Ingest,
     storage: MemoryStorage,
     scratch: Vec<u8>,
@@ -699,6 +851,10 @@ impl Engine {
             ldpc: LdpcWorker::new(),
             degrade,
             web_skip: WebSkip::default(),
+            kinds: Vec::new(),
+            seen_max: None,
+            screen: None,
+            codes: cfg.codes,
             ingest: Ff1Ingest::new(rx, cfg.codes),
             storage,
             scratch: Vec::new(),
@@ -833,6 +989,12 @@ impl Engine {
         }
         if frame.locked {
             self.counters.frames_locked += 1;
+            if self
+                .last_lock_ms
+                .is_some_and(|l| now.saturating_sub(l) > WEB_SKIP_FORGET_MS)
+            {
+                self.web_skip.reset();
+            }
             self.last_lock_ms = Some(now);
         }
         if frame.headers.iter().any(Option::is_some) {
@@ -841,6 +1003,12 @@ impl Engine {
         if step.report.new_epoch {
             self.counters.new_epochs += 1;
             self.web_skip.reset();
+            self.kinds.clear();
+            self.seen_max = None;
+        }
+        self.counters.add_frame(&frame, &mut self.seen_max);
+        if let Some(s) = &frame.session {
+            self.screen = Some((s.format.width, s.format.height, s.format.module));
         }
 
         let states = self.decode(&step.jobs, now, &mut t);
@@ -869,10 +1037,12 @@ impl Engine {
     }
 
     /// Décode les états clos, dans l'ordre (étalonnage, LDPC, dégradation), et les rend à la
-    /// politique de saut du front ; durées ajoutées à `t`.
+    /// politique de saut du front (un état sauté ici y compte comme un échec) ; durées ajoutées
+    /// à `t`.
     fn decode(&mut self, jobs: &[DecodeJob], now: u64, t: &mut Timings) -> Vec<StateDecoded> {
         let clock = self.clock;
         let mut states: Vec<StateDecoded> = Vec::new();
+        let mut skipped = Vec::new();
         for job in jobs {
             let a = clock();
             let prepared = self.stage.prepare(job);
@@ -883,11 +1053,20 @@ impl Engine {
             };
             debug_assert!(matches!(job, DecodeJob::Decode { .. }));
             let kind = p.session().kind();
-            if self.degrade.type_skip && self.web_skip.decide(kind, now) {
+            let robust = self.is_most_robust(kind);
+            if self.degrade.type_skip && self.web_skip.decide(kind, robust, now) {
                 self.counters.ldpc_skipped += 1;
+                if let Some(e) = self.counters.of(kind) {
+                    e.ldpc_skipped += 1;
+                }
+                skipped.push(*p.session());
                 continue;
             }
-            let st = match self.degrade.ldpc_cap {
+            let cap = self
+                .degrade
+                .ldpc_cap
+                .filter(|_| !(robust && p.report().blocks <= FULL_LDPC_BLOCKS));
+            let st = match cap {
                 None => p.finish(),
                 Some(cap) => p.finish_with(&mut self.ldpc, Some(cap)),
             };
@@ -902,8 +1081,22 @@ impl Engine {
             for s in &states {
                 p.report(&s.session, s.report.decoded > 0);
             }
+            for s in &skipped {
+                p.report(s, false);
+            }
         }
         states
+    }
+
+    /// `kind` est-il le type le plus robuste de ceux vus depuis le début de l'époque ?
+    fn is_most_robust(&mut self, kind: Ff1Type) -> bool {
+        if !self.kinds.contains(&kind) {
+            if self.kinds.len() >= MAX_TYPES {
+                self.kinds.remove(0);
+            }
+            self.kinds.push(kind);
+        }
+        self.kinds[most_robust_of(&self.kinds, self.codes)] == kind
     }
 
     /// Compte les états décodés et les remet au transport, puis consentement, décodages RaptorQ et
@@ -1248,9 +1441,21 @@ impl Engine {
                 "blocks": c.blocks,
                 "blocks_decoded": c.blocks_decoded,
                 "ldpc_skipped": c.ldpc_skipped,
-                "by_type": c.by_type.iter().map(|(k, n, b, d)| json!({
-                    "type": k, "states": n, "blocks": b, "blocks_decoded": d,
-                })).collect::<Vec<_>>(),
+                "seen": c.states_seen,
+                "span": c.states_span,
+                "by_type": c.by_type.iter().map(TypeCounters::json).collect::<Vec<_>>(),
+            },
+            "signal": {
+                "screen": self.screen.map(|(w, h, m)| json!([w, h, m])),
+                "scale": mean(c.scale_sum, c.rows_frames),
+                "clean_rows": mean(c.rows_clean_sum, c.rows_frames),
+                // Cumuls : la page en tire des moyennes sur les dernières secondes.
+                "sums": {
+                    "frames": c.rows_frames,
+                    "scale": c.scale_sum,
+                    "clean_rows": c.rows_clean_sum,
+                    "rms_px": c.rms_sum,
+                },
             },
             "transport": {
                 "symbols": ic.symbols,

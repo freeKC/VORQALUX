@@ -12,7 +12,7 @@ use sha2::{Digest, Sha256};
 use vq_ff1::Ff1CodeSet;
 use vq_fountain::{BlockDecoder, BlockEncoder};
 use vq_rx::ff1::Ff1Ingest;
-use vq_rx::{ChunkState, Limits, MemoryStorage, Receiver, RxError, StorePath, MIB};
+use vq_rx::{ChunkState, Limits, MemoryStorage, Receiver, ResumeRule, RxError, StorePath, MIB};
 use vq_wire::{crc32c, BulkV2, ManifestV1, PacketV1};
 
 use crate::emetteur::{contenu, Contenu, CONTENUS};
@@ -317,7 +317,11 @@ fn conduite(l: &mut Lecture<'_>, rx: &mut Receiver, t: &mut u64) {
             let _ = rx.resume_session(id);
         }
         _ => {
-            rx.set_resume_needs_confirmation(l.oui());
+            rx.set_resume_rule(match l.u8() % 3 {
+                0 => ResumeRule::Auto,
+                1 => ResumeRule::AutoUnlessOffered,
+                _ => ResumeRule::Ask,
+            });
             let _ = rx.poll();
         }
     }

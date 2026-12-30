@@ -5,7 +5,9 @@
 > **Status of this section: candidate, not frozen, not qualified, not in service.** It specifies the
 > profile designated as candidate by
 > [ADR 0023](../../adr/0023-designation-du-profil-universel-candidat.md) on 2026-12-28. No released
-> application emits or reads it. Every identifier below is **proposed, not attributed**. Any part may
+> application emits or reads it. Its format is written in the engine since 2026-12-30, under trial
+> identifiers (UP-15) that no sender and no receiver uses. Every **normative** value below is **proposed, not
+> attributed**; only the trial values `0xF2` and `0xC0` are recorded, in ADR 0014. Any part may
 > change until the qualification of ADR 0015 is passed; items marked *provisional* are the most
 > likely to change.
 
@@ -78,6 +80,10 @@ MUST ignore the states whose header version or profile identifier it does not im
 know, or the revision 0 or 15, which are forbidden (16.8). It MUST NOT refuse a state because of an
 ignorable flag that it does not know, or because the revision, from 1 to 14, is higher than the one
 it implements.
+
+The fields are checked in this order, and nothing after the first failure is interpreted: header
+version, profile, revision, critical flags, type number, bit 7 of octet 7, then the dimensions of
+UP-6. A critical flag may change the meaning of every field that follows it.
 
 **UP-5** (R): A receiver that meets a header version, a profile, a critical flag or a universal type
 that it does not implement SHOULD tell the user that the signal comes from a version it cannot read.
@@ -161,7 +167,9 @@ refreshes: the nearest one if it differs by less than 0.02 refresh, otherwise th
 first value SHOULD be drawn at random.
 
 TX-5 applies to every type of the session, the universal type included. The session key is (`L`,
-`H`, `M`, profile identifier, revision, flags, tag).
+`H`, `M`, profile identifier, revision, critical flags, tag). The ignorable flags are not part of it:
+an ignorable flag that changes from one state to the next does not split the session, and is
+interpreted state by state.
 
 **Recommended programs**, for a manifest in every state and at least 17.5 states per second. `U` is
 the universal type, `A` = `c2:3`, `B` = `c2:2`, `C` = `c4:3`; the residues go from 0 to 15.
@@ -236,8 +244,9 @@ same number. TR-3 to TR-11 apply; an unknown kind is ignored as in TR-8. A futur
 `0xF1` appears in none of them, except as the frozen value of FF1 in octet 0.
 
 **UP-15** (S): Until the profile is frozen, a sender MUST NOT emit header version `0x03` or profile
-identifier `0x01`. Trial versions use `0xF2` and `0xC0`, to be recorded in ADR 0014 with the code
-that uses them.
+identifier `0x01`. Trial versions use `0xF2` and `0xC0`, recorded in ADR 0014 on
+2026-12-30 with the code that uses them. The type numbers, the block kinds and the constants of 16.6
+are the same under the trial values.
 
 ## 16.9 Example values
 
@@ -246,7 +255,10 @@ Computed by one program
 again two banners and one generator key of
 [Annex A.8](annex-a-test-values.md#a8-ff1-computed-by-several-independent-programs). A second program,
 written separately for a review of this section and kept outside the repository, gives the same values.
-**The engine has not been run on them.** Tag `3cae81ac4aa00539`.
+Since 2026-12-30 the engine finds them again too
+(`crates/vq-ff1/tests/universal_candidate.rs`): the same 20 octets except the first two, which are
+`0xF2` and `0xC0` in the trial versions, and the CRC32C and parity below once `0x03` and `0x01` are put
+back. Tag `3cae81ac4aa00539`.
 
 | State | Header message | CRC32C | Parity |
 |---|---|---|---|
@@ -267,8 +279,14 @@ The manifest, the tag, the symbols and their identity (TR-14) are the same in bo
 receiver can therefore complete with one profile a content that it began with the other. This
 property follows from the formats; it has not been tested.
 
-A released receiver ignores the states of this profile (OP-13): it proposes nothing and writes
-nothing, but does not say why. **An older receiver therefore cannot read a sender of this profile**: the
+A released receiver that is not in a session ignores the states of this profile (OP-13): it proposes
+nothing and writes nothing, but does not say why. A receiver that is **already in an FF1 session** of the
+same frame and module does not follow OP-13 to the letter: it keeps the session and tries to decode the
+states of this profile one after the other, with no limit found (878 states out of 880, 44 seconds; test
+without optics, on the source of 2026-12-30). It gets no block from them, because the constants of 16.6
+and the CRC32C of the blocks refuse them; octet 0 alone would not protect it. A receiver of both profiles
+will have to leave the FF1 session when it reads the header of another profile; that requirement will be
+numbered with the code that meets it (backlog IND-I8-05). **An older receiver therefore cannot read a sender of this profile**: the
 compatibility holds only from old senders to new receivers. The order planned by ADR 0023 is: receivers that read both, then
 senders. The commitment of [Section 10.4](10-registries.md#104-compatibility-commitments) on reading
 FF1-H starts at the release of the frozen profile, not at this candidate.

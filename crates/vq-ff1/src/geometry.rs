@@ -261,7 +261,11 @@ pub struct Ff1Permutation {
 impl Ff1Permutation {
     /// `d` : nombre de cellules de données d'un format VALIDÉ.
     fn build(d: usize) -> Ff1Permutation {
-        let perm = interleave::ff1(d);
+        Ff1Permutation::from_perm(interleave::ff1(d))
+    }
+
+    /// π donnée (permutation de `0..perm.len()`), avec son inverse.
+    pub(crate) fn from_perm(perm: Vec<u32>) -> Ff1Permutation {
         let mut inverse = vec![0u32; perm.len()];
         for (i, &p) in perm.iter().enumerate() {
             inverse[p as usize] = i as u32;

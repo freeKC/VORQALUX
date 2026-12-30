@@ -5,6 +5,7 @@ use std::cell::RefCell;
 use vq_ff1::header::{decode_bits, message_bits};
 use vq_ff1::packet::{build_payload, payload_len, BlockView};
 use vq_ff1::program::MAX_PROGRAM_TEXT;
+use vq_ff1::universal::{UpHeader, HEADER_VERSION, PROFILE};
 use vq_ff1::{Ff1CodeSet, Ff1Header, Ff1Program};
 use vq_softfec::block::{BlockCodec, BlockScratch};
 use vq_softfec::LdpcCode;
@@ -14,7 +15,8 @@ use crate::lecture::{Alea, Lecture};
 /// Bandeau FF1 : 256 décisions brutes, puis un message de 20 octets au CRC juste.
 ///
 /// Propriétés : un bandeau accepté a une géométrie valide et bornée et se réécrit à l'identique ;
-/// quatre octets faux au plus le rendent inchangé ; un bandeau de labo ne panique pas davantage.
+/// quatre octets faux au plus le rendent inchangé ; un bandeau de labo ne panique pas davantage ; un
+/// en-tête du profil universel candidat a les mêmes propriétés, et aucun mot n'est lu par les deux formats.
 pub fn cible_bandeau_ff1(data: &[u8]) {
     let mut l = Lecture::new(data);
     let bits: Vec<bool> = data
@@ -25,8 +27,10 @@ pub fn cible_bandeau_ff1(data: &[u8]) {
     let _ = decode_bits(&bits);
     if let Ok(h) = Ff1Header::decode_bits(&bits) {
         verifie_bandeau(&h);
+        assert!(UpHeader::decode_bits(&bits).is_err());
     }
     let mut m = l.tableau::<20>();
+    verifie_en_tete_candidat(m);
     if l.oui() {
         // Version et drapeaux admis : le contrôle des réglages est atteint.
         m[0] = 0xF1;
@@ -46,6 +50,24 @@ pub fn cible_bandeau_ff1(data: &[u8]) {
             mot[8 * o + b] ^= true;
         }
         assert_eq!(Ff1Header::decode_bits_in(&mot, jeu), Ok(h));
+    }
+}
+
+/// En-tête du profil universel candidat (ADR 0023), tel quel puis avec sa version, son profil et une
+/// révision admise : le contrôle des types et des dimensions est atteint.
+fn verifie_en_tete_candidat(brut: [u8; 20]) {
+    let mut force = brut;
+    force[0] = HEADER_VERSION;
+    force[1] = PROFILE;
+    force[2] = 0x10 | (brut[2] & 3);
+    for m in [brut, force] {
+        let Ok(h) = UpHeader::from_message(&m) else {
+            continue;
+        };
+        assert_eq!(h.to_message(), m, "en-tête réécrit autrement");
+        assert!(h.format().capacity().expect("format accepté").blocks >= 1);
+        assert_eq!(UpHeader::decode_bits(&h.bits()), Ok(h));
+        assert!(Ff1Header::decode_bits(&h.bits()).is_err());
     }
 }
 

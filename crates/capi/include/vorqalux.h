@@ -1,5 +1,5 @@
 /*
- * vorqalux.h : interface C de VORQALUX (ABI 3.4, EXPÉRIMENTALE).
+ * vorqalux.h : interface C de VORQALUX (ABI 3.5, EXPÉRIMENTALE).
  *
  * Transfert de fichiers par la lumière d'un écran vers une caméra, sans canal retour ni réseau.
  * Deux bibliothèques, un intégrateur peut n'embarquer qu'un sens :
@@ -89,9 +89,14 @@ extern "C" {
    vqrx_submit_source_frame, vqrx_stop_source, vqrx_source_config, vqrx_observation,
    VQRX_MAX_SOURCES), état de
    l'appareil (vqrx_set_device_state), trace locale (vqrx_start_trace, vqrx_stop_trace). Un hôte qui
-   les emploie demande vqrx_check_abi(3, 4). */
+   les emploie demande vqrx_check_abi(3, 4).
+   3.5 (un ajout seulement, en réception : aucune fonction, structure ni valeur de la 3.4 changée
+   hors VQ_ABI_MINOR) : troisième consentement, VQRX_CONSENT_MANUAL_AUTO_RESUME, qui reprend sans
+   nouvel accord une session déjà acceptée, si c'est le premier contenu vu par la réception.
+   VQRX_CONSENT_MANUAL, le défaut, garde son sens : il redemande. Un hôte qui emploie la nouvelle
+   valeur demande vqrx_check_abi(3, 5). */
 #define VQ_ABI_MAJOR 3
-#define VQ_ABI_MINOR 4
+#define VQ_ABI_MINOR 5
 #define VQ_ABI_EXPERIMENTAL 1
 
 /* ------------------------------------------------------------------------- codes de retour */
@@ -151,11 +156,27 @@ vq_status vqrx_last_error_message(char *buf, size_t cap, size_t *needed);
 /* Identité (bibliothèque, version, ABI, profil FF1, runtime), JSON. */
 vq_status vqrx_engine_info_json(char *buf, size_t cap, size_t *needed);
 
-/* Consentement (ADR 0018) : rien d'un fichier offert n'est écrit avant l'accord de l'hôte, y
-   compris pour une session déjà acceptée puis interrompue (offerte de nouveau, marquée
-   VQRX_OFFER_RESUMABLE, reprise seulement après l'accord). */
-#define VQRX_CONSENT_MANUAL          0  /* défaut : vqrx_confirm après vqrx_pending_offer */
-#define VQRX_CONSENT_EXPECTED_SHA256 1  /* accord donné d'avance pour le seul fichier de ce SHA-256 */
+/* Consentement (ADR 0018) : rien d'un fichier offert n'est écrit avant l'accord de l'hôte.
+     - VQRX_CONSENT_MANUAL redemande aussi pour une session déjà acceptée puis interrompue : offerte
+       de nouveau, marquée VQRX_OFFER_RESUMABLE, reprise seulement après l'accord.
+     - VQRX_CONSENT_MANUAL_AUTO_RESUME (depuis 3.5) demande de même pour tout contenu nouveau, mais un
+       contenu déjà accepté dans CE magasin reprend dès que son manifeste est revu, sans offre, même
+       après un redémarrage du processus. Seulement si c'est le premier contenu vu par cette réception
+       (de vqrx_open à vqrx_finalize) : dès qu'un contenu, même nouveau, y a été offert ou reçu, tout
+       autre est offert, marqué VQRX_OFFER_RESUMABLE s'il est déjà dans le magasin, et attend
+       l'accord. Une reprise impossible est offerte aussi, et vqrx_confirm en rend l'erreur
+       (VQ_E_CORRUPT si le fichier publié n'est plus là) : vqrx_delete_session permet alors de
+       recevoir de nouveau. Ne pas confirmer n'efface rien : à la réception suivante, le contenu
+       reprend ; un refus durable demande vqrx_delete_session, une fois la poignée détruite. Même
+       contenu : même manifeste (taille, SHA-256, nom compris) ; un fichier modifié ou renommé est un
+       contenu nouveau. Un accord n'a pas de durée : il vaut tant que la session est dans le magasin ;
+       vqrx_delete_session le retire. Une session dont le fichier est déjà publié revient de même, à
+       l'état COMPLETE. Le budget disque, contrôlé à l'accord, ne l'est de nouveau à la reprise que si
+       les données de travail ont disparu. La présence d'une session dans le magasin vaut accord : le
+       placer dans un dossier où seul l'hôte écrit. */
+#define VQRX_CONSENT_MANUAL             0  /* défaut : vqrx_confirm après vqrx_pending_offer */
+#define VQRX_CONSENT_EXPECTED_SHA256    1  /* accord donné d'avance pour le seul fichier de ce SHA-256 */
+#define VQRX_CONSENT_MANUAL_AUTO_RESUME 2  /* manuel ; ce qui est déjà accepté reprend seul (3.5) */
 
 typedef struct vqrx_config {
   uint32_t struct_size;            /* sizeof(vqrx_config) */
@@ -211,7 +232,7 @@ typedef struct vqrx_frame {
 #define VQRX_FRAME_INIT { sizeof(vqrx_frame), 0, 0, 0, VQ_PIXEL_Y8, 0, NULL, 0, 0, 0, 0 }
 
 #define VQRX_OFFER_RESUMABLE (1u << 0)  /* session persistée de ce magasin, interrompue : confirmer =
-                                           la reprendre ; elle ne reprend jamais sans accord */
+                                           la reprendre, ou rendre l'erreur qui l'en empêche */
 
 /* Fichier offert par l'émetteur, en attente d'accord. */
 typedef struct vqrx_offer {
@@ -234,8 +255,10 @@ typedef struct vqrx_offer {
    vqrx_finalize (sauf "auto_finalize": false dans advanced_json : il reste alors à FINAL_VERIFY
    jusqu'à vqrx_finalize). VQRX_STATE_FINAL_VERIFY : tous les morceaux sont prouvés, le SHA-256 du
    fichier entier n'est pas encore comparé. Une pause (PAUSED) ou l'offre d'un autre fichier
-   (AWAIT_CONFIRMATION) remplacent COMPLETE dans ce champ. Le résultat qui fait foi est celui de
-   vqrx_finalize, qui relit le fichier publié : VQRX_RESULT_PASS. */
+   (AWAIT_CONFIRMATION) remplacent COMPLETE dans ce champ ; chunks_verified == chunk_count reste
+   vrai. Une session finie dont l'hôte a retiré le fichier publié reste COMPLETE si elle est confirmée
+   avec VQRX_CONSENT_MANUAL (ou reprise par son SHA-256) : vqrx_finalize ne rend alors pas PASS. Le
+   résultat qui fait foi est celui de vqrx_finalize, qui relit le fichier publié : VQRX_RESULT_PASS. */
 #define VQRX_STATE_UNKNOWN            0
 #define VQRX_STATE_SEARCHING          1
 #define VQRX_STATE_MANIFEST_PENDING   2
@@ -304,7 +327,8 @@ vq_status vqrx_open(const vqrx_config *cfg, vqrx_receiver *out);
 vq_status vqrx_submit_frame(vqrx_receiver h, const vqrx_frame *frame);
 /* Fichier offert en attente d'accord : VQ_OK (out rempli) ou VQ_NO_EVENT. */
 vq_status vqrx_pending_offer(vqrx_receiver h, vqrx_offer *out);
-/* Accord pour la session session_id (32 octets) : la réception du fichier commence. */
+/* Accord pour la session session_id (32 octets) : la réception du fichier commence. À donner avant
+   vqrx_finalize : ensuite, VQ_OK peut encore être rendu, mais plus rien n'est reçu. */
 vq_status vqrx_confirm(vqrx_receiver h, const uint8_t *session_id);
 vq_status vqrx_progress(vqrx_receiver h, vqrx_progress_info *out);
 /* Instantané complet (JSON de la session rapide FF1, champ abi du runtime). */
@@ -322,7 +346,9 @@ vq_status vqrx_result_json(vqrx_receiver h, char *buf, size_t cap, size_t *neede
    VQ_E_NOT_COMPLETE si aucun fichier n'a été publié. */
 vq_status vqrx_final_path(vqrx_receiver h, char *buf, size_t cap, size_t *needed);
 /* Fermeture (BLOQUANTE) : données rendues durables, magasin libéré ; ni publication ni SHA-256.
-   Une session interrompue reprend à la prochaine ouverture du même magasin. */
+   Une session interrompue peut reprendre à la prochaine ouverture du même magasin (consentement).
+   Processus tué sans cet appel : les morceaux vérifiés sont gardés ; des autres, ce qui a été reçu
+   dans la dernière seconde environ peut manquer, et se reçoit de nouveau. vqrx_pause écrit tout. */
 vq_status vqrx_destroy(vqrx_receiver h);
 /* Sessions persistées d'un magasin (JSON), sans poignée. */
 vq_status vqrx_sessions_json(const char *storage_root, size_t storage_root_len,

@@ -91,9 +91,25 @@ pub enum ManifestOutcome {
     OtherSessionActive,
     /// Deux manifestes différents de même tag : sessions suspendues.
     Collision,
-    /// La reprise de la session persistée a échoué (voir `Progress::error`).
+    /// La reprise de la session persistée a échoué (voir `Progress::error`) ; avec
+    /// [`ResumeRule::AutoUnlessOffered`], le contenu est mis en attente d'accord.
     ResumeFailed,
     Rejected(ManifestReject),
+}
+
+/// Reprise d'une session persistée dont le manifeste est revu ([`Receiver::set_resume_rule`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ResumeRule {
+    /// D'elle-même, dès qu'aucune session incomplète n'est active (comportement historique).
+    #[default]
+    Auto,
+    /// D'elle-même, pour le PREMIER contenu vu par ce récepteur seulement : dès qu'une session y a été
+    /// activée (même terminée) ou qu'un manifeste quelconque, nouveau compris, y a attendu un accord, tout
+    /// autre contenu attend l'accord. Une reprise impossible (données illisibles, fichier publié disparu) met le
+    /// contenu en attente : [`Receiver::confirm`] rend alors l'erreur. Emploi : ABI C 3.5, SDK Kotlin.
+    AutoUnlessOffered,
+    /// Jamais : proposée comme manifeste en attente, reprise à [`Receiver::confirm`].
+    Ask,
 }
 
 /// Issue de l'ingestion d'un paquet ou d'un symbole.
@@ -164,10 +180,11 @@ pub struct Receiver {
     /// Bits du tag comparés au SHA-256 du manifeste (64 ; réduit seulement par les tests
     /// internes pour simuler une collision de tag).
     tag_check_bits: u32,
-    /// Vrai : une session persistée dont le manifeste est revu n'est PAS reprise d'elle-même ;
-    /// elle est proposée comme manifeste en attente (reprise possible) jusqu'à `confirm`.
-    /// Faux par défaut : reprise automatique (comportement historique).
-    resume_needs_confirmation: bool,
+    /// Reprise des sessions persistées revues.
+    resume_rule: ResumeRule,
+    /// Une session a été activée, ou un manifeste mis en attente d'accord, par ce récepteur : plus rien
+    /// n'y reprend seul (règle `AutoUnlessOffered`).
+    engaged: bool,
     /// Vrai : sessions sans voie courte (ADR 0022), récepteur de référence des essais internes.
     #[cfg(test)]
     short_path_off: bool,
@@ -257,7 +274,8 @@ impl Receiver {
             last_error: None,
             last_rejection: None,
             tag_check_bits: 64,
-            resume_needs_confirmation: false,
+            resume_rule: ResumeRule::default(),
+            engaged: false,
             #[cfg(test)]
             short_path_off: false,
             #[cfg(feature = "threads")]
@@ -542,16 +560,30 @@ impl Receiver {
             .active
             .as_ref()
             .is_none_or(|s| s.is_complete() || s.is_suspended());
-        if self.persisted.contains_key(&id) && can_switch && !self.resume_needs_confirmation {
-            return match self.activate_persisted(&id) {
-                Ok(()) => ManifestOutcome::Resumed,
+        let persisted = self.persisted.contains_key(&id);
+        let auto = match self.resume_rule {
+            ResumeRule::Auto => can_switch,
+            ResumeRule::AutoUnlessOffered => !self.engaged,
+            ResumeRule::Ask => false,
+        };
+        let mut failed = false;
+        if persisted && auto {
+            match self.activate_persisted(&id) {
+                Ok(()) => return ManifestOutcome::Resumed,
                 Err(e) => {
                     self.last_error = Some(format!("reprise impossible : {e}"));
-                    ManifestOutcome::ResumeFailed
+                    failed = true;
                 }
-            };
+            }
+            if self.resume_rule == ResumeRule::Auto {
+                return ManifestOutcome::ResumeFailed;
+            }
         }
+        self.engaged = true;
         self.pending = Some(known);
+        if failed {
+            return ManifestOutcome::ResumeFailed;
+        }
         if can_switch {
             ManifestOutcome::AwaitingConfirmation
         } else {
@@ -600,8 +632,18 @@ impl Receiver {
     /// ([`Receiver::pending_manifest`], reprise possible) et ne les reprend qu'à
     /// [`Receiver::confirm`] (ou [`Receiver::resume_session`]). Réglage employé par l'ABI C 3.0
     /// (consentement explicite, ADR 0018) ; les autres usagers gardent la reprise automatique.
+    /// Équivaut à [`Receiver::set_resume_rule`] avec [`ResumeRule::Ask`] ou [`ResumeRule::Auto`].
     pub fn set_resume_needs_confirmation(&mut self, on: bool) {
-        self.resume_needs_confirmation = on;
+        self.resume_rule = if on {
+            ResumeRule::Ask
+        } else {
+            ResumeRule::Auto
+        };
+    }
+
+    /// Règle de reprise des sessions persistées ; à choisir avant la première ingestion.
+    pub fn set_resume_rule(&mut self, rule: ResumeRule) {
+        self.resume_rule = rule;
     }
 
     /// Manifeste validé en attente de confirmation (état AWAIT_CONFIRMATION).
@@ -662,6 +704,7 @@ impl Receiver {
         self.counters.sessions_created += 1;
         self.persisted.insert(known.id, known.clone());
         self.active = Some(session);
+        self.engaged = true;
         self.pending = None;
         self.drain_prebuffer(known.tag);
         Ok(())
@@ -702,7 +745,6 @@ impl Receiver {
         }
         self.close_active()?;
         let dir = self.sessions_dir.join(&hex(id));
-        #[cfg_attr(not(test), allow(unused_mut))]
         let mut session = Session::open(
             &mut *self.storage,
             &dir,
@@ -716,8 +758,14 @@ impl Receiver {
         if self.short_path_off {
             session.disable_short_path();
         }
+        // Session finie dont le fichier publié a disparu ou changé de taille : rien à rendre, rien à
+        // recevoir. Dite tout de suite, au lieu d'un état COMPLETE que la finalisation démentirait.
+        if self.resume_rule == ResumeRule::AutoUnlessOffered && session.is_complete() {
+            session.finalize(&mut *self.storage, &mut self.counters)?;
+        }
         self.counters.sessions_resumed += 1;
         self.active = Some(session);
+        self.engaged = true;
         if self.pending.as_ref().is_some_and(|k| &k.id == id) {
             self.pending = None;
         }

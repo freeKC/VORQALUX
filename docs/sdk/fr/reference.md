@@ -2,7 +2,7 @@
 
 Retrouvez ici ce que veut dire une erreur Rust, un état du récepteur ou un code de l'interface C,
 et quoi faire. Tout ce qui est listé existe dans le code le 2026-12-16 (crates en 0.3.0, interface
-C en ABI 3.0 expérimentale ; l'ABI 3.1 du 2026-12-21, la 3.2 du 2026-12-23, la 3.3 et la 3.4 du 2026-12-28 n'ont ajouté ni code
+C en ABI 3.0 expérimentale ; l'ABI 3.1 du 2026-12-21, la 3.2 du 2026-12-23, la 3.3 et la 3.4 du 2026-12-28, la 3.5 du 2026-12-30 n'ont ajouté ni code
 ni état).
 
 [Vue d'ensemble](index.md) · [Rust](rust.md) · [C et C++](c-cpp.md) · [Android](android.md) ·

@@ -46,7 +46,8 @@ c'est l'application VORQALUX qui reçoit : elle est sur
 [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) pour Android et sur
 l'[App Store](https://apps.apple.com/app/id6848548407) pour iPhone. La même page propose aussi de
 [recevoir avec le navigateur](https://vorqalux.com/fr/essayer/#recevoir) : c'est un prototype expérimental,
-essayé jusqu'ici avec une caméra simulée.
+lent : environ 5 Kio/s le 30 décembre 2026, avec la webcam d'un PC filmant l'écran d'un téléphone, essai arrêté
+avant la fin.
 
 Pour que ça marche du premier coup : luminosité de l'écran au maximum, toute la zone qui scintille
 dans le cadre affiché par le téléphone, téléphone tenu à 40 à 60 cm, sans bouger.
@@ -125,7 +126,7 @@ crates Rust sont publiées sur crates.io, en 0.4.0, et peuvent changer d'API à 
 |---|---|---|
 | Rust | [`vorqalux-tx`](crates/vorqalux-tx) pour émettre, [`vorqalux-rx`](crates/vorqalux-rx) pour recevoir ; le côté émission ne contient aucun code de réception et inversement, règle tenue par les contrôles du projet | Expérimental, 0.4.0 sur crates.io : [tx](https://crates.io/crates/vorqalux-tx), [rx](https://crates.io/crates/vorqalux-rx) |
 | Web | Élément `<vorqalux-sender>`, moteur compilé en WebAssembly, fichiers de 32 Mio au plus : [web/sender](web/sender), [crates/web-tx](crates/web-tx). Élément `<vorqalux-receiver>` pour recevoir : [web/receiver](web/receiver), [crates/web-rx](crates/web-rx) | Émetteur expérimental, essayé dans Chrome sur appareils réels ; récepteur en prototype |
-| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), fonctions préfixées `vqtx_` et `vqrx_`, deux programmes d'exemple | Expérimental, ABI 3.4 ; [archives 3.4.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0) pour Windows, Linux et macOS (Mac Intel) ; l'application iPhone 0.3.3 emploie la 3.2 |
+| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), fonctions préfixées `vqtx_` et `vqrx_`, deux programmes d'exemple | Expérimental, ABI 3.5 dans le dépôt ; [archives 3.4.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0) pour Windows, Linux et macOS (Mac Intel) ; l'application iPhone 0.3.3 emploie la 3.2 |
 | Kotlin | `com.vorqalux.sdk` | Premier jet, non encore employé par l'application Android |
 
 Dans l'exemple d'émission, les premières lignes d'un transfert : ouvrir le fichier en session, puis

@@ -4,6 +4,7 @@
 
 use vq_content::d1::build_fixed;
 use vq_ff1::header::message_bits;
+use vq_ff1::universal::{UpHeader, UpType};
 use vq_ff1::{Ff1Header, FLAG_MIRE};
 use vq_phy::profile::Lane;
 use vq_wire::{BulkV2, E3Packet};
@@ -202,12 +203,17 @@ fn bandeau_ff1() -> Vec<Vec<u8>> {
         tag: [0; 8],
         ..entetes[0]
     });
+    // En-têtes du profil universel candidat (ADR 0023) : un par type.
+    let candidats = UpType::ALL.into_iter().map(|t| {
+        UpHeader::new((3200, 2000, 20), t, 7, *b"CANDIDAT")
+            .expect("en-tête")
+            .to_message()
+    });
     entetes
         .iter()
-        .flat_map(|h| {
-            let m = h.to_message();
-            [mot(&m), joint(&[&m, &[1, 2, 4, 3, 9, 1]])]
-        })
+        .map(Ff1Header::to_message)
+        .chain(candidats)
+        .flat_map(|m| [mot(&m), joint(&[&m, &[1, 2, 4, 3, 9, 1]])])
         .collect()
 }
 

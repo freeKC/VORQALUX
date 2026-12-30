@@ -6,14 +6,17 @@
 #   bash tools/publish-crates.sh --verifier [--hors-ligne] [--sans-projet] [-j N]
 #   bash tools/publish-crates.sh --publier VERSION [-j N]
 #
-# --liste     : ordre de publication, versions et contrôle des manifestes ; ne compile rien.
+# --liste     : ordre de publication, versions et contrôle des manifestes ; ne compile rien. Refuse, dans
+#               tous les modes, qu'une feature par défaut de vq-ff1 ou une autre crate publiée active
+#               universal-candidate (profil universel candidat, ADR 0023 § 13.5).
 # Ordre à tenir : fusion dans la branche principale, instantané public avec ses contrôles, puis ce
 # script depuis un clone propre du dépôt PUBLIC. Chaque paquet porte l'identifiant du commit d'où il
 # est fait : celui d'un commit privé ne se retrouverait nulle part.
 #
 # --verifier  : depuis n'importe quel clone. --liste, puis fabrique les quatorze paquets et compile
 #               chacun depuis son contenu (cargo package, dans l'ordre), contrôle leur taille (10 Mo au plus) et l'absence de
-#               chemin de poste, puis compile un projet neuf hors du dépôt qui dépend de ces paquets,
+#               chemin de poste, vérifie qu'un projet qui dépend des paquets avec leurs features par
+#               défaut n'atteint pas le module du candidat, puis compile un projet neuf hors du dépôt qui dépend de ces paquets,
 #               avec les dépendances externes que cargo choisit sans notre Cargo.lock, et y fait
 #               passer un fichier de l'émission à la réception ; compile enfin ce projet avec la plus
 #               ancienne version admise de serde. N'envoie rien.
@@ -116,6 +119,25 @@ for i, n in enumerate(liste):
             erreurs.append(f"{n} : dépend de {d['"'"'name'"'"']}, qui ne vient pas avant")
         if d["req"] != "=" + p["version"]:
             erreurs.append(f"{n} : exigence {d['"'"'req'"'"']} sur {d['"'"'name'"'"']}, ={p['"'"'version'"'"']} attendue")
+# Profil universel candidat : jamais dans une version publiée sans une demande explicite de l utilisateur.
+CANDIDAT = "universal-candidate"
+if "vq-ff1" in paquets:
+    f = paquets["vq-ff1"]["features"]
+    if CANDIDAT not in f:
+        erreurs.append(f"vq-ff1 : feature {CANDIDAT} absente (renommée ? adapter ce contrôle)")
+    vues, reste = set(), ["default"]
+    while reste:
+        x = reste.pop()
+        if x not in vues:
+            vues.add(x)
+            reste += f.get(x, [])
+    if CANDIDAT in vues:
+        erreurs.append(f"vq-ff1 : {CANDIDAT} est active par défaut")
+for n, p in paquets.items():
+    demandes = [x for d in p["dependencies"] if d["name"] == "vq-ff1" for x in d["features"]]
+    demandes += [x for l in p["features"].values() for x in l if n != "vq-ff1"]
+    if any(x.split("/")[-1] == CANDIDAT for x in demandes):
+        erreurs.append(f"{n} : active {CANDIDAT} de vq-ff1")
 for e in erreurs:
     print("  " + e, file=sys.stderr)
 print(versions.pop() if len(versions) == 1 else "")
@@ -160,6 +182,27 @@ if [ "$mode" = verifier ]; then
     || { cat "$temp/refait.txt" >&2; echec "$c : paquet non refait"; }
   [ "$avant" = "$(somme "$cible/package/$c-$version.crate")" ] || echec "$c : deux fabrications, deux empreintes"
   echo "  $c refait seul : même empreinte"
+  # Profil universel candidat (ADR 0023, § 13.5) : la preuve est faite sur les paquets, façades comprises,
+  # par un programme qui nomme le module. Deux témoins : le même programme sans cette ligne compile, et avec
+  # la feature demandée il compile aussi (sinon un module renommé passerait pour un module absent).
+  s="$temp/sonde"
+  mkdir -p "$s/src" && cp Cargo.lock "$s/Cargo.lock" || exit 1
+  {
+    printf '[package]\nname = "sonde-candidat"\nversion = "0.0.0"\nedition = "2021"\n\n[workspace]\n\n[features]\n'
+    printf 'nomme = []\ndemande = ["vq-ff1/universal-candidate"]\n\n[dependencies]\n'
+    for c in vq-ff1 vorqalux-tx vorqalux-rx; do printf '%s = "%s"\n' "$c" "$version"; done
+    printf '\n[patch.crates-io]\n'
+    for c in "${CRATES[@]}"; do printf '%s = { path = "../paquets/%s-%s" }\n' "$c" "$c" "$version"; done
+  } > "$s/Cargo.toml"
+  printf '#[cfg(feature = "nomme")]\npub use vq_ff1::universal::render_state;\n' > "$s/src/lib.rs"
+  sonde() { (cd "$s" && CARGO_TARGET_DIR="${cible%/}-publish-projet" cargo check ${reseau[@]+"${reseau[@]}"} -j "$j" "$@") > "$temp/sonde.txt" 2>&1; }
+  sonde || { cat "$temp/sonde.txt" >&2; echec "sonde du candidat : ne compile pas sans nommer le module"; }
+  sonde --features nomme,demande || { cat "$temp/sonde.txt" >&2; echec "sonde du candidat : module introuvable même avec sa feature"; }
+  if sonde --features nomme; then
+    echec "vq-ff1 : le profil universel candidat est atteignable avec les features par défaut (ADR 0023, § 13.5)"
+  fi
+  grep -q 'universal' "$temp/sonde.txt" || { cat "$temp/sonde.txt" >&2; echec "sonde du candidat : échec pour une autre raison"; }
+  echo "  profil universel candidat : hors d'atteinte avec les features par défaut"
   if [ "$projet" = 0 ]; then
     echo "projet neuf : NOT RUN (--sans-projet ou --hors-ligne)"
     echo "publish-crates --verifier : paquets fabriqués et compilés ; rien n'a été envoyé"

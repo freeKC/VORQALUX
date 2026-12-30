@@ -25,13 +25,15 @@ import java.util.Collections
  */
 object Vorqalux {
     /** Majeur de l'ABI attendue (un seul espace de numéros avec l'interface C `vorqalux.h`). */
-    const val ABI_MAJOR = 3
+    val ABI_MAJOR: Int
+        @JvmStatic get() = 3
 
     /**
-     * Mineur minimal attendu : 3.4, première ABI qui porte toutes les fonctions natives déclarées par
-     * ce SDK. Une bibliothèque plus ancienne est refusée au premier emploi (`E_ABI_MISMATCH`).
+     * Mineur minimal attendu : 3.5, première ABI qui connaît la reprise automatique d'un contenu déjà
+     * accepté ([VorqaluxReceiver.Config.askBeforeResume]). Une bibliothèque plus ancienne est refusée au premier emploi (`E_ABI_MISMATCH`).
      */
-    const val ABI_MINOR = 4
+    val ABI_MINOR: Int
+        @JvmStatic get() = 5
 
     /**
      * Propriété système (JVM de bureau, essais) : dossier des bibliothèques natives ; absente,
@@ -54,6 +56,7 @@ object Vorqalux {
     /** Charge `vorqalux_rx` et vérifie son ABI (une fois). */
     @Synchronized
     @Throws(VorqaluxException::class)
+    @JvmSynthetic
     internal fun loadRx() {
         if (rxLoaded) return
         load("vorqalux_rx")
@@ -62,6 +65,7 @@ object Vorqalux {
     }
 
     /** Refuse la bibliothèque de réception chargée si son ABI est plus ancienne que [ABI_MAJOR].[minMinor]. */
+    @JvmSynthetic
     internal fun requireRxAbi(minMinor: Int) {
         val s = RxNative.nativeCheckAbi(ABI_MAJOR, minMinor)
         if (s != VqStatus.OK) throw VorqaluxException(s, RxNative.nativeLastError() ?: "ABI")
@@ -70,6 +74,7 @@ object Vorqalux {
     /** Charge `vorqalux_tx` et vérifie son ABI (une fois). */
     @Synchronized
     @Throws(VorqaluxException::class)
+    @JvmSynthetic
     internal fun loadTx() {
         if (txLoaded) return
         load("vorqalux_tx")
@@ -78,6 +83,7 @@ object Vorqalux {
     }
 
     /** Comme [requireRxAbi], pour la bibliothèque d'émission. */
+    @JvmSynthetic
     internal fun requireTxAbi(minMinor: Int) {
         val s = TxNative.nativeCheckAbi(ABI_MAJOR, minMinor)
         if (s != VqStatus.OK) throw VorqaluxException(s, TxNative.nativeLastError() ?: "ABI")
@@ -99,9 +105,11 @@ object Vorqalux {
         return TxNative.nativeEngineInfoJson() ?: throw txError()
     }
 
+    @JvmSynthetic
     internal fun rxError(status: Int = RxNative.nativeLastStatus()): VorqaluxException =
         VorqaluxException(status, RxNative.nativeLastError() ?: "")
 
+    @JvmSynthetic
     internal fun txError(status: Int = TxNative.nativeLastStatus()): VorqaluxException =
         VorqaluxException(status, TxNative.nativeLastError() ?: "")
 }
@@ -175,6 +183,7 @@ object VqStatus {
     fun name(code: Int): String = names[code] ?: "INCONNU"
 
     /** Tous les codes connus (essais). */
+    @JvmSynthetic
     internal fun all(): Map<Int, String> = names
 }
 

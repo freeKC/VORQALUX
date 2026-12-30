@@ -10,6 +10,10 @@
 #   1. cargo fmt --all -- --check
 #   2. cargo clippy --workspace --all-targets -- -D warnings
 #   3. cargo test --workspace --no-fail-fast            (sauté avec --rapide)
+#   3 bis. Profil universel candidat (ADR 0023), BLOQUANT : clippy puis essais de vq-ff1 avec la feature
+#      universal-candidate, que rien d'autre n'active : les étapes 2 et 3 ne voient pas ce module. Les essais
+#      sont nommés un à un : sans la feature, cargo refuse la commande au lieu de les sauter. Essais sautés
+#      avec --rapide, clippy gardé.
 #   4. python tools/check_deps.py                        (rapport complet, pour information)
 #   5. python tools/check_deps.py --strict --regles DEP-1,DEP-2,DEP-3,DEP-4   BLOQUANT :
 #      le graphe normal de vorqalux-tx ne contient aucune crate de réception (DEP-1), celui de
@@ -32,6 +36,8 @@
 #      bilan ; un contrôle à vide (aucun fichier, exemption ou section sans effet) échoue.
 #   5 quinquies. python tools/test_check_links.py     BLOQUANT : essais négatifs du contrôle des
 #      liens (lien, ancre, chemin GitHub, table de chemins cassés ; faux dépôt git temporaire).
+#      De même : python tools/test_maven_central.py, essais du contrôle du lot Maven Central du SDK
+#      Kotlin sur un faux lot (ni Gradle ni gpg exigés ; le vrai lot est contrôlé à sa fabrication).
 #   5 sexies. python crates/rx/tests/contenu_livre/oracle.py --check   BLOQUANT (depuis le
 #      2026-12-18) : oracle Python indépendant de la règle du contenu livré (ADR 0019), relu sur
 #      les vecteurs écrits à la main et sur le corpus engendré ; sans python dans le PATH : NOT
@@ -401,13 +407,18 @@ if [ "$wasm_seul" = 0 ]; then
     echo "   vorqalux-desktop : NOT RUN sur ce système (clippy et tests ; moteur graphique non activé)"
   fi
   etape clippy oui cargo clippy --workspace ${sans_bureau[@]+"${sans_bureau[@]}"} --all-targets --locked --offline -j "$j" -- -D warnings
+  etape candidat_clippy oui cargo clippy -p vq-ff1 --features universal-candidate --all-targets --locked --offline -j "$j" -- -D warnings
   if [ "$rapide" = 1 ]; then
     bilan+=("tests : NOT RUN (--rapide)"); echo "   tests : NOT RUN (--rapide)"
+    bilan+=("candidat : NOT RUN (--rapide)"); echo "   candidat : NOT RUN (--rapide)"
     # Seul essai Rust gardé : le récepteur réel contre l'oracle des petits contenus (ADR 0022).
     etape recepteur_oracle oui cargo test -p vq-rx --test petits_contenus --locked --offline -j "$j"
   else
     etape tests oui cargo test --workspace ${sans_bureau[@]+"${sans_bureau[@]}"} --locked --offline --no-fail-fast -j "$j" -- --test-threads="$j"
     compte_essais "$sortie/tests.txt"
+    etape candidat oui cargo test -p vq-ff1 --features universal-candidate --test universal_candidate \
+      --test ff1_candidate_unread --locked --offline --no-fail-fast -j "$j" -- --test-threads="$j"
+    compte_essais "$sortie/candidat.txt"
     [ "${#sans_bureau[@]}" -gt 0 ] || essais_bureau
   fi
   etape_si "python311" check_deps non py tools/check_deps.py
@@ -444,6 +455,7 @@ if [ "$wasm_seul" = 0 ]; then
   tail -1 "$sortie/check_chemins_essais.txt" | sed 's/^/      /'
   etape_si "python311" test_check_chemins_essais oui py tools/test_check_chemins_essais.py
   tail -1 "$sortie/test_check_chemins_essais.txt" | sed 's/^/      /'
+  etape_si "python311" test_maven_central oui py tools/test_maven_central.py
   if command -v python > /dev/null 2>&1; then
     etape oracle_contenu_livre oui py crates/rx/tests/contenu_livre/oracle.py --check
     tail -2 "$sortie/oracle_contenu_livre.txt" | sed 's/^/      /'

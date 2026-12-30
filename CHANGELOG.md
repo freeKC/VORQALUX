@@ -84,8 +84,8 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
   the steps that need a headless browser, the desktop application and the JVM test of the
   Kotlin SDK are not run there) and on Windows.
 - Web receiver (`web/receiver`): experimental prototype, online on vorqalux.com since 2026-12-28 (entry
-  below). Saving the received file was fixed on 2026-12-18; no reception with a real camera has been
-  measured since. Small contents and the text or link screen were added on 2026-12-23, not tried on a device.
+  below). Saving the received file was fixed on 2026-12-18; no file has been
+  received in full with a real camera since (tries with a PC webcam on 2026-12-30: about 2 KiB/s, then 5 KiB/s with the corrected version, stopped before the end). Small contents and the text or link screen were added on 2026-12-23, not tried on a device.
 
 ### Decisions on 2026-12-20
 
@@ -107,6 +107,43 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
 
 ### Added
 
+- C and JNI interface, ABI 3.5 (2026-12-30, not published; `VQ_ABI_MINOR` 5, still experimental), for both
+  libraries. One addition, on the receiving side: the consent value `VQRX_CONSENT_MANUAL_AUTO_RESUME` (2) of
+  `vqrx_config` (and of `nativeOpen`). A new content is still offered and waits for `vqrx_confirm`; a content
+  already accepted in the same store resumes as soon as its manifest is seen again, without an offer, even in
+  another process, if it is the first content the reception sees. As soon as another content, even a new one, has
+  been offered or received, or if the resume fails, it is offered and waits for `vqrx_confirm`, which returns the
+  error; the finalization always returns the content that has just finished.
+  - The default of the C interface does NOT change: `VQRX_CONSENT_MANUAL` (0) still offers an interrupted
+    session again. No function, structure or existing value changes; a 3.4 program works unchanged. The frozen
+    list of JNI functions of `RxNative` is the same.
+  - The same content means the same manifest (size, SHA-256, name). The consent has no time limit: it holds as
+    long as the session is in the store; not confirming erases nothing, `vqrx_delete_session` does.
+- **Kotlin SDK (`com.vorqalux.sdk`, not published): the default behaviour of `VorqaluxReceiver` changes**
+  (decision of the project owner, 2026-12-30). A content already accepted, then interrupted, now resumes without
+  a new question, as in the Android application; it used to come back as a `resumable` offer.
+  `Config(budget).apply { askBeforeResume = true }` restores the question. The SDK now asks for ABI 3.5.
+- Kotlin SDK, before its first publication: `Progress.state` and `Completion.status` are enumerations instead of
+  integers; `Progress.allVerified` tells when to call `complete()`; optional settings (`Config`, `SourceSettings`,
+  `DeviceState`, `Surface`) are properties instead of constructor parameters, so that a later version can add some.
+  So are the details of an image: `submitSourceFrame` takes a `FrameInfo` instead of six parameters.
+  `DeliveredContent` is no longer sealed: keep an `else` branch. `prepareProgress()` returns a `PrepareProgress`
+  instead of a pair, `confirm` after `complete()` throws `E_INVALID_STATE`, and optional parameters can be left out
+  from Java. A test compares the public API with the list kept in `apps/android/sdk/api/`.
+- Kotlin SDK: preparation of a publication on Maven Central as `com.vorqalux:vorqalux-sdk` (nothing is signed,
+  sent or published; the first version will be 0.1.0). `:sdk:lotMavenCentral` builds the whole set offline, and
+  `tools/maven_central.py` checks it, compiles a new Android project against it, and makes the archive for the
+  portal once the files are signed. The AAR now carries the licence and the third-party notices (folder
+  `licenses/`, with the notices of the NDK for `libunwind` and the start files of bionic), its native libraries no
+  longer hold paths of the build machine, and it targets Kotlin 2.2 and accepts an app with `compileSdk` 34 or later.
+- Kotlin SDK, first run on a device (2026-12-30): Galaxy S24+ (SM-S926B, arm64-v8a, Android 17, API 37, 4,096-byte
+  pages). The test application, built in debug and shrunk by R8, loaded the libraries of the AAR (ABI 3.5), passed
+  100,000 bytes from the sender to the receiver inside one process with the right SHA-256, and resumed a closed
+  reception without a question. A SIMULATION: no screen was filmed and no camera was used. When the process was
+  killed less than a second after the data had arrived, the consent was kept but not that data.
+- What a killed process keeps is now written in `vorqalux.h` and `docs/sdk` (the receiver itself has not changed):
+  verified chunks are kept; for the others, about the last second of reception may be missing and is received
+  again. `vqrx_pause`, `VorqaluxReceiver.pause`, writes everything: call it when the app goes to the background.
 - C interface: archives 3.4.0 published on 2026-12-29, GitHub release `capi-v3.4.0`
   (https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0), with a `SHA256SUMS` file. Still
   experimental (`VQ_ABI_EXPERIMENTAL` 1). The release `capi-v3.3.0` stays online.
@@ -128,6 +165,26 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
   npm package. Checks passed on the files put online: `tools/web_rx.mjs controle` and `corpus`, then
   `tools/web_rx_page.mjs` (73 checks, headless Chrome, fake camera). Not run: a reception with a real camera
   since saving the file was fixed on 2026-12-18.
+- Web receiver, preview: a camera facing the person (`facingMode` `user`, or a computer webcam that does not say) is
+  shown mirrored; the decoded images are not. A line on the preview says whether the reading is good, fair or poor, that
+  nothing new is coming in, and to move closer when the picture is measurably too small. The diagnostics give scale, reference error, clean
+  rows and geometric residual for each 5 s. Checked in headless Chrome and by simulation; not tried with a real
+  camera.
+- Web receiver, layout: the element takes the height of its content (it was 360 px high with a scroll bar inside, which hid
+  "Receive"). The preview keeps its place in every state, the actions sit next to it, or just below on a narrow
+  screen; one main button per screen; messages appear below it; the diagnostics are a link at the bottom, with their
+  copy button first. A smaller height set by the page has no effect any more. Same colours as the site; on the Try page
+  the receiver has the width of the section.
+- Web receiver with a computer webcam, online since 2026-12-30: a first try on 2026-12-30 with the online version read 2 %
+  of a 2.9 MiB file in 40 s. The most robust state type is no longer skipped nor cut at 20 LDPC iterations, the
+  module uses WebAssembly SIMD (Chrome and Edge 96, Firefox 114, Safari 16.4 or later in all), one image waits
+  for the decoder instead of being dropped (the latest one with `MediaStreamTrackProcessor`), and on a computer the page asks the camera for the exposure and gain
+  of the native receiver, then gives the settings back before it turns the camera off (earlier versions left the
+  webcam in manual exposure). The original settings are kept in the site's local storage until the camera reads them
+  back: after a hidden, closed or crashed tab, the page says so and restores them on the next opening. New attribute `camera-settings`; the diagnostics say what limits the reception.
+  Tried the same day with the same 1080p webcam filming the screen of a phone (measurement, one take): about
+  5 KiB/s (1,466 symbols of 256 bytes in the 74.5 s after the file was accepted), 18 % of a 2.1 MiB file in a minute and a half, stopped before the end; the
+  version of that morning received at about 2 KiB/s.
 - Rust crates 0.4.0, prepared on 2026-12-28 and published on crates.io on 2026-12-29: `cargo add vorqalux-tx
   vorqalux-rx` replaces a dependency by path. Pages: https://crates.io/crates/vorqalux-tx and
   https://crates.io/crates/vorqalux-rx; documentation: https://docs.rs/vorqalux-tx and
@@ -196,6 +253,17 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
   error no longer comes out of `resume`. Absurd frame loss counts no longer overflow a counter. The first
   capture generation given after images without one no longer counts the jump in frame numbers as losses. A
   thread the system refuses to create gives `IO` instead of `INVALID_ARGUMENT`.
+- Candidate for the universal profile, 2026-12-30: its on-screen header, types, block coding and the
+  rule that gives module and share by frame are written in `crates/vq-ff1` (module `universal`,
+  feature `universal-candidate`, off by default and enabled by no other crate), under trial identifiers recorded in ADR 0014 (`0xF2`, `0xC0`). **No
+  application, library or web page emits or reads it, and nothing is qualified**: no physical session
+  has been held. FF1 is unchanged, octet for octet; an FF1 receiver that meets the
+  candidate proposes nothing and writes nothing; one already in an FF1 session gets no block from it but
+  goes on trying (tests on simulated images, no camera). The same day the owner gave a general go-ahead,
+  read by the project lead as accepting the recommendations (ADR 0023, section 13.1). Writing this code
+  before the webcam sessions departed from what was approved; the owner confirmed it afterwards, the same
+  day, for the common header only (13.3).
+- `tools/publish-crates.sh` refuses to publish if the candidate can be reached with default features.
 - Candidate for the universal profile, 2026-12-28:
   `docs/adr/0023-designation-du-profil-universel-candidat.md` (in French) and section 16 of the
   draft specification. It keeps the fast types of the default signal of the released applications;

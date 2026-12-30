@@ -16,8 +16,11 @@ Reçu de bout en bout dans Chrome sans tête avec une fausse caméra (TEST, § 6
 contenus reçus sans attendre un chunk entier (ADR 0022), texte ou lien reçu montré comme tel
 (ADR 0019). L'essai physique du 2026-12-17 avait donné un fichier enregistré de
 0 octet ; l'enregistrement est corrigé depuis, et le nouvel essai est NOT RUN (§ 7, QUAL-WEB-03) :
-aucune réception avec une vraie caméra n'a été mesurée depuis. Les deux ajouts du 2026-12-23 n'ont
-jamais été essayés sur un appareil.
+aucun fichier reçu avec une vraie caméra depuis. Les deux ajouts du 2026-12-23 n'ont
+jamais été essayés sur un appareil. Premier essai avec une vraie webcam le 2026-12-30, sur la version en
+ligne : fichier de 2,9 Mio reconnu, accepté, mais 2 % reçus après 40 s, environ 2 Kio/s ; causes et corrections au
+§ 9. Second essai le même jour, version corrigée, webcam 1080p d'un PC filmant l'écran d'un téléphone : environ
+5 Kio/s, 18 % d'un fichier de 2,1 Mio en une minute et demie, essai arrêté avant la fin.
 
 ## 1. Contenu
 
@@ -30,6 +33,7 @@ jamais été essayés sur un appareil.
 | `tools/web_rx_notice.mjs` | fichier de licence et d'avis du dossier de distribution |
 | `tools/web_rx.mjs` | contrôles sous Node ; fabrication de la vidéo de fausse caméra (`y4m`) |
 | `tools/web_rx_page.mjs` | réception de bout en bout dans un navigateur sans tête, fausse caméra |
+| `tools/web_rx_webcam.mjs` | réglages d'une webcam rendus dans tous les cas, image en attente, navigateur trop ancien (sans tête) |
 | `research/tools/web_rx_mesure.mjs` | mesure du coût du décodage (rapport `research/reports/WEB_reception_cout_wasm.md`) |
 
 Construction : `bash tools/build-web-rx.sh [--sortie DOSSIER]` (Git Bash, racine du dépôt ;
@@ -43,8 +47,8 @@ que ceux du paquet de l'émetteur (`vorqalux-sender.*`) : le site les fusionne s
 
 | Fichier | Taille (2026-12-28) |
 |---|---|
-| `vorqalux-receiver.js` | environ 94 Kio |
-| `vorqalux-receiver.wasm` | 1 515 509 octets |
+| `vorqalux-receiver.js` | environ 132 Kio |
+| `vorqalux-receiver.wasm` | environ 1 497 Kio (2026-12-30, instructions SIMD) |
 | `vorqalux-receiver.html` | 348 octets |
 | `vorqalux-receiver-notice.txt` | licence du projet (Apache-2.0) et avis des 19 composants tiers liés au module |
 
@@ -67,8 +71,10 @@ Exigences d'hébergement :
 - type MIME `application/wasm` conseillé (compilation en flux ; sans lui, compilation après
   téléchargement complet) ; aucun en-tête COOP ni COEP (un seul fil de calcul) ;
 - **contexte sûr obligatoire** : HTTPS, ou `http://localhost` (la caméra n'existe pas ailleurs) ;
-- l'élément a une hauteur minimale de 360 px (CSS du composant) ; l'attribut `fill` lui fait
-  couvrir la fenêtre (page de démonstration).
+- l'élément prend la largeur offerte et la hauteur de son contenu, la page seule défile ; une hauteur plus petite fixée par
+  la page est sans effet. À partir de 760 px de large, les actions sont à côté de l'aperçu ; en dessous, juste dessous (aussi dans un
+  navigateur sans requêtes de conteneur : Chrome avant 105, Firefox avant 110). L'attribut `fill` lui fait couvrir la
+  fenêtre (page de démonstration).
 
 **Le `.js` et le `.wasm` vont ensemble.** Le composant exige la version exacte de l'interface du
 module (`vq_rx_abi`) : 3 depuis le 2026-12-28 (fonctions `vq_rx_fingerprint` et `vq_rx_finish`
@@ -132,6 +138,7 @@ page ne peut pas voir (l'adresse reste affichée et copiable).
 | `max-size` | octets | taille maximale de fichier acceptée, ramenée à celle du module (32 Mio) ; un fichier plus gros est annoncé (nom, taille) sans être proposé |
 | `resolution` | `max` (défaut), `2160`, `1080`, `720` | résolution IDÉALE demandée à la caméra (3840 × 2160 pour `max`) ; le navigateur rend ce qu'il peut |
 | `frame-path` | `auto` (défaut), `processor`, `callback`, `canvas`, `animation` | chemin de lecture des images (§ 4), forcé pour les essais ; un chemin absent du navigateur retombe sur le suivant |
+| `camera-settings` | `auto` (défaut), `lock`, `none` | réglages de la caméra pendant que l'écran est accroché (§ 4) : `auto`, pose et gain du récepteur natif sur un ordinateur, réglages figés ailleurs ; `lock`, réglages figés partout tels que l'automatisme les a mis (politique d'avant le 2026-12-30) ; `none`, rien n'est changé. Pour comparer dans un essai |
 | `save` | `auto` (défaut), `download`, `picker` | `auto` : téléchargement sur un appareil mobile (`navigator.userAgentData.mobile`), sous Android (`navigator.userAgentData.platform`, tablette avec stylet ou clavier, DeX) ou à écran tactile seul (ni `(any-pointer: fine)` ni `(any-hover: hover)`), sélecteur ailleurs ; `download` : toujours un téléchargement ; `picker` : toujours le sélecteur quand il existe (téléchargement sinon) |
 | `fill` | présent ou absent | l'élément couvre toute la fenêtre (`position: fixed`) |
 
@@ -186,14 +193,17 @@ contrôle, ni caractère de sens d'écriture, qui pourrait maquiller une extensi
 
 ### Navigateurs
 
-Fonctions employées : modules ES, Workers de type module, WebAssembly, `getUserMedia`,
+Versions au moins nécessaires : **Chrome ou Edge 96, Firefox 114, Safari 16.4** (d'après webassembly.org pour
+SIMD et les types référence, et les données de MDN pour les Workers de module ; non essayées). L'élément
+essaie deux modules minimaux avant de charger le sien ; s'ils sont refusés, il affiche que le navigateur ne
+convient pas. De même si le Worker ne sait pas lire un module. Fonctions employées : modules ES, Workers de type module, WebAssembly, `getUserMedia`,
 `MediaStreamTrackProcessor` et `VideoFrame` (Chrome, Edge), sinon `requestVideoFrameCallback`,
 `createImageBitmap` et `OffscreenCanvas` dans le Worker, sinon `requestAnimationFrame` et un
 canvas lu sur le fil principal (lecture seulement ; le décodage reste dans le Worker) ;
 `showSaveFilePicker` (Chrome, Edge) sinon téléchargement. Disponibilité par navigateur :
 `docs/product/PLATFORM_INTEGRATION_MATRIX.md` § 4.1 (sources de l'éditeur, non vérifiées par
-nous). Essayé : Chrome 159 sans tête sur Windows, fausse caméra, les quatre chemins forcés un à un.
-Firefox, Safari, Chrome Android, Edge, caméra réelle : NOT RUN.
+nous). Essayé : Chrome 159 sans tête sur Windows, fausse caméra, les quatre chemins forcés un à un ; Chrome 159
+sur Windows avec une vraie webcam (§ 9). Firefox, Safari, Chrome Android, Edge : NOT RUN.
 
 ## 3. Utilisation (visiteur)
 
@@ -201,10 +211,11 @@ Firefox, Safari, Chrome Android, Edge, caméra réelle : NOT RUN.
    « Réessayer ».
 2. Viser l'écran qui émet : aperçu de la caméra, cadre de visée posé sur l'image réelle (en
    retrait de 5 %, comme l'application ; bleu, vert quand l'écran est trouvé), « Visez l'écran
-   qui émet », barre du haut « Recherche de l'écran… » ou « Écran trouvé ». Si la caméra donne
+   qui émet », et en tête des actions « Recherche de l'écran… » ou « Écran trouvé ». Si la caméra donne
    moins de 1080 lignes, le visiteur est prévenu que la réception sera lente, voire impossible,
    et invité à se rapprocher ; sinon, après 15 s sans écran trouvé, « Toujours rien ? » donne
-   les conseils de visée. Un seul avertissement à la fois, aucun pendant la réception.
+   les conseils de visée. Un seul de ces avertissements à la fois. Pendant la
+   réception, seule la ligne de lecture posée sur l'aperçu dit si l'image se lit bien (§ 4).
 3. « Recevoir ce fichier ? » avec le nom assaini et la taille : « Recevoir » ou « Refuser »,
    actifs 0,8 s après l'apparition de la question (un toucher destiné au bouton précédent ne
    répond pas à la question suivante ; un appui commencé pendant ce délai ne compte pas, même relâché
@@ -293,7 +304,13 @@ module ni le composant n'ont de règle à eux. Le reste de l'écran de fin ne ch
 - Pas de « Partager », par choix, comme sous Windows : le composant n'a aucun canal de sortie, et un
   contrôle le tient (§ 6). « Copier » et « Enregistrer » laissent le visiteur en disposer lui-même.
 
-« Arrêter » est dans la barre du haut, à la même place pendant l'ouverture de la caméra, la
+**Présentation.** L'aperçu garde sa place, caméra éteinte comprise (un dessin l'occupe). Un seul bouton principal par écran ;
+les autres sont en contour ou en lien. La consigne de visée et la qualité de lecture sont posées sur l'aperçu, les messages
+et les réglages à rendre viennent sous l'action : rien ne la déplace. Texte reçu trop long : replié, « Tout
+afficher ». « Diagnostic » est un lien en bas ; ouvert, « Copier le diagnostic » vient en tête, et son texte est le seul à défiler
+dans son cadre. Couleurs de la charte, sur fond sombre dans les deux thèmes du site.
+
+« Arrêter » est en tête des actions, à la même place pendant l'ouverture de la caméra, la
 recherche, la question et la réception. La caméra est libérée par « Arrêter », à la fin de la
 réception, quand l'onglet est masqué, à la fermeture de la page et au retrait de l'élément ; une
 piste obtenue après un tel arrêt (ouverture encore en cours) est éteinte aussitôt. Après un arrêt
@@ -310,11 +327,14 @@ vivante séparée annonce les changements d'état.
   persistant de `vq-rx` (preuves Merkle, SHA-256 final, limites `ff1_limits(128)` de
   l'application) sur un stockage en mémoire. Réglages du récepteur optique égaux champ par champ à
   ceux de l'application (test natif). Écarts propres au fil unique, sans effet sur les données :
-  LDPC plafonné à 20 itérations à chaque état, saut du LDPC d'un type qui échoue trois fois de
-  suite, tampon avant l'accord de 8 Mio au lieu de 32 (rapport de coût, § 5).
-- **Images** : un seul décodage à la fois dans le Worker ; une image arrivée pendant un décodage
-  est sautée et comptée, jamais mise en file ; images sautées et pertes estimées de la caméra
-  sont transmises au module. Chemins (`frame-path`) : `processor`, `MediaStreamTrackProcessor`,
+  LDPC plafonné à 20 itérations, saut du LDPC d'un type qui échoue trois fois de suite (réessayé après
+  2, 4… 64 de ses états, au plus tard après 16 s, et dès que l'écran perdu est retrouvé), tampon avant
+  l'accord de 8 Mio au lieu de 32 (rapport de coût, § 5 et § 9). Le type le plus robuste du signal n'est
+  jamais sauté, ni plafonné jusqu'à 16 blocs par état : c'est souvent le seul que lit une webcam.
+- **Images** : un seul décodage à la fois dans le Worker ; pendant un décodage, une seule image
+  attend, et part dès qu'il finit : la plus récente sur le chemin `processor` (celle qu'elle remplace est
+  sautée, comptée et fermée), la première arrivée sur les autres, où convertir une image coûte. Images
+  sautées et pertes estimées de la caméra sont transmises au module. Chemins (`frame-path`) : `processor`, `MediaStreamTrackProcessor`,
   la `VideoFrame` est transférée au Worker et copiée par `copyTo` directement dans la mémoire du
   module (NV12 ou I420 : plan Y tel quel ; RGBA, BGRA : luminance calculée par le module),
   horodatage de capture `VideoFrame.timestamp` ; `callback`, `requestVideoFrameCallback` puis
@@ -329,10 +349,102 @@ vivante séparée annonce les changements d'état.
   quand l'écran émetteur est accroché depuis 1 s, relâchées (`continuous`) quand il est perdu
   depuis 3 s ; seulement les réglages que `getCapabilities` propose ; si le navigateur n'en
   propose aucun, rien n'est figé et le diagnostic le dit. Chaque essai, accepté ou refusé, est
-  consigné.
+  consigné. Webcam d'ordinateur : pose et gain du récepteur natif, voir plus bas.
+- **Aperçu en miroir** : une caméra tournée vers la personne est montrée retournée, pour que l'écran qu'on déplace
+  à gauche aille à gauche. Règle : `facingMode` de la piste, `user` oui, toute autre valeur non. S'il manque (cas
+  ordinaire d'une webcam), oui sur un ordinateur, car sa webcam regarde presque toujours la personne, non sur un téléphone ou
+  une tablette, où l'on filme d'ordinaire avec la caméra arrière. Ordinateur : ni mobile, ni Android d'après les
+  indications client ; sans elles (Firefox, Safari), pointeur principal précis avec survol. Exclus aussi, faute de `facingMode` :
+  un iPad avec souris, qui se présente comme un Mac, et « Linux » sans souris (téléphone Android en version pour ordinateur).
+  Limites : une webcam détachée, tournée vers un autre écran, est retournée à tort ; un téléphone Android en version pour ordinateur AVEC
+  une souris aussi, s'il ne donne pas `facingMode`. Seul l'affichage change (`scaleX(-1)` sur la vidéo ;
+  le cadre est symétrique, la consigne reste lisible) : les images décodées et le diagnostic n'en savent rien.
+- **Qualité de lecture** : une ligne posée au bas de l'aperçu, « bonne », « moyenne » ou « mauvaise », d'après la part des blocs lus
+  du type le plus robuste sur les 4 dernières secondes (bonne dès 80 %, gardée jusqu'à 70 ; mauvaise sous 35 %, gardée
+  jusqu'à 45 ; au moins 4 s par niveau). « Bonne » ne veut pas dire rapide : le type robuste seul est jugé, pas les types rapides
+  qu'une webcam ne lit pas, ni les états que l'appareil n'a pas eu le temps de décoder. « Rien de nouveau reçu » : écran trouvé, mais au
+  plus un état nouveau en 4 s (émetteur figé, caméra muette). Un seul conseil, « Rapprochez la caméra et l'écran » : lecture mauvaise, cellules
+  de ce type sous 1,8 pixel de caméra, et écran qui n'occupe pas la moitié de l'image. Flou, mouvement et manque de contraste
+  ne sont pas nommés : aucune mesure ne les sépare de façon sûre (`research/reports/WEB_reception_cout_wasm.md` § 9). « Écran
+  non trouvé dans l'image » après 1 s sans accroche. Seuils tirés de l'essai du 2026-12-30 et de simulations ; ligne
+  jamais essayée devant une vraie caméra. Pour un lecteur d'écran, seul le conseil est dit, une fois par réception.
 - **Surveillance** : une image en décodage sans réponse du Worker depuis 5 s (Worker tué) mène à
   l'état d'erreur, caméra éteinte. Erreur du module (piège WebAssembly) : l'instance est jetée ;
   « Réessayer » repart sur une instance neuve.
+
+### Webcam : ce qui est changé et comment c'est rendu
+
+Sur un ordinateur (indications client du navigateur : ni mobile, ni Android), la pose n'est pas figée à la valeur
+de l'automatisme : le composant demande celle du récepteur natif (`apps/webcam-rx/src/recommended.rs`), 7,8 ms,
+sinon la plus proche d'au plus 15,6 ms et, sous Windows, le gain maximal, que Chromium nomme
+`exposureCompensation` (lu dans ses sources). Sous Linux et ChromeOS, ce nom désigne autre chose : la pose est
+raccourcie sans que le gain compense, l'image peut être plus sombre ; jamais essayé. Gain déjà au
+maximum : pas demandé. Pose refusée : figée comme ailleurs, gain laissé. Écran perdu deux fois dans les 8 s qui suivent : pose et gain abandonnés pour la session.
+
+**Pourquoi une mémoire.** D'après les sources de Chromium, le pilote garde ce qu'une page lui a mis, même caméra
+éteinte, et le navigateur refuse tout réglage à une page masquée. Un onglet masqué laisserait donc la webcam en pose
+courte et gain maximal pour tous les programmes. Le composant écrit les réglages d'origine dans le stockage local du
+site (`vorqalux-receiver-cameras`) avant de toucher à la caméra. Ce qui est gardé, par caméra : date, modes et
+valeurs d'origine (pose, gain, balance des blancs, mise au point), réglages à rendre et valeurs que le composant y a
+posées, message écarté ou non. La
+caméra y est désignée par une empreinte (SHA-256 abrégé) de l'identifiant que le navigateur donne à ce site, pas par
+l'identifiant ni par son nom. La fiche est effacée une fois la caméra rendue, ou au premier chargement de
+la page plus de 90 jours après sa dernière écriture ; il reste alors une liste vide, écrite aussi quand rien n'a été changé.
+Rien n'en sort de l'appareil, et le diagnostic ne la contient pas. Un site qui intègre le composant doit le dire dans sa
+page de confidentialité.
+
+| État | Ce qui le définit | Passages |
+|---|---|---|
+| **Intacte** | aucune fiche en mémoire | écran accroché 1 s : origine écrite en mémoire, puis réglage demandé → *Réglée* |
+| **Réglée** | fiche en mémoire, caméra en marche | écran perdu 3 s, arrêt, fin, erreur, élément retiré → *À rendre* |
+| **À rendre** | fiche en mémoire, rétablissement demandé (un seul appel, puis réglage par réglage) | accepté ET relu égal à l'origine (à 2 % près ; pour le gain, accepté suffit si la pose est relue automatique, car l'automatisme peut le mener) → *Intacte* ; refusé, relu différent, ou sans réponse après 1,5 s → *Due* |
+| **Due** | fiche en mémoire, caméra éteinte ou réglages non confirmés | message et bouton « Rendre ses réglages à la caméra » ; clic sur ce bouton, « Reprendre » ou « Ouvrir la caméra » → *À rendre*, avant tout autre réglage |
+
+- Page masquée : la caméra est éteinte tout de suite, le rétablissement est refusé, la webcam est *Due*. Dès que la
+  page redevient visible, le message et le bouton sont là. La caméra n'est pas rallumée sans clic, comme partout
+  dans ce composant : la rendre oblige à la rouvrir, environ une seconde, voyant allumé.
+- Le message dit pourquoi (caméra réglée pour la réception, pas remise comme avant, ou sans l'avoir vérifié). Il reste
+  jusqu'au retour confirmé, ou jusqu'à « Ne plus afficher » : la fiche est alors gardée et l'ouverture suivante rend
+  quand même la caméra.
+- Page visible fermée, rechargée ou quittée pour une autre adresse : le rétablissement est demandé avant de partir
+  (`beforeunload` ; à `pagehide`, il arrivait souvent trop tard). Avec la caméra factice de Chromium, relue d'une autre
+  fenêtre, elle a été rendue à chaque essai (rechargement et autre adresse, 13 sur 13 ; fermeture ordinaire, 8 sur
+  8) ; fermeture forcée sans préavis, 12 sur 13. Un vrai pilote, plus lent, n'a pas été essayé. La page n'est plus là pour
+  le vérifier : la fiche et le message restent.
+- Page plantée, caméra débranchée : la fiche reste. Le message paraît au chargement suivant de la page si la caméra est
+  branchée, et toute ouverture commence par la rendre.
+- **Cas sans remède** : onglet masqué, puis jamais rouvert ici. La webcam garde la pose courte et le gain maximal
+  jusqu'à la prochaine ouverture de la caméra sur cette page, ou jusqu'à ce qu'un autre programme la règle. Rendre
+  avant d'éteindre ne marche pas : le navigateur refuse déjà dans l'événement qui annonce le masquage, et même à la
+  perte du focus qui le précède, quand la page se croit encore visible (les deux contrôlés, § 6).
+- Une valeur posée par le composant ne devient jamais l'origine : tant qu'une fiche existe, l'origine est celle de la
+  fiche, pas ce que porte la caméra.
+- Seuls sont rendus les réglages qui portent encore la valeur posée par le composant. Un réglage changé depuis, par la
+  personne ou un autre programme, est laissé tel quel, et la fiche se referme.
+- Réglage refusé par la caméra : il peut avoir eu un effet. L'origine est redemandée aussitôt, et le réglage n'est
+  oublié que si la caméra, relue, porte l'origine.
+- Bouton qui n'aboutit pas : la page dit pourquoi (caméra occupée, non autorisée, retour non confirmé), et les autres
+  caméras à rendre sont essayées quand même.
+- Pendant la réception, une phrase sous les actions demande de cliquer sur « Arrêter » avant de changer d'onglet.
+- L'origine est rendue telle quelle, réglages manuels de la personne compris. Deux exceptions, où la caméra est trouvée
+  réglée sans fiche. Elles sont traitées comme une fiche due : écrite, puis rendue dès l'ouverture, écran accroché ou non.
+  - **Réception interrompue ailleurs** (autre navigateur, fenêtre privée, application de bureau) : la caméra porte
+    exactement la pose ET le gain que le composant pose. Ses modes manuels sont rendus en automatique, et la page le dit.
+    **La valeur d'origine du gain est perdue** : il reste au maximum, à baisser à la main.
+  - **Version en ligne avant celle-ci**, qui figeait tous les modes réglables et ne les rendait pas : sur vorqalux.com
+    seulement, jusqu'au 2027-03-31, si la mémoire n'a jamais été écrite, si la caméra était déjà autorisée avant ce clic,
+    et si TOUS ces modes sont en manuel, ils sont rendus en automatique. Limite : une personne qui aurait elle-même mis
+    tous ces modes en manuel a la même trace et perd ce choix ; une fois, ou à chaque visite si son navigateur vide les
+    données du site en gardant l'autorisation.
+- Le composant ne change RIEN si le stockage local est refusé, si la caméra ne dit pas comment revenir en arrière,
+  ou si une autre page ou un autre élément la règle déjà (verrou `navigator.locks`, que le navigateur rend à la
+  fermeture ou au plantage).
+- Téléphone, ou navigateur sans indications client : ni pose, ni gain, ni mémoire, ni message ; les réglages figés sont
+  relâchés à l'arrêt, au mieux.
+
+Limites : effacer les données du site efface la mémoire ; un autre navigateur ne la voit pas ; un gain que le pilote
+gérait en automatique est posé en manuel par Chromium, qui ne montre pas ce mode : il ne peut être ni vu, ni rendu ; une caméra qui
+accepterait le retour à l'automatique mais se dirait toujours en manuel garderait le message.
 
 ## 5. Limites connues
 
@@ -346,8 +458,8 @@ vivante séparée annonce les changements d'état.
 - Sans Worker de module (script servi d'une autre origine), le composant ne reçoit pas. Après une
   erreur du Worker, « Réessayer » recrée le Worker, donc recharge le script : impossible si le
   réseau est coupé depuis le chargement (rechargement de la page nécessaire).
-- Réglages figés de la caméra : comportement réel par navigateur NOT RUN (la fausse caméra n'en
-  propose aucun).
+- Réglages de la caméra : pose et gain de webcam acceptés et relus sur une vraie webcam (Chrome sous Windows,
+  2026-12-30) ; leur retour à l'origine n'y a pas encore été observé (NOT RUN), il est seulement simulé.
 
 ## 6. Vérifications (2026-12-16, après la relecture adverse ; complétées le 2026-12-23)
 
@@ -367,6 +479,32 @@ page n'avait pas demandé, était dans le dossier. `tools/web_rx_page.mjs` ne co
 téléchargements d'adresses `blob:` (les seuls que fait le composant) et cite les autres dans une ligne
 `NOTE` ; l'origine de ce fichier n'est pas établie, et il ne s'est pas reproduit ensuite : 73, 16, 20 et
 26 contrôles, sans échec.
+
+Passage du 2026-12-30 (SIMD, webcam) : 13 tests natifs, module et corpus commun sans écart, puis 81
+contrôles de page sur la vidéo 1920 × 1080, dont une webcam SIMULÉE. Un passage intermédiaire, sur un poste
+surchargé, a échoué sur le contrôle de téléchargement `[j]` (fichier lu différent) ; il n'a pas échoué
+ensuite, cause non établie.
+
+Réglages d'une webcam et image en attente (`node tools/web_rx_webcam.mjs`, Chrome 159 sans tête, ajouté après
+relecture) : chaque passage du tableau du § 4, avec la caméra factice de Chromium (onglet RÉELLEMENT masqué,
+refus du navigateur) et avec une webcam simulée qui garde ses réglages d'une page à l'autre (onglet masqué puis
+fermé, fermé visible, page plantée, quittée ; message écarté ; refus partiel, réponse absente, relecture différente ; seconde
+fenêtre ; stockage refusé). Un décodage ralenti exige que des images partent après attente et que chaque image
+remplacée soit fermée. La caméra simulée peut mener son gain
+en automatique, appliquer un réglage puis le dire refusé, ou être prise par un autre programme. Treize versions
+cassées exprès du composant y échouent ; une quatorzième, sans vérification au retour de la page, passe, car
+l'extinction fait déjà cette vérification. La règle propre à vorqalux.com est jouée sur un sous-domaine mené au
+contrôle. La persistance dans une vraie
+webcam est déduite des sources de Chromium, pas mesurée.
+
+Aperçu en miroir et qualité de lecture (ajoutés le 2026-12-30) : règle du miroir sur
+11 cas ; niveaux rejoués sur les parts lues pendant l'essai réel, et sur une part qui oscille autour d'un seuil ; dans
+Chrome sans tête, réception complète avec l'aperçu retourné, puis caméra frontale, arrière et sans indication.
+
+Présentation (même jour), à 1366 × 647 (fenêtre utile d'un portable) et 390 × 844, de l'accueil au fichier reçu : aucun
+défilement intérieur sauf le texte du diagnostic, au plus une action principale, toujours dans la fenêtre, « Arrêter » immobile,
+bouton à la même place quand un message paraît, hauteur égale de l'ouverture à la réception (nom de fichier court ; un nom sur
+plusieurs lignes allonge l'élément vers le bas) ; texte long replié puis déplié, aussi après une rotation ; hauteur fixée par la page sans effet.
 
 **TEST** logiciel :
 
@@ -487,7 +625,7 @@ développement seulement (`research/reports/WEB_reception_cout_wasm.md`) ; ce n'
 physique.
 
 **NOT RUN** : petits contenus, texte et lien avec une vraie caméra ; presse-papiers réel et ouverture d'un
-lien dans une fenêtre visible ; lecteur d'écran réel ; le code actuel avec toute caméra réelle ; tout téléphone ; Firefox, Safari, Chrome Android ;
+lien dans une fenêtre visible ; lecteur d'écran réel ; l'aperçu en miroir et la qualité de lecture avec une caméra réelle ; un fichier reçu en entier avec une caméra réelle ; tout téléphone ; Firefox, Safari, Chrome Android ;
 `showSaveFilePicker` réel (le contrôle le simule) ; téléchargement et voie choisie sur un vrai
 téléphone ; page réellement gelée ou fermée pendant un enregistrement ; réglages figés de la caméra ;
 avertissement de faible résolution (la fausse caméra donne 1080 lignes) ; fichier de plus de
@@ -555,6 +693,26 @@ Matériel : le portable (émetteur Web dans Chrome, ou application Windows), un 
     « Lien reçu », site en minuscules, rien avant l'appui, « Ouvrir le lien » ouvre un seul onglet à
     cette adresse ; « Enregistrer » écrit toujours le fichier `.txt`.
 
+Webcam d'ordinateur : le diagnostic dit aussi, depuis le 2026-12-30, ce qui limite la réception.
+
+- `receiver.states.by_type` : par type d'état, états décodés, blocs annoncés, lus, perdus par cause
+  (`not_converged`, `crc`, `erased`), états sautés (`ldpc_skipped`, `front_skipped`), images employées
+  (`frames`), et `reference_error`, part des cellules connues d'avance lues de travers (0 : image parfaite ;
+  0,5 : hasard) ;
+- `receiver.states.seen` et `span` : états vus et états émis pendant ce temps ;
+- `receiver.signal` : taille de la trame émise (`screen`), pixels de caméra par pixel d'écran (`scale`),
+  part des rangées qui ne mêlent pas deux états (`clean_rows` ; basse : pose trop longue) ;
+- `frames` : images sautées par cause, images parties après une attente, et luminance au centre de l'image,
+  `luma10_50_90` (valeurs sous lesquelles tombent 10, 50 et 90 % des points). SIMULATION : le type robuste se
+  lit tant que 90 % et 10 % s'écartent d'au moins 10 ; moins d'écart près du maximum, image trop claire, près de
+  zéro, trop sombre. La part de points saturés ne dirait rien : 40 % sur une image parfaite ;
+- `camera.locks` : réglages voulus (`webcam`), trouvés à l'ouverture (`before`), à rendre (`origin`), état de la
+  mémoire (`memory`), rendus ou non (`restored`), et journal des demandes avec la valeur lue. Le diagnostic reste
+  lisible et copiable après « Arrêter » : le copier alors, le rétablissement y est ;
+- `samples` : une ligne toutes les 5 s. Valeurs cumulées, sauf la luminance, la pose, le gain et les quatre dernières
+  colonnes, moyennes depuis la ligne d'avant (après 200 s, une ligne sur deux est jetée, les moyennes couvrent l'intervalle entier) : `échelle` (pixels de caméra par pixel d'écran), `erreur_réf` (cellules
+  de référence du type robuste lues de travers), `propres` (rangées sans mélange), `résidu` (écart géométrique, pixels).
+
 ## 8. Extraits d'intégration (page « SDK » du site)
 
 Les extraits ne contiennent ni script ni style en ligne : ils fonctionnent sous la politique de
@@ -607,3 +765,28 @@ navigateur, en WebAssembly : aucune image ni aucun octet du fichier ne quitte l'
 fichier n'est écrit qu'après l'accord du visiteur, puis vérifié par son SHA-256. Un texte ou un lien
 reçu est montré comme tel ; rien n'est copié ni ouvert sans un clic. Même format
 que l'application Android VORQALUX et l'émetteur Web ; 32 Mio au plus.
+
+## 9. Webcam d'ordinateur : l'essai du 2026-12-30 et ce qu'il a changé
+
+MESURE (une seule prise, Chrome 159 sous Windows, webcam 1920 × 1080 à 30 images/s, version alors en ligne) :
+321 symboles réunis sur 11 785 après 40 s de réception, environ 2 Kio/s. Seul le type robuste `c6:0` était
+lu : 128 blocs sur 230 ; 0 bloc sur 858 pour les trois types rapides ; 397 images sautées sur 1 447.
+
+- **Limite du signal, inchangée.** Ces nombres de blocs sont ceux d'une trame de la taille 2528 × 1344. Le
+  type `c6:0` y porte 5 symboles par état, 6,25 états par seconde : 31 symboles par seconde au plus
+  (CALCUL), soit plus de six minutes pour ces 2,9 Mio, même sans aucune perte. Une webcam qui ne lit que ce
+  type ne peut pas faire mieux avec le signal publié.
+- **Pertes du récepteur Web, corrigées.** Le module sautait aussi les états du type robuste après trois
+  échecs, plafonnait son décodage à 20 itérations, et passait une part de son temps sur des types
+  illisibles ; la page jetait toute image arrivée pendant un décodage. SIMULATION (webcam synthétique,
+  même trame, coûts mesurés sur le poste) : débit 1,2 à 1,8 fois plus élevé selon la netteté, davantage sur une
+  bande très étroite à la limite du lisible, rien au-delà ; `research/reports/WEB_reception_cout_wasm.md` § 9.
+- **Réglages de capture, alignés sur le récepteur natif** (§ 4) : la page figeait la pose de l'automatisme,
+  15,6 ms, et laissait le gain. Effet attendu d'après la séance native du 2026-12-13.
+
+MESURE (second essai, le même jour, une seule prise, version corrigée ; même webcam filmant l'écran d'un téléphone ; fichier de
+2,1 Mio) : 1 648 symboles sur 8 762 (18 %) en une minute et demie, essai arrêté avant la fin. Environ 5 Kio/s.
+CALCUL : 182 de ces symboles étaient déjà gardés avant l'accord (`symbols_buffered`) ; les 1 466 autres, de 256 octets, sont
+arrivés dans les 74,5 s suivantes, soit 4,9 Kio/s. Même calcul le matin : 298 symboles en 40,5 s, 1,8 Kio/s. 12 images sautées sur 2 619 ; 94 % des états robustes décodés (41 % le matin) ; 66 % de leurs
+blocs lus (56 % le matin). Le plafond du signal, 7,8 Kio/s pour ce type, laisse au mieux un facteur 1,6. Fichier, distance et tenue
+différaient d'un essai à l'autre : le rapport des débits n'est pas l'effet des seules corrections.

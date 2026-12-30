@@ -3,7 +3,8 @@
 # Android arm64-v8a et x86_64, API 26, en release : libvorqalux_rx.so (crate vorqalux-capi-rx) et
 # libvorqalux_tx.so (crate vorqalux-capi-tx), les mêmes que l'interface C (vorqalux.h). Puis les
 # contrôle et les livre dans crates/capi/jniLibs/<abi>/ (non suivi par git), avec un relevé
-# d'empreintes que relit le module Gradle :sdk avant d'en faire un AAR.
+# d'empreintes que relit le module Gradle :sdk avant d'en faire un AAR, et les notices de la
+# bibliothèque standard de Rust de la chaîne employée (COPYRIGHT-library.html), jointes à l'AAR.
 #
 # Contrôles (échec = code de sortie non nul, et aucun relevé écrit, donc aucun AAR possible) :
 #   - symboles JNI exportés (Java_*) : exactement les « external fun » de RxNative.kt (réception,
@@ -14,6 +15,7 @@
 #   - RELRO complet (IND-I1-12) : segment GNU_RELRO présent, liaison immédiate (BIND_NOW), et
 #     fin de GNU_RELRO multiple de 16 Kio, ou sans donnée inscriptible après elle dans son segment
 #     LOAD (critère de https://developer.android.com/guide/practices/page-sizes) ;
+#   - aucun chemin du poste (dépôt, CARGO_HOME, RUSTUP_HOME) dans la bibliothèque ;
 #   - aucune importation de fonction réseau (socket, connect, getaddrinfo, sendto, …) ;
 #   - dépendances dynamiques limitées à libc, libm, libdl et liblog (système Android ; pas de
 #     libc++_shared).
@@ -63,6 +65,9 @@ NDK_BIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$HOST/bin"
 READELF="$NDK_BIN/llvm-readelf$EXE"
 NM="$NDK_BIN/llvm-nm$EXE"
 STRIP="$NDK_BIN/llvm-strip$EXE"
+# Chemins du poste, que les messages de panique garderaient : remplacés à la construction, puis cherchés.
+natif() { if [ "$HOST" = windows-x86_64 ]; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
+POSTE=("$(natif "$ROOT")" "$(natif "${CARGO_HOME:-$HOME/.cargo}")" "$(natif "${RUSTUP_HOME:-$HOME/.rustup}")")
 for t in "$READELF" "$NM" "$STRIP"; do
   [ -x "$t" ] || { echo "outil NDK introuvable : $t" >&2; exit 1; }
 done
@@ -137,6 +142,12 @@ controle_so() { # <sens> <fichier>
   if grep -qE '\((FLAGS|FLAGS_1|BIND_NOW)\).*(BIND_NOW|NOW)' <<< "$dyn"; then echo "RELRO : liaison immédiate (BIND_NOW) : OK"
   else echec "RELRO partiel : pas de liaison immédiate (BIND_NOW)"; fi
 
+  local p vus=""
+  for p in "${POSTE[@]}"; do
+    if grep -qaF -- "$p" "$so"; then vus="$vus $p"; fi
+  done
+  if [ -n "$vus" ]; then echec "chemins du poste :$vus"; else echo "chemins du poste : aucun"; fi
+
   local net
   net=$("$NM" -D --undefined-only "$so" | tr -d '\r' | awk 'NF{print $NF}' | sed 's/@.*//' \
     | grep -E '^(socket|socketpair|connect|bind|listen|accept4?|shutdown|send|sendto|sendmsg|sendmmsg|recv|recvfrom|recvmsg|recvmmsg|getaddrinfo|getnameinfo|gethostby[a-z0-9_]*|getsockopt|setsockopt|getsockname|getpeername|res_[a-z]+|android_(getaddrinfo|res_n|setsocknetwork|setprocnetwork)[a-z]*)$' \
@@ -207,11 +218,21 @@ releve_sources() {
 # Pages de 16 Kio, comme tools/build-android-libs.sh ; RELRO complet demandé explicitement (c'est
 # déjà le défaut de Rust pour ces cibles : le drapeau rend le résultat indépendant de ce défaut).
 FLAGS="-C relro-level=full -C link-arg=-Wl,-z,max-page-size=$PAGE -C link-arg=-Wl,-z,common-page-size=$PAGE"
+case "${POSTE[*]}" in *" "*" "*" "*) echo "chemin avec une espace : ${POSTE[*]}" >&2; exit 1 ;; esac
+FLAGS="$FLAGS --remap-path-prefix=${POSTE[0]}=. --remap-path-prefix=${POSTE[1]}=cargo --remap-path-prefix=${POSTE[2]}=rustup"
 export CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS="$FLAGS"
 export CARGO_TARGET_X86_64_LINUX_ANDROID_RUSTFLAGS="$FLAGS"
 
+# Avis de libunwind, que le NDK lie : celui des notices (tools/third_party_notices.py) doit être celui-ci.
+avis_ndk="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$HOST/NOTICE"
+cmp -s "$avis_ndk" tools/licences_amont/ndk-29.0.14033849-llvm-NOTICE.txt || {
+  echo "ÉCHEC : avis LLVM de ce NDK différent de celui des notices : $avis_ndk (NDK_LLVM de tools/third_party_notices.py)" >&2; exit 1; }
+avis_ndk="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$HOST/sysroot/NOTICE"
+grep -qF "$(sha256sum < "$avis_ndk" | cut -d' ' -f1)" tools/third_party_notices.py || {
+  echo "ÉCHEC : avis bionic de ce NDK différent de celui des notices : $avis_ndk (NDK_BIONIC de tools/third_party_notices.py)" >&2; exit 1; }
+
 # Livraison précédente retirée d'abord : un échec ne laisse ni bibliothèque ni relevé.
-rm -f "$RELEVE"
+rm -f "$RELEVE" "$OUT/COPYRIGHT-library.html"
 for abi in "${ABIS[@]}"; do
   for s in "${SENS[@]}"; do rm -f "$OUT/$abi/libvorqalux_$s.so"; done
 done
@@ -244,6 +265,10 @@ if [ "$(releve_sources)" != "$sources" ]; then
   exit 1
 fi
 
+avis_std="$(rustc --print sysroot | tr -d '\r')/share/doc/rust/COPYRIGHT-library.html"
+[ -s "$avis_std" ] || { echo "ÉCHEC : notices de la bibliothèque standard de Rust absentes : $avis_std" >&2; exit 1; }
+cp "$avis_std" "$OUT/COPYRIGHT-library.html"
+
 {
   echo "# Écrit par tools/build-android-sdk-libs.sh après ses contrôles, relu par apps/android/sdk/build.gradle.kts."
   echo "# Ne pas modifier à la main."
@@ -252,6 +277,7 @@ fi
       echo "biblio $(sha256sum < "$OUT/$abi/libvorqalux_$s.so" | cut -d' ' -f1) $abi/libvorqalux_$s.so"
     done
   done
+  echo "avis $(sha256sum < "$OUT/COPYRIGHT-library.html" | cut -d' ' -f1) COPYRIGHT-library.html"
   printf '%s\n' "$sources"
 } > "$RELEVE.tmp"
 mv "$RELEVE.tmp" "$RELEVE"

@@ -189,6 +189,16 @@ configuration begins with `config L H M cell code flags counter tag`, then has t
 engine, not needed here), `padding`, `seeds` (blocks 0, 1 and last) and `payloads`. All digests are
 CRC32C, with the meaning given in A.4.
 
+**`crates/vq-ff1/tests/vectors/universal_candidate.txt`** (candidate universal profile, trial
+identifiers `0xF2` and `0xC0`; [Section 16](16-universal-profile.md)). Lines that begin with `#` are
+comments, and ` # ` begins a comment at the end of a line. `lu` (to be read) is followed by the RS
+codeword of 32 octets in hexadecimal, then `L`, `H`, `M`, type number, revision, flags, counter and
+tag. `refus` (to be refused) is followed by the reason, then the codeword; the reasons are `version`,
+`profil`, `revision`, `critique` (critical flag), `type` (unknown type), `role` (bit 7 contradicts the
+type), `format` (dimensions) and `illisible` (RS or CRC). `trame` is followed by the name of a rule,
+`L` and `H`, then `hors` (outside the profile) or `M`, the cell of the universal type, `B`, `S` and `kU`;
+`candidat` is the rule of Section 16.5, and the two others are the changes planned by ADR 0023, section 7.4.
+
 ## A.8 FF1, computed by several independent programs
 
 The values of this section were computed by at least two programs written independently of each

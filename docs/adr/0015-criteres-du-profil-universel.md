@@ -1199,3 +1199,74 @@ La Rév. j de l'ADR 0013 a reçu le 2026-12-06, après le commit de cet ADR et a
 de G, une précision d'application de D3 (égalité de rang) et un changement de formulation, étendu le
 même jour à d'autres passages de l'ADR 0013 (préambule, corrections après relecture et tour 6,
 Rév. b dont D-k3 (b), Rév. c et d), sans effet sur les règles reprises par cet ADR.
+
+### Révision 1 (2026-12-30) : OU-2 fermé en partie, OU-1 proposé, OU-7 ouvert, tableau des candidats
+
+**Motif** : état des points ouverts (§ U9, point 4), demandé par l'ADR 0023 (§ 8, lot 0). **Mesures de qualification déjà
+faites** : aucune ; cette révision relève du § U9, point 2. Aucun critère CU-1 à CU-13, aucun seuil, aucun nombre de prises n'est
+changé, et le texte d'origine n'est pas réécrit.
+
+**D'où vient ce contenu.** Le propriétaire a répondu le 2026-12-30 « go pour le profil universel » à une phrase qui renvoyait aux onze
+questions de l'ADR 0023 (§ 10), sans les détailler. Le pilote du projet y lit l'accord sur les recommandations ; c'est sa lecture,
+révisable par le propriétaire (ADR 0023, § 13.1). Ce qui suit reprend les propositions de l'ADR 0023, § 4.2, **dans la limite des pièces
+que le § U8.3 exige : rien n'est fermé sans elles**. Une mesure faite sur un point encore ouvert reste en information (§ U8.3).
+
+**OU-1, classes de réception obligatoires : PROPOSÉ, non fermé.** Liste proposée :
+
+| Classe | Appareil | Rôle proposé |
+|---|---|---|
+| RU-REF | Galaxy S24+ | obligatoire |
+| RU-I | iPhone du propriétaire | obligatoire |
+| RU-W | webcam USB 720p, **à acquérir** | obligatoire |
+| RU-W, webcam intégrée du portable | présente | en information ; elle devient obligatoire si l'achat est refusé (ADR 0023, § 7.1) |
+| RU-N, RU-T, RU-A, RU-X | | non obligatoires |
+
+Deux conditions de cet ADR ne sont pas tenues :
+
+1. **la décision vient avant les mesures.** Le § U8.2 range les classes obligatoires en « DÉCISION APRÈS MESURES », et le § U8.3 demande
+   une révision « au vu de la séance G et de l'expérience à deux récepteurs ». La seconde (`QUAL-2RX-02`) est NOT RUN ;
+2. **le bas d'échelle est relevé sans mesure.** Le § U3 veut, pour un bas plus haut que 640 × 360 à 15 images par seconde, la raison « et
+   les mesures qui la motivent ». La raison est un CALCUL (ci-dessous) ; il n'y a pas de mesure.
+
+Il manque en outre l'échelle s et les descripteurs de chaque classe (ADR 0017), que le § U8.3 exige et qui attendent l'inventaire PU-0.
+OU-1 se ferme par une révision datée, après l'expérience à deux récepteurs et PU-0, avant la première prise de la campagne.
+
+Contenu de la proposition :
+
+- L'échec d'une seule classe obligatoire disqualifierait le candidat (§ U7, point 5). Une classe autre que RU-REF y figure, comme
+  l'exige le § U3.
+- **Bas d'échelle.** La capture de 640 × 360 à 15 images par seconde reste un OBJECTIF EXPÉRIMENTAL : publiée en information, elle
+  ne serait portée par aucune classe obligatoire, et D_min ne s'y appliquerait donc pas. Le bas proposé pour la qualification est plus
+  haut que le bas visé : c'est la webcam USB 720p à 30 images par seconde. Raison (CALCUL, ADR 0023, § 3) : avec des états de 50 ms, une
+  caméra à 15 images par seconde ne voit jamais un quart des états, alors que D-k2 (b) n'admet que 10 % de réserve.
+
+**OU-2, émetteur minimal : fermé pour la surface et la cadence visées, ouvert pour l'écran et ses descripteurs.** Fermé : une fenêtre de
+1280 × 720 pixels physiques, à 60 Hz. Ouvert : l'écran qui la porte. Le § U8.3 veut une configuration « décrite par les descripteurs de
+l'ADR 0017 » ; aucun n'est relevé (PU-0 NOT RUN). L'écran pressenti est celui de l'iMac, mais il est relevé à 59 Hz et l'émission depuis
+l'iMac n'est pas encore établie (ADR 0023, § 7.1) ; à défaut, l'écran externe du portable, relevé à 75 Hz, si PU-0 lui trouve un mode à
+60 Hz. Une révision datée nommera l'écran et ses descripteurs, et dira si 59 Hz convient, avant la première prise. Le verdict de CU-6
+ne vaut que pour la configuration jugée (§ U3). Un écran natif de 1280 × 720 n'est pas exigé. L'adaptation du type universel à la
+surface (portrait, fenêtre, dimensions inhabituelles) est celle de la spécification du candidat (`docs/spec/1.0/16-universal-profile.md`,
+section 16.5), provisoire. Décision de l'équipe, révisable par le propriétaire.
+
+**OU-7, second récepteur : non fermé.** La classe est choisie (RU-W, webcam USB 720p, préférence écrite du propriétaire), mais
+l'appareil n'est pas acheté : ni modèle, ni date, ni descripteurs. L'achat est une action du propriétaire, non faite au 2026-12-30.
+Une révision datée nommera l'appareil. L'iPhone, disponible, sert à l'expérience à deux récepteurs sur le signal actuel
+(`QUAL-2RX-02`).
+
+**OU-3, OU-4, OU-5 et OU-6 : inchangés.** Les parts de 4, 6 et 9 états universels sur 16 sont acceptées à titre provisoire ; OU-4 se
+ferme après les mesures.
+
+**Tableau des candidats** (contexte et § U2), mis à jour au 2026-12-30. Les lignes du 2026-12-06 restent lisibles à leur place.
+Toutes ces preuves sont **en information** : aucune n'a été obtenue sous un registre gelé, ni sous la forme du candidat.
+
+| Candidat | Définition écrite | Meilleure preuve disponible | Étiquette | Ce qui manque |
+|---|---|---|---|---|
+| **Profil universel, révision 1 (candidat)** : `c8:0`, `c6:0` ou `c4:0` selon la trame, avec `c2:3`, `c2:2` et `c4:3` | ADR 0023, § 3 et § 5 ; spécification, section 16 | débit du type universel d'au moins 10,89 Kio/s par construction de la règle | CALCUL | toute réception ; tous les critères physiques |
+| dont `c8:0`, grandes trames | la même | forme FF1-H : 512 Kio reconstruits 4 fois sur 4 en temps réel sur le S24+, au seul type `c8:0` ; au plus 5 blocs perdus sur 783 au seuil de pureté 0,70 (`research/reports/I_seance.md`) | MESURE, en information | les autres récepteurs ; un registre gelé |
+| dont `c6:0`, trames moyennes | la même | forme FF1-H : 1 Mio reconstruit une fois par une webcam, au seul type `c6:0` ; pertes de 4,0 à 15,5 % des blocs vus selon la série, pour une limite de 2 % (`research/reports/SEANCE_webcam_2026-12-13.md` ; ADR 0023, § 4.3) | MESURE, en information | une admission D-k2 ; un module autre que 20 |
+| dont `c4:0`, petites trames | la même | aucun bloc lu par une webcam, sur 105, devant une trame de 2938 × 1344 | MESURE, en information, défavorable | tout essai sur 1280 × 720 |
+| Signal publié tel quel (`c6:0` à 5 états sur 16) | FF1-H | 2,84 Kio/s sur 1280 × 720, sous D_min | CALCUL | écarté par l'ADR 0023, § 2.1 |
+| P0 | inchangée | inchangée ; ne cohabite pas avec les types rapides (CU-5) | MESURE | écarté par l'ADR 0023, § 2.1 |
+
+**Conclusion inchangée : aucun candidat n'est démontré.**

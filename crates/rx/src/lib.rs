@@ -99,7 +99,8 @@ pub use progress::{
     RxState, MAX_MAP_CELLS,
 };
 pub use receiver::{
-    FragmentOutcome, IngestOutcome, ManifestOutcome, ManifestReject, Receiver, SymbolOutcome,
+    FragmentOutcome, IngestOutcome, ManifestOutcome, ManifestReject, Receiver, ResumeRule,
+    SymbolOutcome,
 };
 pub use short::ShortPathCounters;
 pub use storage::{

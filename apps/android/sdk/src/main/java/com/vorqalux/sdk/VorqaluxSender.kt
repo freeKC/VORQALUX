@@ -22,19 +22,23 @@ import java.util.concurrent.atomic.AtomicLong
  * récupéré (secours seulement).
  */
 class VorqaluxSender private constructor(handle: Long) : AutoCloseable {
-    /** Zone d'émission dont dispose l'hôte (pixels PHYSIQUES, habillage déjà déduit). */
+    /**
+     * Zone d'émission dont dispose l'hôte (pixels PHYSIQUES, habillage déjà déduit). Un réglage facultatif est
+     * une propriété (`Surface(l, h, hz).apply { label = "…" }`), pour en ajouter sans changer l'interface binaire.
+     */
     class Surface(
         val width: Int,
         val height: Int,
         /** Cadence MESURÉE des rafraîchissements (Hz). */
         val refreshHz: Double,
+    ) {
         /** Fréquence du mode d'affichage relu (Hz), 0 = inconnue. */
-        val modeHz: Double = 0.0,
-        val label: String = "",
-    )
+        var modeHz: Double = 0.0
+        var label: String = ""
+    }
 
     /** Fichier préparé. */
-    class PreparedFile(
+    class PreparedFile internal constructor(
         val fileSize: Long,
         val chunkCount: Int,
         val prepareMs: Long,
@@ -43,8 +47,16 @@ class VorqaluxSender private constructor(handle: Long) : AutoCloseable {
         val sessionId: ByteArray,
     )
 
+    /** Avancement d'une préparation ([prepareProgress]). */
+    class PrepareProgress internal constructor(
+        /** Octets lus. */
+        val readBytes: Long,
+        /** Octets à lire. */
+        val totalBytes: Long,
+    )
+
     /** Trame décidée pour la zone : dessiner [frameWidth] × [frameHeight] au coin ([originX], [originY]). */
-    class FrameLayout(
+    class FrameLayout internal constructor(
         val frameWidth: Int,
         val frameHeight: Int,
         val originX: Int,
@@ -122,6 +134,7 @@ class VorqaluxSender private constructor(handle: Long) : AutoCloseable {
     private fun h(): Long = handle.get()
 
     /** Poignée native (essais du module seulement). */
+    @JvmSynthetic
     internal fun handleForTests(): Long = h()
 
     private fun prepared(n: LongArray, sha: ByteArray, id: ByteArray) = PreparedFile(n[0], n[1].toInt(), n[2], sha, id)
@@ -146,12 +159,12 @@ class VorqaluxSender private constructor(handle: Long) : AutoCloseable {
         return prepared(n, sha, id)
     }
 
-    /** Progression de la préparation : octets lus, total (depuis un autre fil). */
+    /** Avancement de la préparation (depuis un autre fil). */
     @Throws(VorqaluxException::class)
-    fun prepareProgress(): Pair<Long, Long> {
+    fun prepareProgress(): PrepareProgress {
         val v = LongArray(2)
         ensure(TxNative.nativePrepareProgress(h(), v))
-        return v[0] to v[1]
+        return PrepareProgress(v[0], v[1])
     }
 
     /** Annule la préparation en cours (depuis un autre fil). */
@@ -161,6 +174,7 @@ class VorqaluxSender private constructor(handle: Long) : AutoCloseable {
     }
 
     /** Démarre l'émission dans [surface] ; [txlog] : journal d'émission local facultatif. */
+    @JvmOverloads
     @Throws(VorqaluxException::class)
     fun start(settingsJson: String?, surface: Surface, txlog: File? = null): FrameLayout {
         val v = LongArray(6)
@@ -180,6 +194,7 @@ class VorqaluxSender private constructor(handle: Long) : AutoCloseable {
      * `position` ni `limit`, et seulement si l'issue est [StageOutcome.STAGED]. L'hôte ne touche
      * pas à [dst] pendant l'appel.
      */
+    @JvmOverloads
     @Throws(VorqaluxException::class)
     fun stage(dst: ByteBuffer, format: BufferFormat = BufferFormat.Y8, timeoutMs: Int = 0): StageOutcome {
         if (!dst.isDirect || dst.isReadOnly) {
@@ -222,6 +237,7 @@ class VorqaluxSender private constructor(handle: Long) : AutoCloseable {
     }
 
     /** Arrête, attend la fin du pré-calcul et rend le bilan JSON (BLOQUANT ; idempotent). */
+    @JvmOverloads
     @Throws(VorqaluxException::class)
     fun finishJson(stoppedBy: String = ""): String = TxNative.nativeFinishJson(h(), stoppedBy) ?: throw Vorqalux.txError()
 

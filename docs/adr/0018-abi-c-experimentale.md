@@ -19,7 +19,10 @@ Précision du 2026-12-28 (ABI 3.3, une fonction JNI de plus dans `RxNative`) : s
 « Précision du 2026-12-28 » en fin de document.
 
 Seconde précision du 2026-12-28 (ABI 3.4 : plusieurs caméras, état de l'appareil, trace ; des ajouts
-seulement) : dernière section du document.
+seulement) : avant-dernière section du document.
+
+Précision du 2026-12-30 (ABI 3.5 : reprise automatique d'un contenu déjà accepté, au choix de l'hôte ;
+défaut du SDK Kotlin) : dernière section du document. Elle complète la décision 4.
 
 ## Contexte
 
@@ -448,3 +451,65 @@ numéro. (Note du 2026-12-29 : ce n'est plus vrai. Les deux bibliothèques en 3.
 release `capi-v3.4.0`, pour Windows x64, Linux x86_64 et Mac Intel, chacune contrôlée sur son système ; suite
 complète passée sous Linux, essais de l'interface passés sur un Mac Intel. Restent NOT RUN : Apple Silicon, iOS,
 tout appareil Android, de vraies caméras.)
+
+## Précision du 2026-12-30 : ABI 3.5, reprise automatique d'un contenu déjà accepté
+
+Décision du propriétaire du 2026-12-30 (D7), à la question « Reprise d'une session interrompue dans le SDK :
+automatique ou sur nouvel accord. La bascule de l'application Android sur le SDK en dépend. » : « auto ».
+La décision 4 exigeait un nouvel accord partout. Un seul ajout : la valeur
+`VQRX_CONSENT_MANUAL_AUTO_RESUME` (2) de `vqrx_config.consent`. **`VQ_ABI_MINOR` vaut 5** pour les deux
+bibliothèques ; `VQ_ABI_EXPERIMENTAL` reste à 1.
+
+| Appelant | Défaut avant | Défaut maintenant |
+|---|---|---|
+| C, `vqrx_open` | nouvel accord (`VQRX_CONSENT_MANUAL`, 0) | **inchangé** ; reprise automatique en demandant la valeur 2 |
+| JNI, `nativeOpen` de `RxNative` | valeur passée par l'appelant | inchangé, signature comprise ; admet 2 |
+| **SDK Kotlin, `VorqaluxReceiver.open`** | nouvel accord | **CHANGÉ : reprise sans question** ; `Config.askBeforeResume` redemande |
+
+**Pourquoi le défaut change en Kotlin et pas en C.** L'AAR n'est publié nulle part : personne ne dépend de
+son ancien défaut. L'interface C l'est (3.3 et 3.4) : lui retirer une question par un simple remplacement de
+la bibliothèque ôterait un accord à des hôtes qui comptent dessus, sans qu'ils recompilent rien. Étendre la
+décision au défaut du C reste possible ; c'est une question ouverte pour le propriétaire.
+
+**Règle.** Le moteur est celui de l'application Android, le parcours non : l'application décide aussi dans son
+interface (`ConsentGate` garde ses refus, une offre vue pendant une réception n'est pas montrée) et finalise dès
+la fin du premier fichier. Reprendre seulement son réglage du moteur (`resume: "auto"`) laissait un contenu
+refusé reprendre après un autre (relecture du 2026-12-30). D'où une règle à part dans le moteur,
+`ResumeRule::AutoUnlessOffered` ; `Auto`, celle de l'ancien pont, ne change pas :
+
+- reprend seul le contenu dont la session est dans le magasin, dès que son manifeste est revu, si c'est le
+  PREMIER contenu VU par cette réception ; pareil après un redémarrage du processus ;
+- dès qu'un contenu, même nouveau, a été offert ou reçu, tout autre est offert (`VQRX_OFFER_RESUMABLE` s'il est
+  dans le magasin) et attend `vqrx_confirm` : rien ne démarre pendant qu'une question est posée, ni après un échec
+  de reprise. La finalisation rend donc toujours le fichier qui vient de finir. (Un premier état laissait un
+  contenu connu démarrer pendant l'offre d'un contenu nouveau : seconde relecture du 2026-12-30.) ;
+- ne pas confirmer vaut refus pour cette réception, et n'efface rien : à la réception suivante, le contenu
+  reprend. L'oubli durable passe par `vqrx_delete_session`, poignée détruite ;
+- même contenu veut dire même manifeste, octet pour octet (son SHA-256 est l'identifiant de session) : taille,
+  SHA-256, nom. Un fichier modifié ou renommé est un contenu nouveau, donc demandé ; l'ancienne session reste ;
+- pas de durée de validité : l'application n'en a pas. L'accord vaut tant que la session est dans le magasin ;
+- un contenu déjà publié revient aussitôt à `COMPLETE`, sans rien recevoir ;
+- une reprise impossible (données illisibles, fichier publié retiré ou de taille changée) met le contenu en offre,
+  et `vqrx_confirm` rend l'erreur (`VQ_E_IO`, `VQ_E_INSUFFICIENT_STORAGE`, `VQ_E_CORRUPT`) : supprimer la session
+  pour recevoir de nouveau. L'hôte qui range le fichier ailleurs la supprime, comme l'application (`purgeSaved`) ;
+- le budget disque, contrôlé à l'accord, ne l'est de nouveau que si les données de travail ont disparu (déjà vrai
+  d'une reprise confirmée) ; la borne `max_file_size` l'est toujours.
+
+Voir une offre ne vaut jamais accord : seul `vqrx_confirm`, ou le SHA-256 attendu, crée une session. Avec un
+SHA-256 attendu, rien ne change : la reprise automatique n'est pas posée, car le moteur la fait sans lire ce
+filtre. `resume` reste une clé refusée dans `advanced_json`.
+
+**Accord après la finalisation.** `vqrx_confirm` y rend encore `VQ_OK` sans que rien ne soit reçu, comme en 3.4 :
+l'interface publiée n'est pas changée, l'en-tête le dit. Le SDK Kotlin, lui, lève `E_INVALID_STATE`.
+
+**Ce que cela coûte.** Un hôte ne voit plus d'offre pour un contenu repris : il lit le nom dans l'instantané
+(`manifest`). La présence d'une session dans le magasin tient lieu d'accord : qui peut écrire dans ce dossier
+peut en fabriquer un (`docs/security/THREAT_MODEL.md` § 4.3 et § 5). Magasin privé exigé.
+
+**État.** TEST sous Windows avec MSVC (`rx/src/tests_abi35.rs` ; `tests/exemple_c.rs`, qui reprend dans un
+autre processus) et sur la JVM d'un PC (`ResumeJvmTest`), images simulées. Les programmes C et l'en-tête de la
+3.4 passent avec la bibliothèque 3.5. Sur un Galaxy S24+ (Android 17), le 2026-12-30, l'APK d'essai du SDK Kotlin
+a chargé les bibliothèques 3.5 et repris une réception fermée : transfert simulé dans un seul processus, sans écran
+ni caméra (`CHANGELOG.md`). Après un processus tué moins d'une seconde après la réception, l'accord était gardé, pas
+les symboles : c'est la période d'écriture du moteur (ADR 0003), l'en-tête le dit. NOT RUN : Linux, macOS, iOS, vraies caméras. Rien de
+publié sous ce numéro.

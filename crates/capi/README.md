@@ -1,4 +1,4 @@
-# Interface C de VORQALUX (ABI 3.4, EXPÉRIMENTALE)
+# Interface C de VORQALUX (ABI 3.5, EXPÉRIMENTALE)
 
 Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
 `docs/product/SDK_ARCHITECTURE.md` § 17 ; décisions : `docs/adr/0018-abi-c-experimentale.md`) :
@@ -81,6 +81,15 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   Essayée sur des images simulées : sous Windows avec MSVC ; sous Linux, suite complète du dépôt (1 412 essais
   réussis, 0 en échec) ; sur un Mac Intel, essais de l'interface (58 en réception, 25 en émission). NOT RUN
   pour la 3.4 : Apple Silicon, iOS, tout appareil Android, de vraies caméras.
+- ABI 3.5 (2026-12-30, précision du 2026-12-30 de l'ADR 0018 ; non publiée), un ajout seulement, en réception :
+  le consentement `VQRX_CONSENT_MANUAL_AUTO_RESUME`, qui reprend sans nouvel accord un contenu déjà accepté dans
+  ce magasin, si c'est le premier vu par la réception ; dès qu'un autre, même nouveau, a été offert ou reçu, ou si
+  la reprise échoue, il est offert.
+  `VQRX_CONSENT_MANUAL`, le défaut, redemande comme avant. Aucune fonction ajoutée, liste figée du
+  JNI inchangée ; le SDK Kotlin emploie la nouvelle valeur par défaut. Essais : `rx/src/tests_abi35.rs`, et
+  l'exemple C avec `--reprise-auto` (`rx/tests/exemple_c.rs`), sous Windows avec MSVC. Les programmes C et
+  l'en-tête de la 3.4 passent avec la bibliothèque 3.5. Chargée sur un Galaxy S24+ par l'APK d'essai du SDK Kotlin
+  (2026-12-30, transfert simulé, sans caméra). NOT RUN : Linux, macOS, iOS, vraies caméras.
 
 Construire et essayer (Windows avec MSVC, ou Linux avec gcc et g++ ; depuis la racine du dépôt,
 après `source tools/env.sh`) :
@@ -94,7 +103,7 @@ Les bibliothèques sont dans `$CARGO_TARGET_DIR/release/` (`vorqalux_rx.dll` et 
 d'importation `vorqalux_rx.dll.lib`, de même pour `vorqalux_tx`) ; sous Linux, `libvorqalux_rx.so`
 et `libvorqalux_tx.so`. Seul le profil FF1 est exposé ;
 la réception n'écrit rien d'un fichier offert sans l'accord de l'hôte (`vqrx_confirm`, ou SHA-256
-attendu donné d'avance).
+attendu donné d'avance ; depuis la 3.5, un accord déjà donné peut valoir pour la reprise).
 
 Archive : les archives 3.4.0 sont **publiées** depuis le 2026-12-29 dans la release GitHub
 [`capi-v3.4.0`](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0), pour Windows x64, Linux x86_64

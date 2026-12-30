@@ -53,14 +53,10 @@ head: demo
 {{video}}
 
 <section class="section night receiver-section" id="receive" aria-labelledby="recv-title">
-  <div class="wrap split-grid">
-    <div>
-      <p class="plate-label">Second mode</p>
-      <h2 id="recv-title">Receive with this browser</h2>
-      <p>The other direction: this page films a screen that is sending, with the camera of the device it is open on, and rebuilds the file there. The decoding runs in WebAssembly inside your browser, the camera images are processed there and sent nowhere, and the file is kept only if its SHA-256 matches.</p>
-      <p>The sender can be this same page open on another computer, or a VORQALUX application.</p>
-      <p class="scene-tag"><span class="tag tag-dev">Experimental</span> First prototype, tried so far with a simulated camera. For everyday use, prefer the applications.</p>
-    </div>
+  <div class="wrap">
+    <p class="plate-label">Second mode</p>
+    <h2 id="recv-title">Receive with this browser</h2>
+    <p>The sender can be this same page open on another computer, or a VORQALUX application.</p>
     <div class="demo-stage">
     <div class="demo-frame demo-frame-receiver" data-component="vorqalux-receiver">
       <vorqalux-receiver lang="en"></vorqalux-receiver>
@@ -70,6 +66,13 @@ head: demo
         <noscript><p>The receiver needs JavaScript and WebAssembly.</p></noscript>
       </div>
     </div>
+    </div>
+    <div class="receiver-notes">
+      <p>The other direction: this page films a screen that is sending, with the camera of the device it is open on, and rebuilds the file there. The decoding runs in WebAssembly inside your browser, the camera images are processed there and sent nowhere, and the file is kept only if its SHA-256 matches.</p>
+      <div>
+        <p class="scene-tag"><span class="tag tag-dev">Experimental</span> First prototype, slow: about 5 KiB/s on 30 December 2026, with a PC webcam filming a phone, a try stopped before the end. For everyday use, prefer the applications.</p>
+        <p class="fine receiver-note">On a computer, click "Stop" before you switch tabs: otherwise your webcam may keep the reception settings.</p>
+      </div>
     </div>
   </div>
 </section>

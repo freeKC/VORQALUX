@@ -9,7 +9,7 @@ tous deux avec le compilateur C du poste et les exécutent. L'interface est exp�
 
 ## Où elle en est
 
-Ce guide décrit l'ABI 3.4, celle des sources de la branche principale du dépôt. L'application
+Ce guide décrit l'ABI 3.5, celle des sources de la branche principale du dépôt. L'application
 iPhone contient la 3.2 depuis la version 0.3.3, sur l'App Store depuis le 2026-12-24 ; sa version 0.3.2
 contient la 3.0 (18 fonctions de réception). Dans le dépôt public, l'en-tête est en 3.2 à partir de
 l'étiquette `windows-v0.3.2` (2026-12-23). Les deux bibliothèques sont publiées en archives pour Windows,
@@ -18,7 +18,7 @@ Android, Windows, Linux et macOS n'emploient pas cette interface.
 
 L'en-tête `crates/capi/include/vorqalux.h` déclare deux bibliothèques. `vorqalux_rx` exporte 25
 fonctions préfixées `vqrx_`, `vorqalux_tx` en exporte 19 préfixées `vqtx_` ; aucun symbole n'est
-exporté par les deux, si bien qu'une application peut n'embarquer qu'un sens. L'ABI est la 3.4 et
+exporté par les deux, si bien qu'une application peut n'embarquer qu'un sens. L'ABI est la 3.5 et
 l'en-tête porte `VQ_ABI_EXPERIMENTAL 1` : tant que cette valeur n'est pas passée à 0, une version
 mineure peut encore changer une signature ; un tel changement est annoncé par le numéro d'ABI et
 dans le journal des versions. La 3.1 n'a fait qu'ajouter à la 3.0 : aucune signature ni structure
@@ -62,6 +62,11 @@ programme compilé avec l'en-tête 3.3 fonctionne sans recompilation. Celui qui 
 (suite d'essais complète du dépôt : 1 412 essais réussis, 0 en échec) et sur un Mac Intel (essais de
 l'interface : 58 en réception, 25 en émission). Non essayés pour la 3.4 : de vraies caméras, un appareil
 Android, Apple Silicon, iOS.
+
+La 3.5 (2026-12-30) n'est dans aucune archive publiée. Elle ajoute une valeur de consentement,
+`VQRX_CONSENT_MANUAL_AUTO_RESUME`, décrite dans « Recevoir » ; rien d'existant ne change, et un programme de la
+3.4 fonctionne sans recompilation. Celui qui emploie cette valeur demande `vqrx_check_abi(3, 5)`. Essayée sur
+des images simulées, sous Windows avec MSVC seulement.
 
 Seul le profil FF1 est exposé. Les essais de l'interface
 passent sous Windows avec MSVC et sous Linux avec gcc et g++ 15, en `-Wall -Wextra -Werror` (53
@@ -107,7 +112,7 @@ répertoire de construction Cargo ; sous Linux, ce sont `libvorqalux_rx.so` et
 `vqrx_recevoir.c` et les exécute. Le 2026-12-16 elle a donné 4 tests réussis : les états de
 l'émetteur C sont relus par les récepteurs Rust et C, le récepteur C reconstruit le même fichier
 que celui en Rust, n'accepte d'avance que le fichier dont on lui a donné le SHA-256, et ne reprend
-une session interrompue qu'après un nouveau consentement.
+une session interrompue qu'après un nouveau consentement, sauf avec `--reprise-auto` (depuis la 3.5).
 
 Les deux programmes s'échangent les images par un petit format de fichier à eux, `vqframes` : les
 8 octets `VQFRAMES`, largeur et hauteur en `uint32` petit-boutistes, puis les images 8 bits à la
@@ -234,7 +239,13 @@ Tout autre `pixel_format`, une largeur impaire en YUYV ou un pas de ligne trop c
 offert n'est écrit avant
 `vqrx_confirm`. Une session acceptée puis interrompue revient comme offre marquée
 `VQRX_OFFER_RESUMABLE` et ne reprend qu'après un nouveau `vqrx_confirm` (ou si son SHA-256 est
-celui attendu). Avec `--interrompre N`, l'exemple s'arrête après N images sans finaliser : c'est
+celui attendu). Depuis la 3.5, `cfg.consent = VQRX_CONSENT_MANUAL_AUTO_RESUME` la fait reprendre sans offre
+dès que son manifeste est revu, même dans un autre processus, si c'est le premier contenu que voit la réception ;
+dès qu'un autre, même nouveau, a été offert ou reçu, il est offert et attend l'accord, comme tout contenu nouveau,
+modifié ou renommé. Une reprise impossible est offerte aussi, et `vqrx_confirm` en rend l'erreur. L'accord vaut tant
+que la session est dans le magasin : ne pas confirmer n'efface rien, `vqrx_delete_session` si. Placez le magasin là
+où seule votre application écrit. Confirmez avant `vqrx_finalize` : ensuite, `vqrx_confirm` peut encore rendre
+`VQ_OK`, mais plus rien n'est reçu. Avec `--interrompre N`, l'exemple s'arrête après N images sans finaliser : c'est
 ainsi que les tests éprouvent ce chemin. Avec `--yuyv`, il soumet chaque image en YUYV, comme le
 ferait une webcam YUY2.
 

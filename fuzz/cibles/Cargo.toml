@@ -32,7 +32,8 @@ vq-wire = { path = "../../crates/wire" }
 vq-content = { path = "../../crates/content" }
 vq-fountain = { path = "../../crates/fountain" }
 vq-softfec = { path = "../../crates/softfec" }
-vq-ff1 = { path = "../../crates/vq-ff1" }
+# universal-candidate : en-tête du profil universel candidat dans la cible bandeau_ff1 (ADR 0023).
+vq-ff1 = { path = "../../crates/vq-ff1", features = ["universal-candidate"] }
 vq-frame = { path = "../../crates/vq-frame" }
 vq-phy = { path = "../../crates/phy" }
 vq-fast = { path = "../../crates/fast" }

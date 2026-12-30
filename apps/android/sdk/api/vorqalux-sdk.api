@@ -1,0 +1,312 @@
+public static final class com.vorqalux.sdk.DeliveredContent$Companion
+  public final com.vorqalux.sdk.DeliveredContent com.vorqalux.sdk.DeliveredContent$Companion.classify(java.lang.String,byte[]) throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.DeliveredContent$Link com.vorqalux.sdk.DeliveredContent$Companion.recheckLink(java.lang.String) throws com.vorqalux.sdk.VorqaluxException
+  public final int com.vorqalux.sdk.DeliveredContent$Companion.getHEAD_BYTES()
+public static final class com.vorqalux.sdk.DeliveredContent$File : com.vorqalux.sdk.DeliveredContent
+  public java.lang.String com.vorqalux.sdk.DeliveredContent$File.toString()
+  public static final com.vorqalux.sdk.DeliveredContent$File com.vorqalux.sdk.DeliveredContent$File.INSTANCE
+public static final class com.vorqalux.sdk.DeliveredContent$Link : com.vorqalux.sdk.DeliveredContent
+  public com.vorqalux.sdk.DeliveredContent$Link(java.lang.String,java.lang.String)
+  public final java.lang.String com.vorqalux.sdk.DeliveredContent$Link.getHost()
+  public final java.lang.String com.vorqalux.sdk.DeliveredContent$Link.getUrl()
+public static final class com.vorqalux.sdk.DeliveredContent$Text : com.vorqalux.sdk.DeliveredContent
+  public com.vorqalux.sdk.DeliveredContent$Text(java.lang.String,java.lang.String)
+  public final java.lang.String com.vorqalux.sdk.DeliveredContent$Text.getDisplay()
+  public final java.lang.String com.vorqalux.sdk.DeliveredContent$Text.getText()
+public abstract class com.vorqalux.sdk.DeliveredContent
+  public static final com.vorqalux.sdk.DeliveredContent com.vorqalux.sdk.DeliveredContent.classify(java.lang.String,byte[]) throws com.vorqalux.sdk.VorqaluxException
+  public static final com.vorqalux.sdk.DeliveredContent$Companion com.vorqalux.sdk.DeliveredContent.Companion
+  public static final com.vorqalux.sdk.DeliveredContent$Link com.vorqalux.sdk.DeliveredContent.recheckLink(java.lang.String) throws com.vorqalux.sdk.VorqaluxException
+  public static final int com.vorqalux.sdk.DeliveredContent.getHEAD_BYTES()
+public final class com.vorqalux.sdk.NativeCleaner
+  public final void com.vorqalux.sdk.NativeCleaner.register(java.lang.Object,kotlin.jvm.functions.Function0<kotlin.Unit>)
+  public static final com.vorqalux.sdk.NativeCleaner com.vorqalux.sdk.NativeCleaner.INSTANCE
+public final class com.vorqalux.sdk.Vorqalux
+  public static final com.vorqalux.sdk.Vorqalux com.vorqalux.sdk.Vorqalux.INSTANCE
+  public static final int com.vorqalux.sdk.Vorqalux.getABI_MAJOR()
+  public static final int com.vorqalux.sdk.Vorqalux.getABI_MINOR()
+  public static final java.lang.String com.vorqalux.sdk.Vorqalux.NATIVE_DIR_PROPERTY
+  public static final java.lang.String com.vorqalux.sdk.Vorqalux.receiverInfoJson() throws com.vorqalux.sdk.VorqaluxException
+  public static final java.lang.String com.vorqalux.sdk.Vorqalux.senderInfoJson() throws com.vorqalux.sdk.VorqaluxException
+public final class com.vorqalux.sdk.VorqaluxException : java.lang.RuntimeException
+  public com.vorqalux.sdk.VorqaluxException(int,java.lang.String)
+  public final int com.vorqalux.sdk.VorqaluxException.getCode()
+public static final class com.vorqalux.sdk.VorqaluxReceiver$Companion
+  public final com.vorqalux.sdk.VorqaluxReceiver com.vorqalux.sdk.VorqaluxReceiver$Companion.open(java.io.File,com.vorqalux.sdk.VorqaluxReceiver$Config) throws com.vorqalux.sdk.VorqaluxException
+  public final int com.vorqalux.sdk.VorqaluxReceiver$Companion.getMAX_SOURCES()
+  public final java.lang.String com.vorqalux.sdk.VorqaluxReceiver$Companion.sessionsJson(java.io.File) throws com.vorqalux.sdk.VorqaluxException
+  public final long com.vorqalux.sdk.VorqaluxReceiver$Companion.getTRACE_DEFAULT_MAX_BYTES()
+  public final void com.vorqalux.sdk.VorqaluxReceiver$Companion.deleteSession(java.io.File,byte[]) throws com.vorqalux.sdk.VorqaluxException
+public static final class com.vorqalux.sdk.VorqaluxReceiver$Completion
+  public com.vorqalux.sdk.VorqaluxReceiver$Completion(com.vorqalux.sdk.VorqaluxReceiver$Status,long,byte[],byte[])
+  public final boolean com.vorqalux.sdk.VorqaluxReceiver$Completion.getPassed()
+  public final byte[] com.vorqalux.sdk.VorqaluxReceiver$Completion.getSessionId()
+  public final byte[] com.vorqalux.sdk.VorqaluxReceiver$Completion.getSha256()
+  public final com.vorqalux.sdk.VorqaluxReceiver$Status com.vorqalux.sdk.VorqaluxReceiver$Completion.getStatus()
+  public final long com.vorqalux.sdk.VorqaluxReceiver$Completion.getFileSize()
+public static final class com.vorqalux.sdk.VorqaluxReceiver$Config
+  public com.vorqalux.sdk.VorqaluxReceiver$Config(long)
+  public final boolean com.vorqalux.sdk.VorqaluxReceiver$Config.getAskBeforeResume()
+  public final byte[] com.vorqalux.sdk.VorqaluxReceiver$Config.getExpectedSha256()
+  public final java.lang.String com.vorqalux.sdk.VorqaluxReceiver$Config.getAdvancedJson()
+  public final long com.vorqalux.sdk.VorqaluxReceiver$Config.getDiskBudgetBytes()
+  public final long com.vorqalux.sdk.VorqaluxReceiver$Config.getMaxFileSizeBytes()
+  public final void com.vorqalux.sdk.VorqaluxReceiver$Config.setAdvancedJson(java.lang.String)
+  public final void com.vorqalux.sdk.VorqaluxReceiver$Config.setAskBeforeResume(boolean)
+  public final void com.vorqalux.sdk.VorqaluxReceiver$Config.setExpectedSha256(byte[])
+  public final void com.vorqalux.sdk.VorqaluxReceiver$Config.setMaxFileSizeBytes(long)
+public static final class com.vorqalux.sdk.VorqaluxReceiver$DeviceState
+  public com.vorqalux.sdk.VorqaluxReceiver$DeviceState()
+  public final java.lang.Boolean com.vorqalux.sdk.VorqaluxReceiver$DeviceState.getCharging()
+  public final java.lang.Double com.vorqalux.sdk.VorqaluxReceiver$DeviceState.getThermalHeadroom()
+  public final java.lang.Integer com.vorqalux.sdk.VorqaluxReceiver$DeviceState.getPlugged()
+  public final java.lang.Integer com.vorqalux.sdk.VorqaluxReceiver$DeviceState.getThermalStatus()
+  public final java.lang.Long com.vorqalux.sdk.VorqaluxReceiver$DeviceState.getBatteryCurrentUa()
+  public final java.lang.Long com.vorqalux.sdk.VorqaluxReceiver$DeviceState.getBatteryLevelPct()
+  public final java.lang.Long com.vorqalux.sdk.VorqaluxReceiver$DeviceState.getBatteryTemperatureDc()
+  public final java.lang.Long com.vorqalux.sdk.VorqaluxReceiver$DeviceState.getBatteryVoltageMv()
+  public final void com.vorqalux.sdk.VorqaluxReceiver$DeviceState.setBatteryCurrentUa(java.lang.Long)
+  public final void com.vorqalux.sdk.VorqaluxReceiver$DeviceState.setBatteryLevelPct(java.lang.Long)
+  public final void com.vorqalux.sdk.VorqaluxReceiver$DeviceState.setBatteryTemperatureDc(java.lang.Long)
+  public final void com.vorqalux.sdk.VorqaluxReceiver$DeviceState.setBatteryVoltageMv(java.lang.Long)
+  public final void com.vorqalux.sdk.VorqaluxReceiver$DeviceState.setCharging(java.lang.Boolean)
+  public final void com.vorqalux.sdk.VorqaluxReceiver$DeviceState.setPlugged(java.lang.Integer)
+  public final void com.vorqalux.sdk.VorqaluxReceiver$DeviceState.setThermalHeadroom(java.lang.Double)
+  public final void com.vorqalux.sdk.VorqaluxReceiver$DeviceState.setThermalStatus(java.lang.Integer)
+public static final class com.vorqalux.sdk.VorqaluxReceiver$FrameInfo
+  public com.vorqalux.sdk.VorqaluxReceiver$FrameInfo()
+  public final java.lang.Integer com.vorqalux.sdk.VorqaluxReceiver$FrameInfo.getIso()
+  public final java.lang.Long com.vorqalux.sdk.VorqaluxReceiver$FrameInfo.getDroppedBefore()
+  public final java.lang.Long com.vorqalux.sdk.VorqaluxReceiver$FrameInfo.getExposureNs()
+  public final java.lang.Long com.vorqalux.sdk.VorqaluxReceiver$FrameInfo.getFrameNumber()
+  public final java.lang.Long com.vorqalux.sdk.VorqaluxReceiver$FrameInfo.getGeneration()
+  public final java.lang.Long com.vorqalux.sdk.VorqaluxReceiver$FrameInfo.getTimestampNs()
+  public final void com.vorqalux.sdk.VorqaluxReceiver$FrameInfo.setDroppedBefore(java.lang.Long)
+  public final void com.vorqalux.sdk.VorqaluxReceiver$FrameInfo.setExposureNs(java.lang.Long)
+  public final void com.vorqalux.sdk.VorqaluxReceiver$FrameInfo.setFrameNumber(java.lang.Long)
+  public final void com.vorqalux.sdk.VorqaluxReceiver$FrameInfo.setGeneration(java.lang.Long)
+  public final void com.vorqalux.sdk.VorqaluxReceiver$FrameInfo.setIso(java.lang.Integer)
+  public final void com.vorqalux.sdk.VorqaluxReceiver$FrameInfo.setTimestampNs(java.lang.Long)
+public static final class com.vorqalux.sdk.VorqaluxReceiver$Offer
+  public com.vorqalux.sdk.VorqaluxReceiver$Offer(byte[],byte[],long,int,java.lang.String,boolean)
+  public final boolean com.vorqalux.sdk.VorqaluxReceiver$Offer.getResumable()
+  public final byte[] com.vorqalux.sdk.VorqaluxReceiver$Offer.getFileSha256()
+  public final byte[] com.vorqalux.sdk.VorqaluxReceiver$Offer.getSessionId()
+  public final int com.vorqalux.sdk.VorqaluxReceiver$Offer.getChunkCount()
+  public final java.lang.String com.vorqalux.sdk.VorqaluxReceiver$Offer.getName()
+  public final long com.vorqalux.sdk.VorqaluxReceiver$Offer.getFileSize()
+public static final class com.vorqalux.sdk.VorqaluxReceiver$Progress
+  public com.vorqalux.sdk.VorqaluxReceiver$Progress(com.vorqalux.sdk.VorqaluxReceiver$State,boolean,boolean,boolean,int,int,long,long,long,long,long,long,long)
+  public final boolean com.vorqalux.sdk.VorqaluxReceiver$Progress.getAllVerified()
+  public final boolean com.vorqalux.sdk.VorqaluxReceiver$Progress.getFinished()
+  public final boolean com.vorqalux.sdk.VorqaluxReceiver$Progress.getHasSession()
+  public final boolean com.vorqalux.sdk.VorqaluxReceiver$Progress.getPaused()
+  public final com.vorqalux.sdk.VorqaluxReceiver$State com.vorqalux.sdk.VorqaluxReceiver$Progress.getState()
+  public final int com.vorqalux.sdk.VorqaluxReceiver$Progress.getChunkCount()
+  public final int com.vorqalux.sdk.VorqaluxReceiver$Progress.getChunksVerified()
+  public final long com.vorqalux.sdk.VorqaluxReceiver$Progress.getFileSize()
+  public final long com.vorqalux.sdk.VorqaluxReceiver$Progress.getFramesAccepted()
+  public final long com.vorqalux.sdk.VorqaluxReceiver$Progress.getFramesProcessed()
+  public final long com.vorqalux.sdk.VorqaluxReceiver$Progress.getFramesSubmitted()
+  public final long com.vorqalux.sdk.VorqaluxReceiver$Progress.getSymbolsNeeded()
+  public final long com.vorqalux.sdk.VorqaluxReceiver$Progress.getSymbolsUseful()
+  public final long com.vorqalux.sdk.VorqaluxReceiver$Progress.getVerifiedBytes()
+public static final class com.vorqalux.sdk.VorqaluxReceiver$SourceSettings
+  public com.vorqalux.sdk.VorqaluxReceiver$SourceSettings()
+  public final java.lang.Boolean com.vorqalux.sdk.VorqaluxReceiver$SourceSettings.getStandbyExempt()
+  public final java.lang.Integer com.vorqalux.sdk.VorqaluxReceiver$SourceSettings.getFrontThreads()
+  public final java.lang.Integer com.vorqalux.sdk.VorqaluxReceiver$SourceSettings.getLdpcThreads()
+  public final void com.vorqalux.sdk.VorqaluxReceiver$SourceSettings.setFrontThreads(java.lang.Integer)
+  public final void com.vorqalux.sdk.VorqaluxReceiver$SourceSettings.setLdpcThreads(java.lang.Integer)
+  public final void com.vorqalux.sdk.VorqaluxReceiver$SourceSettings.setStandbyExempt(java.lang.Boolean)
+public static final enum com.vorqalux.sdk.VorqaluxReceiver$State : java.lang.Enum<com.vorqalux.sdk.VorqaluxReceiver$State>
+  public static com.vorqalux.sdk.VorqaluxReceiver$State com.vorqalux.sdk.VorqaluxReceiver$State.valueOf(java.lang.String)
+  public static com.vorqalux.sdk.VorqaluxReceiver$State[] com.vorqalux.sdk.VorqaluxReceiver$State.values()
+  public static final com.vorqalux.sdk.VorqaluxReceiver$State com.vorqalux.sdk.VorqaluxReceiver$State.AWAIT_CONFIRMATION
+  public static final com.vorqalux.sdk.VorqaluxReceiver$State com.vorqalux.sdk.VorqaluxReceiver$State.COMPLETE
+  public static final com.vorqalux.sdk.VorqaluxReceiver$State com.vorqalux.sdk.VorqaluxReceiver$State.ERROR
+  public static final com.vorqalux.sdk.VorqaluxReceiver$State com.vorqalux.sdk.VorqaluxReceiver$State.FINAL_VERIFY
+  public static final com.vorqalux.sdk.VorqaluxReceiver$State com.vorqalux.sdk.VorqaluxReceiver$State.LOST
+  public static final com.vorqalux.sdk.VorqaluxReceiver$State com.vorqalux.sdk.VorqaluxReceiver$State.LOW_STORAGE
+  public static final com.vorqalux.sdk.VorqaluxReceiver$State com.vorqalux.sdk.VorqaluxReceiver$State.MANIFEST_PENDING
+  public static final com.vorqalux.sdk.VorqaluxReceiver$State com.vorqalux.sdk.VorqaluxReceiver$State.PAUSED
+  public static final com.vorqalux.sdk.VorqaluxReceiver$State com.vorqalux.sdk.VorqaluxReceiver$State.RECEIVING
+  public static final com.vorqalux.sdk.VorqaluxReceiver$State com.vorqalux.sdk.VorqaluxReceiver$State.SEARCHING
+  public static final com.vorqalux.sdk.VorqaluxReceiver$State com.vorqalux.sdk.VorqaluxReceiver$State.UNKNOWN
+  public static kotlin.enums.EnumEntries<com.vorqalux.sdk.VorqaluxReceiver$State> com.vorqalux.sdk.VorqaluxReceiver$State.getEntries()
+public static final enum com.vorqalux.sdk.VorqaluxReceiver$Status : java.lang.Enum<com.vorqalux.sdk.VorqaluxReceiver$Status>
+  public static com.vorqalux.sdk.VorqaluxReceiver$Status com.vorqalux.sdk.VorqaluxReceiver$Status.valueOf(java.lang.String)
+  public static com.vorqalux.sdk.VorqaluxReceiver$Status[] com.vorqalux.sdk.VorqaluxReceiver$Status.values()
+  public static final com.vorqalux.sdk.VorqaluxReceiver$Status com.vorqalux.sdk.VorqaluxReceiver$Status.FAIL
+  public static final com.vorqalux.sdk.VorqaluxReceiver$Status com.vorqalux.sdk.VorqaluxReceiver$Status.INCOMPLETE
+  public static final com.vorqalux.sdk.VorqaluxReceiver$Status com.vorqalux.sdk.VorqaluxReceiver$Status.NOTHING_RECEIVED
+  public static final com.vorqalux.sdk.VorqaluxReceiver$Status com.vorqalux.sdk.VorqaluxReceiver$Status.PASS
+  public static final com.vorqalux.sdk.VorqaluxReceiver$Status com.vorqalux.sdk.VorqaluxReceiver$Status.REFUSED
+  public static final com.vorqalux.sdk.VorqaluxReceiver$Status com.vorqalux.sdk.VorqaluxReceiver$Status.SUSPENDED
+  public static final com.vorqalux.sdk.VorqaluxReceiver$Status com.vorqalux.sdk.VorqaluxReceiver$Status.UNKNOWN
+  public static kotlin.enums.EnumEntries<com.vorqalux.sdk.VorqaluxReceiver$Status> com.vorqalux.sdk.VorqaluxReceiver$Status.getEntries()
+public static final enum com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome : java.lang.Enum<com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome>
+  public static com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome.valueOf(java.lang.String)
+  public static com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome[] com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome.values()
+  public static final com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome.ACCEPTED
+  public static final com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome.CLOSED
+  public static final com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome.DROPPED_QUEUE_FULL
+  public static final com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome.PAUSED
+  public static final com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome.SKIPPED
+  public static final com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome.UNKNOWN
+  public static final com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome.UNKNOWN_SOURCE
+  public static kotlin.enums.EnumEntries<com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome> com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome.getEntries()
+public static final enum com.vorqalux.sdk.VorqaluxReceiver$TraceEnd : java.lang.Enum<com.vorqalux.sdk.VorqaluxReceiver$TraceEnd>
+  public static com.vorqalux.sdk.VorqaluxReceiver$TraceEnd com.vorqalux.sdk.VorqaluxReceiver$TraceEnd.valueOf(java.lang.String)
+  public static com.vorqalux.sdk.VorqaluxReceiver$TraceEnd[] com.vorqalux.sdk.VorqaluxReceiver$TraceEnd.values()
+  public static final com.vorqalux.sdk.VorqaluxReceiver$TraceEnd com.vorqalux.sdk.VorqaluxReceiver$TraceEnd.CLOSED
+  public static final com.vorqalux.sdk.VorqaluxReceiver$TraceEnd com.vorqalux.sdk.VorqaluxReceiver$TraceEnd.LIMIT_REACHED
+  public static final com.vorqalux.sdk.VorqaluxReceiver$TraceEnd com.vorqalux.sdk.VorqaluxReceiver$TraceEnd.NONE
+  public static final com.vorqalux.sdk.VorqaluxReceiver$TraceEnd com.vorqalux.sdk.VorqaluxReceiver$TraceEnd.UNKNOWN
+  public static kotlin.enums.EnumEntries<com.vorqalux.sdk.VorqaluxReceiver$TraceEnd> com.vorqalux.sdk.VorqaluxReceiver$TraceEnd.getEntries()
+public final class com.vorqalux.sdk.VorqaluxReceiver : java.lang.AutoCloseable
+  public final com.vorqalux.sdk.DeliveredContent com.vorqalux.sdk.VorqaluxReceiver.deliveredContent() throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxReceiver$Completion com.vorqalux.sdk.VorqaluxReceiver.complete() throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxReceiver$Offer com.vorqalux.sdk.VorqaluxReceiver.pendingOffer() throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxReceiver$Progress com.vorqalux.sdk.VorqaluxReceiver.progress() throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome com.vorqalux.sdk.VorqaluxReceiver.submitFrame(java.nio.ByteBuffer,int,int,int) throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome com.vorqalux.sdk.VorqaluxReceiver.submitFrame(java.nio.ByteBuffer,int,int,int,java.lang.Long) throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome com.vorqalux.sdk.VorqaluxReceiver.submitFrame(java.nio.ByteBuffer,int,int,int,java.lang.Long,java.lang.Long) throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome com.vorqalux.sdk.VorqaluxReceiver.submitSourceFrame(int,java.nio.ByteBuffer,int,int,int) throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxReceiver$SubmitOutcome com.vorqalux.sdk.VorqaluxReceiver.submitSourceFrame(int,java.nio.ByteBuffer,int,int,int,com.vorqalux.sdk.VorqaluxReceiver$FrameInfo) throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxReceiver$TraceEnd com.vorqalux.sdk.VorqaluxReceiver.stopTrace() throws com.vorqalux.sdk.VorqaluxException
+  public final java.io.File com.vorqalux.sdk.VorqaluxReceiver.finalFile() throws com.vorqalux.sdk.VorqaluxException
+  public final java.lang.String com.vorqalux.sdk.VorqaluxReceiver.resultJson() throws com.vorqalux.sdk.VorqaluxException
+  public final java.lang.String com.vorqalux.sdk.VorqaluxReceiver.snapshotJson() throws com.vorqalux.sdk.VorqaluxException
+  public final void com.vorqalux.sdk.VorqaluxReceiver.confirm(byte[]) throws com.vorqalux.sdk.VorqaluxException
+  public final void com.vorqalux.sdk.VorqaluxReceiver.declareSource(int) throws com.vorqalux.sdk.VorqaluxException
+  public final void com.vorqalux.sdk.VorqaluxReceiver.declareSource(int,com.vorqalux.sdk.VorqaluxReceiver$SourceSettings) throws com.vorqalux.sdk.VorqaluxException
+  public final void com.vorqalux.sdk.VorqaluxReceiver.pause() throws com.vorqalux.sdk.VorqaluxException
+  public final void com.vorqalux.sdk.VorqaluxReceiver.resume() throws com.vorqalux.sdk.VorqaluxException
+  public final void com.vorqalux.sdk.VorqaluxReceiver.setDeviceState(com.vorqalux.sdk.VorqaluxReceiver$DeviceState) throws com.vorqalux.sdk.VorqaluxException
+  public final void com.vorqalux.sdk.VorqaluxReceiver.startTrace(java.io.File) throws com.vorqalux.sdk.VorqaluxException
+  public final void com.vorqalux.sdk.VorqaluxReceiver.startTrace(java.io.File,long) throws com.vorqalux.sdk.VorqaluxException
+  public final void com.vorqalux.sdk.VorqaluxReceiver.stopSource(int) throws com.vorqalux.sdk.VorqaluxException
+  public static final com.vorqalux.sdk.VorqaluxReceiver com.vorqalux.sdk.VorqaluxReceiver.open(java.io.File,com.vorqalux.sdk.VorqaluxReceiver$Config) throws com.vorqalux.sdk.VorqaluxException
+  public static final com.vorqalux.sdk.VorqaluxReceiver$Companion com.vorqalux.sdk.VorqaluxReceiver.Companion
+  public static final int com.vorqalux.sdk.VorqaluxReceiver.getMAX_SOURCES()
+  public static final java.lang.String com.vorqalux.sdk.VorqaluxReceiver.sessionsJson(java.io.File) throws com.vorqalux.sdk.VorqaluxException
+  public static final long com.vorqalux.sdk.VorqaluxReceiver.getTRACE_DEFAULT_MAX_BYTES()
+  public static final void com.vorqalux.sdk.VorqaluxReceiver.deleteSession(java.io.File,byte[]) throws com.vorqalux.sdk.VorqaluxException
+  public void com.vorqalux.sdk.VorqaluxReceiver.close() throws com.vorqalux.sdk.VorqaluxException
+public static final enum com.vorqalux.sdk.VorqaluxSender$BufferFormat : java.lang.Enum<com.vorqalux.sdk.VorqaluxSender$BufferFormat>
+  public static com.vorqalux.sdk.VorqaluxSender$BufferFormat com.vorqalux.sdk.VorqaluxSender$BufferFormat.valueOf(java.lang.String)
+  public static com.vorqalux.sdk.VorqaluxSender$BufferFormat[] com.vorqalux.sdk.VorqaluxSender$BufferFormat.values()
+  public static final com.vorqalux.sdk.VorqaluxSender$BufferFormat com.vorqalux.sdk.VorqaluxSender$BufferFormat.RGBA8
+  public static final com.vorqalux.sdk.VorqaluxSender$BufferFormat com.vorqalux.sdk.VorqaluxSender$BufferFormat.Y8
+  public static kotlin.enums.EnumEntries<com.vorqalux.sdk.VorqaluxSender$BufferFormat> com.vorqalux.sdk.VorqaluxSender$BufferFormat.getEntries()
+public static final class com.vorqalux.sdk.VorqaluxSender$Companion
+  public final boolean com.vorqalux.sdk.VorqaluxSender$Companion.setClockAnchor(long) throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxSender com.vorqalux.sdk.VorqaluxSender$Companion.create() throws com.vorqalux.sdk.VorqaluxException
+  public final java.lang.String com.vorqalux.sdk.VorqaluxSender$Companion.preview(java.lang.String,com.vorqalux.sdk.VorqaluxSender$Surface) throws com.vorqalux.sdk.VorqaluxException
+public static final class com.vorqalux.sdk.VorqaluxSender$FrameLayout
+  public com.vorqalux.sdk.VorqaluxSender$FrameLayout(int,int,int,int,int,int)
+  public final int com.vorqalux.sdk.VorqaluxSender$FrameLayout.getFrameHeight()
+  public final int com.vorqalux.sdk.VorqaluxSender$FrameLayout.getFrameWidth()
+  public final int com.vorqalux.sdk.VorqaluxSender$FrameLayout.getHold()
+  public final int com.vorqalux.sdk.VorqaluxSender$FrameLayout.getModule()
+  public final int com.vorqalux.sdk.VorqaluxSender$FrameLayout.getOriginX()
+  public final int com.vorqalux.sdk.VorqaluxSender$FrameLayout.getOriginY()
+public static final class com.vorqalux.sdk.VorqaluxSender$PrepareProgress
+  public com.vorqalux.sdk.VorqaluxSender$PrepareProgress(long,long)
+  public final long com.vorqalux.sdk.VorqaluxSender$PrepareProgress.getReadBytes()
+  public final long com.vorqalux.sdk.VorqaluxSender$PrepareProgress.getTotalBytes()
+public static final class com.vorqalux.sdk.VorqaluxSender$PreparedFile
+  public com.vorqalux.sdk.VorqaluxSender$PreparedFile(long,int,long,byte[],byte[])
+  public final byte[] com.vorqalux.sdk.VorqaluxSender$PreparedFile.getFileSha256()
+  public final byte[] com.vorqalux.sdk.VorqaluxSender$PreparedFile.getSessionId()
+  public final int com.vorqalux.sdk.VorqaluxSender$PreparedFile.getChunkCount()
+  public final long com.vorqalux.sdk.VorqaluxSender$PreparedFile.getFileSize()
+  public final long com.vorqalux.sdk.VorqaluxSender$PreparedFile.getPrepareMs()
+public static final enum com.vorqalux.sdk.VorqaluxSender$StageOutcome : java.lang.Enum<com.vorqalux.sdk.VorqaluxSender$StageOutcome>
+  public static com.vorqalux.sdk.VorqaluxSender$StageOutcome com.vorqalux.sdk.VorqaluxSender$StageOutcome.valueOf(java.lang.String)
+  public static com.vorqalux.sdk.VorqaluxSender$StageOutcome[] com.vorqalux.sdk.VorqaluxSender$StageOutcome.values()
+  public static final com.vorqalux.sdk.VorqaluxSender$StageOutcome com.vorqalux.sdk.VorqaluxSender$StageOutcome.BUSY
+  public static final com.vorqalux.sdk.VorqaluxSender$StageOutcome com.vorqalux.sdk.VorqaluxSender$StageOutcome.ENDED
+  public static final com.vorqalux.sdk.VorqaluxSender$StageOutcome com.vorqalux.sdk.VorqaluxSender$StageOutcome.NOT_READY
+  public static final com.vorqalux.sdk.VorqaluxSender$StageOutcome com.vorqalux.sdk.VorqaluxSender$StageOutcome.STAGED
+  public static final com.vorqalux.sdk.VorqaluxSender$StageOutcome com.vorqalux.sdk.VorqaluxSender$StageOutcome.STOPPED
+  public static final com.vorqalux.sdk.VorqaluxSender$StageOutcome com.vorqalux.sdk.VorqaluxSender$StageOutcome.UNKNOWN
+  public static kotlin.enums.EnumEntries<com.vorqalux.sdk.VorqaluxSender$StageOutcome> com.vorqalux.sdk.VorqaluxSender$StageOutcome.getEntries()
+public static final class com.vorqalux.sdk.VorqaluxSender$Surface
+  public com.vorqalux.sdk.VorqaluxSender$Surface(int,int,double)
+  public final double com.vorqalux.sdk.VorqaluxSender$Surface.getModeHz()
+  public final double com.vorqalux.sdk.VorqaluxSender$Surface.getRefreshHz()
+  public final int com.vorqalux.sdk.VorqaluxSender$Surface.getHeight()
+  public final int com.vorqalux.sdk.VorqaluxSender$Surface.getWidth()
+  public final java.lang.String com.vorqalux.sdk.VorqaluxSender$Surface.getLabel()
+  public final void com.vorqalux.sdk.VorqaluxSender$Surface.setLabel(java.lang.String)
+  public final void com.vorqalux.sdk.VorqaluxSender$Surface.setModeHz(double)
+public static final enum com.vorqalux.sdk.VorqaluxSender$VsyncAction : java.lang.Enum<com.vorqalux.sdk.VorqaluxSender$VsyncAction>
+  public static com.vorqalux.sdk.VorqaluxSender$VsyncAction com.vorqalux.sdk.VorqaluxSender$VsyncAction.valueOf(java.lang.String)
+  public static com.vorqalux.sdk.VorqaluxSender$VsyncAction[] com.vorqalux.sdk.VorqaluxSender$VsyncAction.values()
+  public static final com.vorqalux.sdk.VorqaluxSender$VsyncAction com.vorqalux.sdk.VorqaluxSender$VsyncAction.FINISHED
+  public static final com.vorqalux.sdk.VorqaluxSender$VsyncAction com.vorqalux.sdk.VorqaluxSender$VsyncAction.KEEP
+  public static final com.vorqalux.sdk.VorqaluxSender$VsyncAction com.vorqalux.sdk.VorqaluxSender$VsyncAction.NOT_STARTED
+  public static final com.vorqalux.sdk.VorqaluxSender$VsyncAction com.vorqalux.sdk.VorqaluxSender$VsyncAction.SHOW
+  public static final com.vorqalux.sdk.VorqaluxSender$VsyncAction com.vorqalux.sdk.VorqaluxSender$VsyncAction.STOPPED
+  public static final com.vorqalux.sdk.VorqaluxSender$VsyncAction com.vorqalux.sdk.VorqaluxSender$VsyncAction.UNDERFLOW
+  public static final com.vorqalux.sdk.VorqaluxSender$VsyncAction com.vorqalux.sdk.VorqaluxSender$VsyncAction.UNKNOWN
+  public static kotlin.enums.EnumEntries<com.vorqalux.sdk.VorqaluxSender$VsyncAction> com.vorqalux.sdk.VorqaluxSender$VsyncAction.getEntries()
+public final class com.vorqalux.sdk.VorqaluxSender : java.lang.AutoCloseable
+  public final boolean com.vorqalux.sdk.VorqaluxSender.commit() throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxSender$FrameLayout com.vorqalux.sdk.VorqaluxSender.start(java.lang.String,com.vorqalux.sdk.VorqaluxSender$Surface) throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxSender$FrameLayout com.vorqalux.sdk.VorqaluxSender.start(java.lang.String,com.vorqalux.sdk.VorqaluxSender$Surface,java.io.File) throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxSender$PrepareProgress com.vorqalux.sdk.VorqaluxSender.prepareProgress() throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxSender$PreparedFile com.vorqalux.sdk.VorqaluxSender.prepareBytes(java.lang.String,byte[]) throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxSender$PreparedFile com.vorqalux.sdk.VorqaluxSender.prepareFile(java.io.File) throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxSender$StageOutcome com.vorqalux.sdk.VorqaluxSender.stage(java.nio.ByteBuffer) throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxSender$StageOutcome com.vorqalux.sdk.VorqaluxSender.stage(java.nio.ByteBuffer,com.vorqalux.sdk.VorqaluxSender$BufferFormat) throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxSender$StageOutcome com.vorqalux.sdk.VorqaluxSender.stage(java.nio.ByteBuffer,com.vorqalux.sdk.VorqaluxSender$BufferFormat,int) throws com.vorqalux.sdk.VorqaluxException
+  public final com.vorqalux.sdk.VorqaluxSender$VsyncAction com.vorqalux.sdk.VorqaluxSender.onVsync(long) throws com.vorqalux.sdk.VorqaluxException
+  public final java.lang.String com.vorqalux.sdk.VorqaluxSender.finishJson() throws com.vorqalux.sdk.VorqaluxException
+  public final java.lang.String com.vorqalux.sdk.VorqaluxSender.finishJson(java.lang.String) throws com.vorqalux.sdk.VorqaluxException
+  public final java.lang.String com.vorqalux.sdk.VorqaluxSender.startJson() throws com.vorqalux.sdk.VorqaluxException
+  public final void com.vorqalux.sdk.VorqaluxSender.cancel() throws com.vorqalux.sdk.VorqaluxException
+  public final void com.vorqalux.sdk.VorqaluxSender.halt()
+  public static final boolean com.vorqalux.sdk.VorqaluxSender.setClockAnchor(long) throws com.vorqalux.sdk.VorqaluxException
+  public static final com.vorqalux.sdk.VorqaluxSender com.vorqalux.sdk.VorqaluxSender.create() throws com.vorqalux.sdk.VorqaluxException
+  public static final com.vorqalux.sdk.VorqaluxSender$Companion com.vorqalux.sdk.VorqaluxSender.Companion
+  public static final java.lang.String com.vorqalux.sdk.VorqaluxSender.preview(java.lang.String,com.vorqalux.sdk.VorqaluxSender$Surface) throws com.vorqalux.sdk.VorqaluxException
+  public void com.vorqalux.sdk.VorqaluxSender.close() throws com.vorqalux.sdk.VorqaluxException
+public final class com.vorqalux.sdk.VqStatus
+  public static final com.vorqalux.sdk.VqStatus com.vorqalux.sdk.VqStatus.INSTANCE
+  public static final int com.vorqalux.sdk.VqStatus.E_ABI_MISMATCH
+  public static final int com.vorqalux.sdk.VqStatus.E_BACKLOG_FULL
+  public static final int com.vorqalux.sdk.VqStatus.E_BUFFER_TOO_SMALL
+  public static final int com.vorqalux.sdk.VqStatus.E_BUSY
+  public static final int com.vorqalux.sdk.VqStatus.E_CANCELLED
+  public static final int com.vorqalux.sdk.VqStatus.E_CLOSED
+  public static final int com.vorqalux.sdk.VqStatus.E_CORRUPT
+  public static final int com.vorqalux.sdk.VqStatus.E_EMISSION
+  public static final int com.vorqalux.sdk.VqStatus.E_EXPERIMENTAL_DISABLED
+  public static final int com.vorqalux.sdk.VqStatus.E_FILE_TOO_LARGE
+  public static final int com.vorqalux.sdk.VqStatus.E_FINAL_HASH_MISMATCH
+  public static final int com.vorqalux.sdk.VqStatus.E_HALTED
+  public static final int com.vorqalux.sdk.VqStatus.E_INSUFFICIENT_STORAGE
+  public static final int com.vorqalux.sdk.VqStatus.E_INTERNAL
+  public static final int com.vorqalux.sdk.VqStatus.E_INVALID_ARGUMENT
+  public static final int com.vorqalux.sdk.VqStatus.E_INVALID_CONFIG
+  public static final int com.vorqalux.sdk.VqStatus.E_INVALID_HANDLE
+  public static final int com.vorqalux.sdk.VqStatus.E_INVALID_STATE
+  public static final int com.vorqalux.sdk.VqStatus.E_IO
+  public static final int com.vorqalux.sdk.VqStatus.E_NOT_COMPLETE
+  public static final int com.vorqalux.sdk.VqStatus.E_NO_ACTIVE_SESSION
+  public static final int com.vorqalux.sdk.VqStatus.E_OUT_OF_MEMORY
+  public static final int com.vorqalux.sdk.VqStatus.E_PAUSED
+  public static final int com.vorqalux.sdk.VqStatus.E_QUEUE_FULL
+  public static final int com.vorqalux.sdk.VqStatus.E_STORE_IN_USE
+  public static final int com.vorqalux.sdk.VqStatus.E_SUSPENDED
+  public static final int com.vorqalux.sdk.VqStatus.E_TAG_COLLISION
+  public static final int com.vorqalux.sdk.VqStatus.E_UNKNOWN_SESSION
+  public static final int com.vorqalux.sdk.VqStatus.E_UNSUPPORTED_FAMILY
+  public static final int com.vorqalux.sdk.VqStatus.IN_PROGRESS
+  public static final int com.vorqalux.sdk.VqStatus.NO_EVENT
+  public static final int com.vorqalux.sdk.VqStatus.OK
+  public static final int com.vorqalux.sdk.VqStatus.SKIPPED
+  public static final java.lang.String com.vorqalux.sdk.VqStatus.name(int)

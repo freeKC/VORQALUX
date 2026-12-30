@@ -16,6 +16,7 @@
 //! | [`header`] | bandeau d'en-tête lab-frame v2 (CRC32C, RS(32, 24)), codage repris par le bandeau FF1 |
 //! | [`interleave`] | permutation π des cellules d'un état |
 //! | [`labgen`] | générateur public (pilotes, bourrage, flux) |
+//! | `universal` | format du profil universel CANDIDAT (ADR 0023), sous identifiants d'essai ; feature `universal-candidate`, hors des features par défaut ; employé par aucun émetteur ni récepteur |
 //!
 //! Générateur (`FORMAT.md` §2) : les niveaux des pilotes, les bits de bourrage et la charge de
 //! la mire sont tirés de `stream_key(étiquette_u64, GEN_COND, compteur, flux)` (flux 3, 4, 5) ;
@@ -43,6 +44,8 @@ pub mod layout;
 pub mod packet;
 pub mod program;
 pub mod render;
+#[cfg(feature = "universal-candidate")]
+pub mod universal;
 
 use vq_softfec::prng::mix64;
 

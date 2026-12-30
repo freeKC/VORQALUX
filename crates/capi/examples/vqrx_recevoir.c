@@ -6,8 +6,8 @@
  * qu'avec l'accord explicite de l'opérateur (option --oui) ou si son SHA-256 est celui attendu
  * (option --sha256), puis finalise : le fichier reconstruit est publié dans le magasin.
  *
- *   vqrx_recevoir IMAGES MAGASIN [--oui] [--sha256 HEX64] [--json BILAN.json] [--interrompre N]
- *                 [--yuyv]
+ *   vqrx_recevoir IMAGES MAGASIN [--oui] [--reprise-auto] [--sha256 HEX64] [--json BILAN.json]
+ *                 [--interrompre N] [--yuyv]
  *
  * --yuyv : soumet chaque image comme le ferait une webcam YUY2 (VQ_PIXEL_YUYV, ABI 3.1) : la
  * luminance entrelacée avec des octets de couleur (Y0 U Y1 V), sans extraction par l'hôte. La
@@ -15,7 +15,10 @@
  *
  * --interrompre N : après N images, ferme la réception sans la finaliser (comme une application
  * arrêtée) ; la session acceptée reste dans le magasin et ne reprendra, à la prochaine ouverture,
- * qu'avec un nouvel accord (offre marquée reprise=1).
+ * qu'avec un nouvel accord (offre marquée reprise=1), ou d'elle-même avec --reprise-auto.
+ *
+ * --reprise-auto : un contenu déjà accepté dans ce magasin reprend sans nouvel accord
+ * (VQRX_CONSENT_MANUAL_AUTO_RESUME, ABI 3.5) ; un contenu nouveau demande toujours --oui.
  *
  * Fichier « vqframes » : 8 octets "VQFRAMES", largeur et hauteur (uint32 petit-boutistes), puis
  * des images de largeur × hauteur octets (Y8) jusqu'à la fin du fichier. Les images d'un vrai
@@ -124,7 +127,7 @@ int main(int argc, char **argv) {
   static const char avance[] = "{\"input_queue\": 4096, \"degrade\": false, \"fingerprint\": true}";
 
   if (argc < 3) {
-    fprintf(stderr, "usage : %s IMAGES MAGASIN [--oui] [--sha256 HEX64] [--json BILAN] [--yuyv]\n", argv[0]);
+    fprintf(stderr, "usage : %s IMAGES MAGASIN [--oui] [--reprise-auto] [--sha256 HEX64] [--json BILAN] [--yuyv]\n", argv[0]);
     return 2;
   }
   images = argv[1];
@@ -132,6 +135,8 @@ int main(int argc, char **argv) {
   for (i = 3; i < argc; i++) {
     if (strcmp(argv[i], "--oui") == 0) {
       oui = 1;
+    } else if (strcmp(argv[i], "--reprise-auto") == 0) {
+      cfg.consent = VQRX_CONSENT_MANUAL_AUTO_RESUME;
     } else if (strcmp(argv[i], "--sha256") == 0 && i + 1 < argc && lire_hex32(argv[i + 1], attendu)) {
       avec_sha = 1;
       i++;

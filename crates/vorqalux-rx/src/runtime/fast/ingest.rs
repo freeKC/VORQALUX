@@ -823,6 +823,14 @@ impl IngestCore {
 
     // ------------------------------------------------------------------ complétion
 
+    /// Relève le fichier d'une session déjà publiée ; sans effet pour une session inachevée (pas de
+    /// SHA-256 calculé ici).
+    pub fn note_published(&mut self, now_ms: u64, sh: &Shared) {
+        if self.fusion.receiver().state() == RxState::Complete {
+            self.check_completion(now_ms, sh);
+        }
+    }
+
     fn check_completion(&mut self, now_ms: u64, _sh: &Shared) {
         let rx = self.fusion.receiver();
         let state = rx.state();

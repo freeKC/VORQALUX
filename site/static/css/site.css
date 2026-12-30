@@ -613,7 +613,21 @@ vorqalux-sender:not(:defined) { display: none; }
 vorqalux-receiver { display: block; width: 100%; }
 vorqalux-receiver:not(:defined) { display: none; }
 .receiver-section .demo-stage::before { display: none; }
-.demo-frame-receiver { min-height: 16rem; box-shadow: var(--shadow), 0 0 120px -50px rgba(146, 116, 255, .6); }
+/* Récepteur : même écran que la zone d'émission ; sa hauteur est celle de son contenu. */
+.receiver-section { padding-top: clamp(1.6rem, 3vw, 2.6rem); }
+.receiver-section h2 { max-width: none; margin-bottom: .3rem; }
+.receiver-section .plate-label, .receiver-section h2 + p { margin-bottom: .4rem; }
+.receiver-section .demo-stage { padding-top: .6rem; }
+.receiver-notes { display: grid; gap: .6rem clamp(2rem, 5vw, 4rem); margin-top: 1.8rem; color: var(--ink-soft); }
+.receiver-notes p { margin-top: 0; }
+.receiver-notes .fine { margin-top: .8rem; }
+@media (min-width: 62rem) { .receiver-notes { grid-template-columns: 1fr 1fr; } }
+.demo-frame-receiver {
+  padding: 0; min-height: 0; display: block; border-radius: 18px; overflow: hidden; background: #071827;
+  border: clamp(6px, .9vw, 12px) solid #0B1622; box-shadow: 0 0 0 1px rgba(67, 221, 255, .35), 0 30px 80px -40px rgba(67, 221, 255, .55);
+}
+.demo-frame-receiver .demo-fallback { padding: 3rem 1.5rem; color: #A6BBD0; }
+.demo-frame-receiver .demo-fallback-title { color: #F1F5F9; }
 .demo-frame.is-ready .demo-fallback { display: none; }
 .demo-fallback { max-width: 38rem; margin: 0 auto; text-align: center; color: var(--muted); }
 .demo-fallback-title { font-weight: 800; color: var(--ink); font-size: 1.25rem; }

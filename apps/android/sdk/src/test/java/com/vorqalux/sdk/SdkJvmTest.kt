@@ -75,13 +75,13 @@ class SdkJvmTest {
         val prepared = tx.prepareBytes("source.bin", source)
         assertEquals(100_000L, prepared.fileSize)
         assertArrayEquals(sha256(source), prepared.fileSha256)
-        val info = tx.start(settings, VorqaluxSender.Surface(1280, 800, 120.0, label = "essai JVM"))
+        val info = tx.start(settings, VorqaluxSender.Surface(1280, 800, 120.0).apply { label = "essai JVM" })
         assertEquals(1280, info.frameWidth)
         assertEquals(6, info.hold)
         assertTrue(tx.startJson().startsWith("{"))
         val rx = VorqaluxReceiver.open(
             store,
-            VorqaluxReceiver.Config(diskBudgetBytes = 1L shl 30, advancedJson = """{"input_queue": 4096, "degrade": false}"""),
+            VorqaluxReceiver.Config(1L shl 30).apply { advancedJson = """{"input_queue": 4096, "degrade": false}""" },
         )
         val size = info.frameWidth * info.frameHeight
         var pending = ByteBuffer.allocateDirect(size)
@@ -154,7 +154,7 @@ class SdkJvmTest {
         val src = Files.createTempFile("vq-sdk-src-", ".bin").toFile()
         src.writeBytes(data(20_000))
         assertEquals(20_000L, tx.prepareFile(src).fileSize)
-        assertEquals(20_000L to 20_000L, tx.prepareProgress())
+        tx.prepareProgress().let { assertEquals(20_000L to 20_000L, it.readBytes to it.totalBytes) }
         val info = tx.start(settings, VorqaluxSender.Surface(1280, 800, 120.0))
         val size = info.frameWidth * info.frameHeight
         val backing = ByteBuffer.allocateDirect(size)
@@ -195,7 +195,7 @@ class SdkJvmTest {
         }
         // Clé réservée au consentement dans la configuration avancée.
         try {
-            VorqaluxReceiver.open(store, VorqaluxReceiver.Config(1L shl 20, advancedJson = """{"accept":"first"}"""))
+            VorqaluxReceiver.open(store, VorqaluxReceiver.Config(1L shl 20).apply { advancedJson = """{"accept":"first"}""" })
             fail("consentement contourné")
         } catch (e: VorqaluxException) {
             assertEquals(VqStatus.E_INVALID_CONFIG, e.code)
@@ -256,6 +256,22 @@ class SdkJvmTest {
         assertEquals(33, VqStatus.all().size)
     }
 
+    /** États et issues du SDK : mêmes noms et mêmes valeurs que les macros de `vorqalux.h`. */
+    @Test
+    fun statesAndResultsMatchTheHeader() {
+        val header = File("../../../crates/capi/include/vorqalux.h").readText()
+        fun macros(prefix: String) = Regex("#define $prefix(\\w+)\\s+(\\d+)").findAll(header)
+            .associate { it.groupValues[1] to it.groupValues[2].toLong() }
+        val states = macros("VQRX_STATE_")
+        assertEquals(VorqaluxReceiver.State.entries.map { it.name }.toSet(), states.keys)
+        for ((name, code) in states) assertEquals(name, VorqaluxReceiver.state(code).name)
+        val results = macros("VQRX_RESULT_")
+        assertEquals(VorqaluxReceiver.Status.entries.map { it.name }.toSet(), results.keys)
+        for ((name, code) in results) assertEquals(name, VorqaluxReceiver.status(code).name)
+        assertEquals(VorqaluxReceiver.State.UNKNOWN, VorqaluxReceiver.state(99))
+        assertEquals(VorqaluxReceiver.Status.UNKNOWN, VorqaluxReceiver.status(-1))
+    }
+
     /**
      * Relecture MIG-10, C7 : [VorqaluxSender.halt] ne lève jamais, même lancé depuis un autre fil
      * pendant [VorqaluxSender.close] (et après).
@@ -292,7 +308,7 @@ class SdkJvmTest {
     fun anOlderLibraryIsRefused() {
         Vorqalux.receiverInfoJson()
         Vorqalux.senderInfoJson()
-        assertEquals(4, Vorqalux.ABI_MINOR)
+        assertEquals(5, Vorqalux.ABI_MINOR)
         val next = (RxNative.nativeAbiVersion() and 0xFFFF) + 1
         for (check in listOf<(Int) -> Unit>(Vorqalux::requireRxAbi, Vorqalux::requireTxAbi)) {
             check(Vorqalux.ABI_MINOR)
@@ -316,8 +332,8 @@ class SdkJvmTest {
     fun everyNativeFunctionIsExercised() {
         Vorqalux.receiverInfoJson()
         Vorqalux.senderInfoJson()
-        // Majeure attendue, mineure au moins celle que demande le SDK (la 3.4, qui porte les
-        // sources multiples, l'état de l'appareil et la trace, SourcesJvmTest) ; une demande plus ancienne reste acceptée.
+        // Majeure attendue, mineure au moins celle que demande le SDK (la 3.5, qui porte la
+        // reprise automatique, ResumeJvmTest) ; une demande plus ancienne reste acceptée.
         for (v in listOf(RxNative.nativeAbiVersion(), TxNative.nativeAbiVersion())) {
             assertEquals(Vorqalux.ABI_MAJOR, v ushr 16)
             assertTrue((v and 0xFFFF) >= Vorqalux.ABI_MINOR)

@@ -26,7 +26,7 @@
 //         échec ou piège de la classification : fichier remis quand même, sans elle ;
 //     règles pures du composant : écran d'un texte ou d'un lien (deliveredView), cadre de visée sur l'image (containRect), pourcentage jamais à
 //         100 avant la fin (percentOf), politique de verrouillage des réglages de la caméra
-//         (LockPolicy), diagnostic sans identifiant de caméra (publicSettings), voie
+//         (LockPolicy), pose et gain d'une webcam (webcamSettings), diagnostic sans identifiant de caméra (publicSettings), voie
 //         d'enregistrement (saveWay).
 //
 //   node tools/web_rx.mjs y4m TX.wasm SORTIE.y4m [--taille OCTETS] [--cam LxH] [--secondes S] [--nom-hostile] [--contenu petit|texte|lien]
@@ -636,6 +636,87 @@ async function aller(nom, taille, cam, plan, opts = {}) {
     const attendu = [null, null, null, "lock", null, null, null, "release", null, null, "lock"];
     controle(JSON.stringify(suite) === JSON.stringify(attendu),
       `réglages figés après 1 s d'écran accroché, relâchés après 3 s d'écran perdu, jamais avant l'accroche : ${JSON.stringify(suite)}`);
+    // Qualité de lecture sous l'aperçu : relevés fabriqués, un toutes les 100 ms ; 12,5 blocs robustes par seconde.
+    const lecture = (suite, { taille = [1920, 1080], ecran = [2528, 1344, 20] } = {}) => {
+      const g = new composant.ReadingGauge(); const st = { locked_recently: true, signal: { screen: ecran, sums: { frames: 0, scale: 0, clean_rows: 0, rms_px: 0 } },
+        states: { by_type: [{ type: "c2:3", blocks: 0, blocks_decoded: 0 }, { type: "c6:0", blocks: 0, blocks_decoded: 0 }] } };
+      const vus = []; let t = 0;
+      for (const [duree, part, echelle = 0.478, flux = 1] of suite) for (let i = 0; i < duree * 10; i += 1, t += 100) {
+        st.locked_recently = part !== null;
+        if (part !== null) { const e = st.states.by_type[1]; e.blocks += 1.25 * flux; e.blocks_decoded += 1.25 * flux * part; st.states.by_type[0].blocks += 5 * flux; st.signal.sums.frames += 3; st.signal.sums.scale += 3 * echelle; }
+        const n = g.update(t, structuredClone(st), taille);
+        if (!vus.length || vus.at(-1)[1] !== n) vus.push([t / 1000, n]);
+      }
+      return vus;
+    };
+    const suiteDe = (v) => v.map((x) => x[1]).join(" ");
+    // Parts lues par tranche de 5 s dans l'essai du 2026-12-30 (après-midi).
+    const essai = lecture([0.88, 0.71, 0.65, 0.09, 0.48, 1, 0.45, 0.6, 0.78, 0.86, 0, 0.55, 0.66, 0.89, 0.87, 0.89].map((p) => [5, p]));
+    const ecarts = essai.slice(2).map((x, i) => x[0] - essai[i + 1][0]);
+    controle(suiteDe(essai) === " good fair poor fair good fair good fair poor fair good" && Math.min(...ecarts) >= 4,
+      `qualité de lecture sur les parts de l'essai du 2026-12-30 : ${essai.map((x) => `${x[0]} s ${x[1]}`).join(", ")} ; quatre secondes au moins par niveau (${Math.min(...ecarts).toFixed(1)} s)`);
+    const bord = [0.8, 0.35].map((m) => lecture([[4, m === 0.8 ? 0.95 : 0.1], ...Array.from({ length: 40 }, (_, i) => [1, m + (i % 2 ? 0.06 : -0.06)])]));
+    controle(suiteDe(bord[0]) === " good" && suiteDe(bord[1]) === " poor", `part qui oscille autour d'un seuil pendant 40 s : aucun changement (${bord.map(suiteDe).join(" ;")})`);
+    const loin = [lecture([[6, 0, 0.22]]), lecture([[6, 0, 0.478]]), lecture([[6, 1, 0.22]]), lecture([[6, 0, 0.22]], { taille: [640, 360] }), lecture([[6, 0, 0.22], [12, 0, 0.32], [6, 0, 0.36]]), lecture([[6, 1], [6, null], [6, 1]])].map(suiteDe);
+    controle(loin.join("|") === " far| poor| good| poor| far poor| good lost  good",
+      `« rapprochez » seulement si la lecture est mauvaise, les cellules petites et la place suffisante ; écran perdu puis retrouvé : ${loin.join(" |")}`);
+    // Écran trouvé mais plus aucun état nouveau (émetteur figé) ; accroché sans rien lire dès le départ ; calcul lent ; caméra muette.
+    const fige = lecture([[6, 1], [10, 1, 0.478, 0], [6, 1]]), rien = lecture([[10, 1, 0.478, 0]]), lent = lecture([[20, 1, 0.478, 0.2]]);
+    const muette = new composant.ReadingGauge();
+    const releveDe = (blocks) => ({ locked_recently: true, signal: {}, states: { by_type: [{ type: "c6:0", blocks, blocks_decoded: blocks }] } });
+    muette.update(0, releveDe(0)); muette.update(1000, releveDe(12));
+    const silence = [muette.level, muette.quiet(4900), muette.quiet(5100)];
+    controle(suiteDe(fige) === " good still good" && fige[2][0] - 6 <= 5 && fige[3][0] - 16 <= 2 && suiteDe(rien) === " still" && suiteDe(lent) === " good" && silence.join() === "good,good,still",
+      `plus rien de nouveau : dit ${(fige[2][0] - 6).toFixed(1)} s après l'arrêt, levé ${(fige[3][0] - 16).toFixed(1)} s après la reprise ; dit aussi à ${rien[1][0]} s si rien n'est jamais venu et sans image depuis 4 s ; un calcul lent n'est pas pris pour un arrêt`);
+    // Aperçu en miroir : facingMode d'abord, sinon ordinateur seulement.
+    const pc = { os: "Windows", mobile: false }, tel = { os: "Android", mobile: true }, tablette = { os: "Android", mobile: false }, tux = { os: "Linux", mobile: false };
+    const cas = [["user", tel, false, false, true], ["user", null, false, true, true], ["environment", pc, true, false, false], ["environment", null, true, false, false], ["left", pc, true, false, false],
+      [undefined, pc, false, false, true], [undefined, tel, true, false, false], [undefined, tablette, true, false, false], [undefined, null, true, false, true], [undefined, null, false, false, false], ["", pc, false, false, true],
+      [undefined, tux, true, false, true], [undefined, tux, false, false, false], [undefined, null, true, true, false]];
+    controle(cas.every(([f, h, m, i, v]) => composant.mirrored(f, h, m, i) === v), `aperçu en miroir : ${cas.length} cas (caméra frontale et ordinateur oui ; caméra arrière, téléphone, tablette, iPad avec souris ou téléphone en version pour ordinateur non)`);
+    // Pose et gain d'une webcam : mêmes choix que le récepteur natif (`short_exposure_follows_the_driver_range`,
+    // apps/webcam-rx/src/controls.rs), plages en log2 secondes traduites comme le fait Chromium sous Windows.
+    const us = (n) => 10000 * 2 ** n;
+    const pilote = (min, max, pas = 1) => ({ exposureMode: ["continuous", "manual"], exposureTime: { min: us(min), max: us(max), step: (2 ** pas - 1) * us(min) },
+      exposureCompensation: { min: 0, max: 128, step: 1 } });
+    const win = { os: "Windows", mobile: false };
+    const pose = (caps, hote = win) => composant.webcamSettings(caps, hote);
+    const log2 = [[-11, -3, 1, -7], [-13, -8, 1, -8], [-6, 0, 1, -6], [-12, -2, 2, -6], [-13, -1, 2, -7], [-8, 0, 1, -7]];
+    const faux = log2.filter(([a, b, p, v]) => pose(pilote(a, b, p))?.exposureTime !== us(v));
+    // Relevé du 2026-12-30 (USB2.0 FHD UVC WebCam, Chrome 159, Windows).
+    const releve = pose({ exposureMode: ["continuous", "manual"], exposureTime: { max: 10000, min: 39.0625, step: 39.0625 }, exposureCompensation: { max: 128, min: 0, step: 1 } });
+    const linux = pose({ exposureMode: ["manual", "continuous"], exposureTime: { min: 3, max: 2047, step: 1 }, exposureCompensation: { min: -2, max: 2, step: 0.1 } }, { os: "Linux", mobile: false });
+    const nuls = [pose(pilote(-5, 0)), pose({ ...pilote(-11, -3), exposureMode: ["continuous"] }), pose({ ...pilote(-11, -3), exposureTime: undefined }), pose({}), pose(null),
+      pose(pilote(-11, -3), { os: "Android", mobile: true }), pose(pilote(-11, -3), { os: "Android", mobile: false }), pose(pilote(-11, -3), null)];
+    controle(faux.length === 0 && releve.exposureTime === 78.125 && releve.gain === 128 && linux.exposureTime === 78 && linux.gain === null && nuls.every((v) => v === null),
+      `pose et gain de webcam : ${log2.length} plages du pilote comme le récepteur natif ; relevé du 2026-12-30 : ${JSON.stringify(releve)} ; Linux : ${JSON.stringify(linux)} ; ${nuls.length} cas laissés à l'automatisme (téléphone, système inconnu, pose non réglable ou trop longue)${faux.length ? ` ; en défaut : ${JSON.stringify(faux)}` : ""}`);
+    // Réglages d'origine : rendus tels que trouvés ; un réglage impossible à rendre n'est pas dans l'origine.
+    {
+      const caps = { exposureMode: ["continuous", "manual"], whiteBalanceMode: ["manual"], focusMode: ["continuous", "single-shot"] };
+      const auto = { exposureMode: "continuous", exposureTime: 156.25, exposureCompensation: 64, whiteBalanceMode: "none", colorTemperature: 4600, focusMode: "continuous" };
+      const main = { ...auto, exposureMode: "manual", exposureTime: 312.5, whiteBalanceMode: "manual" };
+      const o = composant.originOf(auto, caps), m = composant.originOf(main, caps), a = composant.originOf(main, caps, true);
+      const j = JSON.stringify;
+      controle(j(o) === '{"focusMode":"continuous","exposureMode":"continuous","exposureCompensation":64}'
+        && j(m) === '{"focusMode":"continuous","exposureMode":"manual","exposureTime":312.5,"whiteBalanceMode":"manual","colorTemperature":4600,"exposureCompensation":64}'
+        && a.exposureMode === "continuous" && a.exposureTime === undefined && a.whiteBalanceMode === "manual"
+        && j(composant.originConstraint(m, "exposureMode")) === '{"exposureMode":"manual","exposureTime":312.5}' && j(composant.originConstraint(m, "exposureCompensation")) === '{"exposureCompensation":64}'
+        && composant.isOrigin(main, m, "exposureMode") && !composant.isOrigin({ ...main, exposureTime: 78.125 }, m, "exposureMode") && !composant.isOrigin(auto, m, "exposureMode")
+        && composant.isOrigin({ ...auto, exposureTime: 78.125 }, o, "exposureMode") && !composant.isOrigin({ exposureCompensation: 128 }, o, "exposureCompensation") && !composant.isOrigin({}, o, "exposureCompensation"),
+        `réglages d'origine d'une webcam : automatiques ${j(o)} ; manuels ${j(m)} ; relecture exigée égale`);
+    }
+    // Trace de la version d'avant : tous les modes réglables en manuel, pose comprise ; relevé du 2026-12-30.
+    {
+      const caps = { exposureMode: ["continuous", "manual"], whiteBalanceMode: ["continuous", "manual"] };
+      const releve = { exposureMode: "manual", exposureTime: 156.25, whiteBalanceMode: "manual", colorTemperature: 4600 };
+      const f = composant.frozenByOldVersion;
+      controle(f(releve, caps) && !f({ ...releve, whiteBalanceMode: "continuous" }, caps) && !f({ ...releve, exposureMode: "continuous" }, caps)
+        && !f(releve, { whiteBalanceMode: ["continuous", "manual"] }) && !f({}, {}) && !f({ ...releve, focusMode: "continuous", focusDistance: 10 }, { ...caps, focusMode: ["continuous", "manual"] }),
+        "trace de la version d'avant : relevé du 2026-12-30 reconnu ; un seul mode réglable resté automatique, pose non réglable ou caméra sans réglage : non");
+    }
+    // Sonde du navigateur : modules minimaux admis ici ; un module sans rapport avec eux est refusé.
+    controle(composant.WASM_PROBES.length === 2 && composant.WASM_PROBES.every((b) => WebAssembly.validate(new Uint8Array(b))) && !WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1])),
+      "sondes WebAssembly (SIMD, types référence) valides ici");
     const ps = composant.publicSettings({ width: 1920, height: 1080, deviceId: "abc", groupId: "def", frameRate: 30 });
     controle(!("deviceId" in ps) && !("groupId" in ps) && ps.width === 1920, `diagnostic sans deviceId ni groupId : ${JSON.stringify(ps)}`);
   }

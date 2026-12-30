@@ -12,9 +12,9 @@
 //   1. toutes les images, dans l'ordre : durée par image et par étage (front, assemblage,
 //      étalonnage, LDPC, transport ; horloge de l'hôte lue par le module entre les étages),
 //      mémoire du module, image et instant de la complétion (accord donné à la question) ;
-//   2. temps réel SIMULÉ : les images arrivent à leur horodatage ; une image n'est traitée que si
-//      le décodage de la précédente est fini (sinon sautée, jamais mise en file), comme le
-//      composant ; durée de traitement = temps CPU mesuré du décodage × F (F = 1 : ce poste ;
+//   2. temps réel SIMULÉ : les images arrivent à leur horodatage ; pendant un décodage, seule la
+//      plus récente attend (une nouvelle la remplace, sautée), comme le composant depuis le
+//      2026-12-30 ; --sans-attente : toute image arrivée pendant un décodage est sautée ; durée de traitement = temps CPU mesuré du décodage × F (F = 1 : ce poste ;
 //      F > 1 : appareil supposé F fois plus lent, HYPOTHÈSE). Rend les images traitées et
 //      sautées et l'instant de la complétion.
 // Durées murales de CE poste (Node, mono-fil) : pas une mesure sur téléphone ni dans un
@@ -40,6 +40,8 @@ const degrade = opt("--degrade");
 // 1904 × 1064, image caméra 1920 × 1080, une image par état, image directe) jusqu'à la
 // complétion : mémoire du module et stockage au plus haut (mémoire bornée, taille maximale).
 const memoire = opt("--memoire");
+const iAttente = args.indexOf("--sans-attente");
+if (iAttente >= 0) args.splice(iAttente, 1);
 const [cheminRx, ...jeux] = args;
 if (!cheminRx) {
   console.error("usage : node research/tools/web_rx_mesure.mjs RX.wasm [--tx TX.wasm] [--lenteur F,F…] [JEU…]");
@@ -200,22 +202,29 @@ async function passeTempsReel(jeu, lenteur) {
   const rx = await recepteur();
   let libre = -Infinity;
   let traitees = 0, sautees = 0, perduesDepuis = 0;
-  let complet = null;
+  let complet = null, attend = null;
   const t0 = jeu.images[0].ts;
-  for (const im of jeu.images) {
-    if (im.ts < libre) { sautees += 1; perduesDepuis += 1 + im.perdues; continue; }
+  const traiter = (im, debut) => {
     // Coût : temps CPU du processus pendant le décodage (moins sensible que la durée murale aux
     // autres travaux du poste), multiplié par la lenteur supposée.
     const d = rx.soumettre(im.lire(), jeu.w, jeu.h, im.ts, perduesDepuis + im.perdues);
     const e = rx.etat();
     if (e.phase === "question") rx.repondre(e.question.seq, true);
-    const cout = d[6] * lenteur;
-    libre = im.ts + cout;
+    libre = debut + d[6] * lenteur;
     perduesDepuis = 0;
     traitees += 1;
-    if (e.phase === "complete") { complet = (libre - t0) / 1000; break; }
+    if (e.phase === "complete") complet = (libre - t0) / 1000;
+  };
+  for (const im of jeu.images) {
+    if (attend && libre <= im.ts) { const a = attend; attend = null; traiter(a, libre); }
+    if (complet !== null) break;
+    if (im.ts >= libre) { traiter(im, im.ts); if (complet !== null) break; continue; }
+    const perdue = iAttente >= 0 ? im : attend;
+    if (perdue) { sautees += 1; perduesDepuis += 1 + perdue.perdues; }
+    if (iAttente < 0) attend = im;
   }
-  return { traitees, sautees, complet };
+  const types = rx.etat().states.by_type.map((t) => `${t.type} ${t.blocks_decoded}/${t.blocks} (${t.states} états)`).join(", ");
+  return { traitees, sautees, complet, types };
 }
 
 console.log(`node ${process.version} ; récepteur ${cheminRx} (${readFileSync(cheminRx).length} octets)${cheminTx ? ` ; émetteur ${cheminTx}` : ""} ; dégradation ${degrade || "du module (20,1)"}`);
@@ -269,7 +278,7 @@ for (const fabrique of tous) {
   console.log(`  mémoire du module : ${(p.memMax / 1048576).toFixed(1).replace(".", ",")} Mio au plus ; stockage en fin : ${(p.stockage / 1048576).toFixed(2).replace(".", ",")} Mio`);
   for (const f of lenteurs) {
     const r = await passeTempsReel(jeu, f);
-    console.log(`  temps réel simulé ×${f} : ${r.traitees} images traitées, ${r.sautees} sautées ; complet ${r.complet === null ? "NON (fin du jeu)" : `en ${r.complet.toFixed(2).replace(".", ",")} s`}`);
+    console.log(`  temps réel simulé ×${f} : ${r.traitees} images traitées, ${r.sautees} sautées ; complet ${r.complet === null ? "NON (fin du jeu)" : `en ${r.complet.toFixed(2).replace(".", ",")} s`} ; ${r.types}`);
   }
   jeu.fermer();
 }

@@ -199,7 +199,7 @@ d'une seule exécution complète ; ils situent un ordre de grandeur, pas une per
 - Coût sur téléphone : NOT RUN. Le facteur de lenteur réel du S24+ face à ce poste est inconnu ;
   les colonnes ×2 et ×4 du § 4 ne sont que des hypothèses.
 
-## 8. Reproduire
+## 8. Reproduire (résultats du 2026-12-16)
 
 ```bash
 # Module (Git Bash, racine du dépôt) : bash tools/build-web-rx.sh affiche son chemin.
@@ -213,4 +213,97 @@ node research/tools/web_rx_mesure.mjs RX.wasm --tx TX.wasm --lenteur 1,2,4 a720 
 node research/tools/web_rx_mesure.mjs RX.wasm --tx TX.wasm --memoire 33554432 --lenteur 1
 ```
 
+Depuis le 2026-12-30, le temps réel simulé fait attendre l'image la plus récente, comme le composant ;
+`--sans-attente` rejoue la règle d'avant.
+
 Jeux et sorties brutes : hors dépôt (`D:/dev/VORQALUX/work/webrx/`, 5 Go d'images), non archivés.
+
+## 9. Webcam d'ordinateur (2026-12-30)
+
+Origine : premier essai du récepteur en ligne avec une vraie webcam (`web/receiver/README.md` § 9). Une
+seule prise. MESURE : 14,3 ms médians par image (95e centile 68,3), 27 % des images sautées, seul `c6:0` lu,
+128 blocs sur 230 ; 115 états `c6:0` décodés, quand l'écran en a émis environ 280 pendant ce temps (CALCUL,
+à 20 états par seconde).
+
+**Trois défauts du module, un de la page :**
+
+1. Le saut du LDPC (§ 5, règle 2) s'appliquait aussi au type le plus robuste, que la politique de
+   `vq-fast` ne saute jamais. Trois états `c6:0` manqués de suite suffisaient à en sauter jusqu'à 64, pendant
+   4 s au plus.
+2. Le plafond de 20 itérations (§ 5, règle 1) s'appliquait aussi à ce type. SIMULATION, image juste à la
+   limite, toutes les images traitées : 80 blocs sur 100 à 20 itérations, 100 sur 100 à 50.
+3. Module construit sans instructions SIMD, alors que le LDPC décode 16 blocs à la fois : quatre à cinq fois
+   plus lent (part du LDPC, mêmes images : 117 % du temps réel sans, 24 à 26 % avec ; TEST, Node, poste chargé).
+4. La page sautait toute image arrivée pendant un décodage, même fini une milliseconde plus tard.
+
+**Corrections** : type le plus robuste jamais sauté, 50 itérations jusqu'à 16 blocs par état ; un état sauté
+compte comme un échec pour `vq-fast`, qui évite alors aussi sa démodulation ; réessai d'un type illisible au
+plus tard après 16 s (4 s avant), ou dès que l'écran perdu est retrouvé ; module en SIMD 128 bits ; une image,
+la plus récente, attend la fin du décodage. Sans dégradation, le décodage reste identique au bit près (corpus
+commun, `node tools/web_rx.mjs corpus`).
+
+**SIMULATION** : trame 2528 × 1344, image 1920 × 1080, 0,6 pixel de caméra par pixel d'écran, pose 15,6 ms,
+obturateur déroulant 25 ms, 24 s, 720 images. Coût d'une image : durée murale sous Node × 0,4, plus 6,6 ms de
+copie, facteur choisi pour retrouver les durées de l'essai (médiane 14 à 16 ms, 95e centile 66 à 81 ms sur
+l'image limite). Trois passes pour la première ligne, deux pour les autres : la troisième, faite sur un poste
+surchargé (coûts cinq à dix fois plus élevés), est écartée. Plafond du signal : 31,3 symboles par seconde.
+
+| Module et page | Image nette (flou σ 2,0) | Image limite (flou σ 2,78) |
+|---|---|---|
+| en ligne le 2026-12-28 | 28,0 à 29,0 symboles/s ; 101 à 139 images sautées | 0,4 à 0,7 ; 108 à 167 |
+| même code, SIMD | 31,1 à 31,3 ; 16 à 56 | 0,6 à 1,5 ; 40 à 54 |
+| corrigé, sans attente | 31,3 ; 4 à 21 | 26,5 à 26,7 ; 66 à 76 |
+| corrigé | 31,3 ; 0 | 27,2 ; 1 |
+
+Appareil plus lent (HYPOTHÈSE, une passe) : à coût 2,5 fois plus élevé, l'image nette passe de 21,7 à
+31,3 symboles par seconde et l'image limite de 0,9 à 24,3 ; à coût cinq fois plus élevé, de 11,3 à 28,6, et de
+rien à 12,1.
+
+**Balayage du flou** (relecture adverse du 2026-12-30, même trame, même facteur, 12 s, une passe), symboles par
+seconde :
+
+| Flou σ | En ligne le 2026-12-28 | Corrigé | Rapport |
+|---|---:|---:|---:|
+| 2,4 | 27,2 | 31,3 | 1,2 |
+| 2,6 | 24,1 | 31,3 | 1,3 |
+| 2,7 | 17,2 | 30,9 | 1,8 |
+| 2,78 | 3,2 | 28,4 | 9 |
+| 2,9 | 0 | 0 | sans objet |
+
+Lecture : le gain vaut 1,2 à 1,8 fois presque partout. L'écart énorme du tableau précédent n'existe que sur un
+dixième de pixel de flou, là où 20 itérations échouent et 50 passent ; au-delà, rien n'est lu dans les deux cas.
+L'essai réel (56 % des blocs `c6:0` lus) tombe entre 2,7 et 2,78 ; ces nombres ne prédisent pas son débit. La pose de 7,8 ms n'a pas d'effet net dans
+cette simulation : son intérêt vient de la séance native du 2026-12-13 (`SEANCE_webcam_2026-12-13.md`) et reste
+à montrer isolément : l'essai réel de l'après-midi (ci-dessous) change tout à la fois. Dans Chrome sans tête, même contrôle qu'au § 4 bis : 0 image
+sautée sur 164 dans deux passages, 9 sur 166 dans un troisième (32 sur 164 le 2026-12-16).
+
+**Essai réel avec la version corrigée** (MESURE, 2026-12-30 après-midi, une prise, même webcam filmant un téléphone) : 5,3 ms
+médians par image (95e centile 37,4), 12 images sautées sur 2 619, 494 états `c6:0` décodés sur environ 527 émis (94 %,
+contre 41 % le matin ; CALCUL), 657 blocs lus sur 988 (66 %, contre 56 %). Les états rattrapés expliquent un facteur 2,3,
+les blocs mieux lus 1,2. Débit après l'accord : 1 466 symboles de 256 octets en 74,5 s, 4,9 Kio/s (298 en 40,5 s le matin,
+1,8 Kio/s), sans compter ceux gardés avant l'accord (182 et 23). Dans le second facteur, la pose, le gain, les 50 itérations et la visée ne se séparent pas.
+
+**Ce qui dit pourquoi une lecture est mauvaise** (SIMULATION, 2026-12-30, même trame, pose 7,8 ms, 2,5 s, une passe, toutes
+les images traitées ; dérive de 0,5 pixel par seconde sauf mention) :
+
+| Cas | Pixels par pixel d'écran | Blocs `c6:0` lus | Erreur sur les cellules de référence | Rangées propres | Résidu géométrique (pixels) |
+|---|---:|---:|---:|---:|---:|
+| loin, flou σ 1 | 0,42 | 30/30 | 0,011 | 0,91 | 0,81 |
+| loin, flou σ 1 | 0,30 | 30/30 | 0,114 | 0,94 | 0,82 |
+| loin, flou σ 1 | 0,26 | 30/30 | 0,175 | 0,95 | 0,89 |
+| loin, flou σ 1 | 0,22 | 0/30 | 0,231 | 0,96 | 1,07 |
+| flou σ 2 | 0,48 | 30/30 | 0,166 | 0,90 | 1,64 |
+| flou σ 2,5 | 0,48 | 0/30 | 0,237 | 0,90 | 2,19 |
+| flou σ 3 | 0,70 | 30/30 | 0,167 | 0,91 | 2,38 |
+| flou σ 4 | 0,70 | 0/30 | 0,259 | 0,90 | 3,37 |
+| dérive de 200 pixels/s, flou σ 1 | 0,48 | 30/30 | 0,001 | 0,85 | 0,91 |
+
+L'erreur de référence dit SI la lecture passe (limite entre 0,18 et 0,23), pas pourquoi. L'échelle désigne à elle seule
+l'éloignement. Le résidu suit le flou ici, mais une vraie optique déforme aussi l'image et aucune valeur réelle n'a encore été
+relevée ; la dérive ne gêne pas la lecture, et le tremblement d'une main n'est pas simulé. Le composant ne nomme donc que
+l'éloignement. À l'échelle moyenne de l'essai réel, 0,48, la simulation lit tout avec un flou σ de 1 : ses pertes ne viennent sans
+doute pas de l'éloignement (HYPOTHÈSE ; le canal n'est pas calibré).
+
+Jeux : `vorqalux-lab fast-synth --size 3013709 --width 2528 --height 1344 --module 20 --program
+c2:3x4,c2:2x3,c4:3x4,c6:0x5 --hold 6 --refresh 120 --sensor 1920x1080 --scale 0.6 --exposure-ms 15.625
+--readout-ms 25 --blur 2.0 (ou 2.78) --seconds 24 --phase-ms 7`.

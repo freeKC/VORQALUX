@@ -687,3 +687,84 @@ fn texte_ou_lien_recu_par_la_regle_du_coeur() {
     let mut e = Engine::new(MAX_FILE_BYTES, native_clock).unwrap();
     assert!(e.classify_delivered().is_err(), "aucun fichier reçu");
 }
+
+/// Image adoucie par une moyenne glissante de `2 r + 1` pixels, trois fois dans chaque sens (proche
+/// d'un flou gaussien) : les cellules fines deviennent illisibles, les grosses restent lues.
+fn flou(img: &[u8], (w, h): (usize, usize), r: usize) -> Vec<u8> {
+    let mut a: Vec<u32> = img.iter().map(|&v| u32::from(v) << 8).collect();
+    let n = (2 * r + 1) as u32;
+    for _ in 0..3 {
+        for (len, pas, lignes, saut) in [(w, 1, h, w), (h, w, w, 1)] {
+            for l in 0..lignes {
+                let at = |i: usize| l * saut + i * pas;
+                let src: Vec<u32> = (0..len).map(|i| a[at(i)]).collect();
+                let lu = |i: isize| src[i.clamp(0, len as isize - 1) as usize];
+                let r = r as isize;
+                let mut s: u32 = (-r..=r).map(lu).sum();
+                for i in 0..len as isize {
+                    a[at(i as usize)] = s / n;
+                    s = s + lu(i + r + 1) - lu(i - r);
+                }
+            }
+        }
+    }
+    a.iter().map(|&v| (v >> 8) as u8).collect()
+}
+
+/// Type le plus robuste jamais sauté, même après de longs échecs (webcam du 2026-12-30 : `c6:0` était
+/// le seul type lu, et ses états étaient sautés comme les autres après trois échecs de suite). Émission
+/// masquée assez longtemps pour que tous les types échouent, puis floue : seul `c6:0` se lit, et chacun
+/// de ses états est décodé dès le premier ; les types fins restent sautés.
+#[test]
+fn type_le_plus_robuste_jamais_saute() {
+    let data: Arc<[u8]> = fichier(600_000, 21).into();
+    let cam = (1920, 1080);
+    let zone = (1904, 1064);
+    let mut tx = Emission::new("webcam.bin", &data, zone, 0x0400);
+    let mut e = Engine::new(MAX_FILE_BYTES, native_clock).unwrap();
+    let de = |s: &serde_json::Value, t: &str, k: &str| {
+        s["states"]["by_type"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|v| v["type"] == t)
+            .map_or(0, |v| v[k].as_u64().unwrap())
+    };
+    let mut avant = serde_json::Value::Null;
+    for n in 0..160u32 {
+        let mut img = tx.next_camera(cam, zone);
+        if n < 64 {
+            // Données illisibles, marqueurs, bandeaux et règles intacts.
+            for y in 200..880 {
+                for (x, v) in img[y * cam.0 + 200..y * cam.0 + 1720]
+                    .iter_mut()
+                    .enumerate()
+                {
+                    *v = ((x * 7919 + y * 104_729 + n as usize * 31) % 251) as u8;
+                }
+            }
+        } else {
+            img = flou(&img, cam, 1);
+        }
+        if n == 64 {
+            avant = status(&e);
+        }
+        e.submit(&luma_plane(&img, cam), 50.0 * f64::from(n) + 1.0, 0)
+            .unwrap();
+    }
+    let s = status(&e);
+    assert_eq!(de(&avant, "c6:0", "blocks_decoded"), 0, "{avant}");
+    assert!(de(&avant, "c6:0", "states") >= 18, "{avant}");
+    assert_eq!(de(&s, "c6:0", "ldpc_skipped"), 0, "{s}");
+    assert_eq!(de(&s, "c6:0", "front_skipped"), 0, "{s}");
+    let lus = de(&s, "c6:0", "blocks_decoded");
+    assert!(lus >= 28, "{lus} blocs c6:0 lus sur 30 émis : {s}");
+    for t in ["c2:3", "c2:2"] {
+        assert_eq!(de(&s, t, "blocks_decoded"), 0, "{t} : {s}");
+        let sautes = de(&s, t, "ldpc_skipped") + de(&s, t, "front_skipped");
+        assert!(sautes > de(&s, t, "states"), "{t} : {s}");
+    }
+    // Relevés du diagnostic : une image par état, aucun état manqué.
+    assert_eq!(s["states"]["seen"], s["states"]["span"], "{s}");
+    assert_eq!(s["signal"]["screen"][0], 1904, "{s}");
+}

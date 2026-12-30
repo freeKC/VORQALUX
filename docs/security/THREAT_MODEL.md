@@ -40,7 +40,7 @@ pseudo-aléatoires (`fuzz/cibles/tests/essais.rs`).
 | Image de caméra, profil P0 | `crates/phy/src/demod.rs` | écran | `image_p0`, `image_brute` |
 | Description d'une image (dimensions, pas, recadrage) | `crates/vq-frame/src/lib.rs`, `crates/vorqalux-rx/src/runtime/frame.rs` | hôte | `geometrie_image` |
 | Image MJPEG d'une webcam, sous Linux | `apps/webcam-rx/src/mjpeg.rs`, `apps/webcam-rx/src/mjpeg_linux.rs` | périphérique | `mjpeg` |
-| Bandeau FF1 (20 octets) et géométrie qui s'en déduit | `crates/vq-ff1/src/banner.rs`, `crates/vq-ff1/src/geometry.rs` | écran | `bandeau_ff1` |
+| Bandeau FF1 (20 octets) et géométrie qui s'en déduit ; en-tête du profil universel candidat, lu par aucun récepteur à ce jour | `crates/vq-ff1/src/banner.rs`, `crates/vq-ff1/src/geometry.rs`, `crates/vq-ff1/src/universal/header.rs` | écran | `bandeau_ff1` |
 | Bloc LDPC, charge d'un bloc | `crates/softfec/src/block.rs`, `crates/vq-ff1/src/packet.rs` | écran | `bloc_ldpc`, `bloc_ff1` |
 | Paquets V1, V2, E3 et code de Reed-Solomon | `crates/wire/src/` | écran | `paquet_v1`, `paquet_v2`, `paquet_e3`, `reed_solomon` |
 | Manifeste V1, nom du fichier | `crates/wire/src/manifest.rs`, `crates/content/src/name.rs` | écran | `manifeste`, `nom_fichier` |
@@ -86,7 +86,7 @@ l'exemple borne les dimensions à 16 384 avant d'allouer (`crates/capi/examples/
 | Symbole faux au CRC juste | version identifiée par SHA-256 tronqué et non par CRC, vote entre versions, preuve de Merkle avant toute écriture dans le fichier | `crc_colliding_forgery_is_a_conflict_not_a_duplicate`, `corrupted_source_with_valid_crc_is_rejected_by_merkle_and_recovered` |
 | Panique de la bibliothèque RaptorQ | rattrapée et comptée (`run_job_guarded`, `crates/rx/src/decode.rs`) ; aucune observée. Un module WebAssembly ne peut pas la rattraper | cibles : `decode_panics` doit rester nul |
 | Écriture hors du dossier, nom trompeur | le nom reçu n'est jamais un chemin : séparateurs, caractères de contrôle, invisibles et de sens d'écriture retirés, noms de périphériques de Windows préfixés, 128 octets au plus ; le dossier de session porte le SHA-256 du manifeste | `crates/content/tests/sanitize.rs`, `hostile_name_stays_inside_session_directory` |
-| Écriture sans accord | rien n'est écrit sur le disque avant l'accord (`Receiver::confirm`), sauf dans une session déjà acceptée que son émission reprend ; les parcours « Recevoir » posent la question (`ASK_CONFIG` de `apps/desktop/src/recv.rs`, `ConsentGate` d'Android et d'iOS) | `excessive_size_is_refused_before_any_allocation` (aucune session créée) |
+| Écriture sans accord | rien n'est écrit sur le disque avant l'accord (`Receiver::confirm`), sauf dans une session déjà acceptée que son émission reprend (§ 5, point 10) ; les parcours « Recevoir » posent la question (`ASK_CONFIG` de `apps/desktop/src/recv.rs`, `ConsentGate` d'Android et d'iOS) | `excessive_size_is_refused_before_any_allocation` (aucune session créée) ; `anything_else_is_still_asked`, `an_unanswered_offer_is_never_resumed` (`crates/capi/rx/src/tests_abi35.rs`) |
 | Lien ou texte trompeur | jamais ouvert sans geste ; `http` et `https` seulement, sans partie utilisateur, ASCII, hôte montré seul, adresse revalidée juste avant l'ouverture ; caractères cachés rendus visibles | `crates/rx/tests/contenu_livre.rs`, `only_revalidated_web_addresses_reach_shell_execute` (`apps/desktop/src/received.rs`) |
 | Corruption de mémoire | code non sûr interdit dans les crates qui lisent les octets de l'écran (`forbid(unsafe_code)`) ; le JPEG est décodé en Rust sans code non sûr sous Linux | attributs des crates ; en-tête de `apps/webcam-rx/src/mjpeg_linux.rs` |
 
@@ -104,7 +104,8 @@ rejetés par la preuve de Merkle, au prix de temps et de calcul (§ 5).
 
 ### 4.3 Contre le stockage local
 
-Le dossier de travail n'est pas une frontière : qui peut y écrire peut supprimer une session. Le
+Le dossier de travail n'est pas une frontière : qui peut y écrire peut supprimer une session, ou en déposer
+une, que la reprise automatique prend pour un contenu accepté (§ 5, point 10). Le
 récepteur s'engage seulement à ne pas publier un fichier faux : manifeste relu contre le nom de son
 dossier, journal et segments protégés par CRC32C, SHA-256 complet avant publication
 (`garbage_in_persisted_files_never_panics`, `crates/rx/tests/robustness.rs` ;
@@ -151,6 +152,18 @@ la main au navigateur, qui, lui, contacte le site.
    ([rapport](../../research/reports/FUZZING_campagne_2026-12-28.md)).
 9. **Lien** : un domaine trompeur mais bien formé (`banque.example.autre.example`) n'est pas signalé
    (limite écrite de l'ADR 0019).
+10. **Reprise sans nouvel accord** : dans l'application Android, le SDK Kotlin (défaut depuis le 2026-12-30) et
+   l'interface C si l'hôte le demande (`VQRX_CONSENT_MANUAL_AUTO_RESUME`), un contenu déjà accepté reprend dès
+   que son manifeste est revu, sans question et sans limite de durée. Dans le SDK et l'interface C, seulement
+   s'il est le premier vu par la réception : dès qu'un autre, même nouveau, a été offert ou reçu, il est offert, et
+   sans réponse il n'est pas reçu. Ne pas répondre n'efface pas l'accord d'autrefois : à la réception suivante, il reprend, tant que la
+   session n'est pas supprimée. Le manifeste est public : un tiers qui l'a filmé peut le réémettre et faire
+   reprendre l'écriture, à l'insu de la personne si l'application ne montre pas la réception en cours ; réémettre
+   celui d'un contenu déjà publié le fait annoncer reçu aussitôt, sans aucune donnée. Il ne peut faire publier que
+   le fichier accepté, SHA-256 compris ; il peut consommer du calcul et de la place au-delà du budget disque, et
+   occuper le récepteur : l'autre contenu attend alors une offre. Une session posée dans le magasin par un autre
+   programme vaut accord. Parades : magasin dans le stockage privé, réception montrée à l'écran, session supprimée
+   après usage, ou `askBeforeResume`
 
 ## 6. Sûreté des personnes
 

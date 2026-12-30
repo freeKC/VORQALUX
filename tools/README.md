@@ -19,13 +19,14 @@ après `source tools/env.sh`.
 | `build-web.sh`, `build-web-rx.sh` | paquets Web de l'émetteur et du récepteur |
 | `publish-crates.sh` | contrôle puis publication ordonnée des quatorze crates sur crates.io ; elles y sont en 0.4.0 depuis le 2026-12-29 |
 | `build-npm-packages.sh` | paquets npm `@vorqalux/tx` et `@vorqalux/rx`, assemblés depuis les paquets Web construits ; non publiés au 2026-12-28 |
+| `maven_central.py`, `test_maven_central.py` | contrôle du lot Maven Central du SDK Kotlin (`:sdk:lotMavenCentral`), essai d'un projet Android neuf hors du dépôt, APK d'essai à lancer sur un appareil et lecture de son journal (`verdict`), archive du portail une fois le lot essayé et signé, et leurs essais ; ne signe ni n'envoie rien. La clé PGP doit être une clé principale non expirée, et sa partie publique être sur un serveur de clés (keyserver.ubuntu.com, keys.openpgp.org ou pgp.mit.edu), que le portail interroge |
 | `check_deps.py` | règles de dépendance DEP-1 à DEP-5 entre crates |
 | `check_sdk_docs.py`, `test_controles_sdk.py` | documentation des SDK (`docs/sdk/`) et ses essais négatifs |
 | `check_links.py`, `test_check_links.py` | liens, chemins et anciens chemins du dépôt, et leurs essais négatifs |
 | `check_chemins_essais.py`, `test_check_chemins_essais.py` | aucune lettre de lecteur en dur (`D:/…`) dans le code Rust, et ses essais négatifs (IND-I1-34) |
 | `empreintes_reference.py` | relevé des empreintes de référence (sorties figées comparées d'une version à l'autre) |
 | `fuzz.sh` | fuzzing des parseurs (`fuzz/`) : une cible ou toutes, sous Linux avec Rust nightly ; `--essais` joue les cibles en Rust stable |
-| `third_party_notices.py` | notices tierces de chaque produit livré |
+| `third_party_notices.py` | notices tierces de chaque produit livré ; celles du SDK Kotlin vont dans `apps/android/sdk/licenses/`, que l'AAR embarque |
 | `licences_amont/` | textes de licence repris au dépôt d'origine pour les composants dont l'archive n'en a pas, lus par `third_party_notices.py` |
 | `wasm_smoke.mjs`, `web_tx.mjs`, `web_rx.mjs`, `web_page.mjs`, `web_rx_page.mjs` | contrôles WebAssembly sous Node et dans un navigateur sans tête, appelés par `ci.sh` |
 | `web_archive.py`, `web_notice.py`, `web_rx_notice.mjs` | archive et avis de licence des paquets Web |

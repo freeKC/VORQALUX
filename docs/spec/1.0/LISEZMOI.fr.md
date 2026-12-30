@@ -26,7 +26,7 @@ récepteur sans lire le code.
 - **FF1 est un profil expérimental historique** (ADR 0014). Ses identifiants sont gelés, mais il ne
   deviendra pas tel quel le profil public. La version 1.0 attend un profil universel : un candidat est
   désigné depuis le 2026-12-28 ([ADR 0023](../../adr/0023-designation-du-profil-universel-candidat.md)),
-  il reste à le réaliser et à le qualifier.
+  son format est écrit dans le moteur sous des identifiants d'essai ; il reste à l'émettre, à le recevoir et à le qualifier.
 - **Ce qui manque surtout** : la qualification de ce profil et ses identifiants définitifs, une seconde implémentation
   écrite depuis la seule spécification, un corpus de conformité, la mesure avec deux récepteurs
   différents en même temps, la gouvernance.

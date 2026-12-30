@@ -227,8 +227,13 @@ https://vorqalux.com/fr/essayer/#recevoir, et là seulement. Il lit la caméra p
 `getUserMedia`, décode dans un Worker et demande l'accord avant d'écrire le fichier. Il reçoit de bout en bout dans un Chrome
 sans tête avec une fausse caméra (TEST). Sous Node, sur le poste de développement, une image
 3840 × 2160 coûte de 60 à 93 ms de calcul ; sur un téléphone, rien n'est mesuré. L'enregistrement
-du fichier reçu a été corrigé le 2026-12-18 ; aucune réception avec une vraie caméra n'a été mesurée
-depuis (NOT RUN).
+du fichier reçu a été corrigé le 2026-12-18 ; aucun fichier n'a été reçu en entier avec une vraie caméra
+depuis. Le 2026-12-30, avec la webcam 1080p d'un PC filmant l'écran d'un téléphone, il a reçu à environ
+5 Kio/s (MESURE, une prise : 1 466 symboles de 256 octets en 74,5 s après l'accord, 18 % d'un fichier de 2,1 Mio en une minute et
+demie, essai arrêté avant la fin) ; la version du matin recevait à environ 2 Kio/s. Sur l'aperçu, une ligne
+dit si la lecture est bonne, moyenne ou mauvaise ; l'aperçu d'une caméra tournée vers la personne est en miroir. Le
+composant demande Chrome ou Edge 96, Firefox 114, Safari 16.4 au moins. Avec une webcam d'ordinateur, il change
+la pose et le gain, en garde les valeurs d'origine dans le stockage local du site et les rend.
 
 Depuis le 2026-12-23, le prototype suit les applications sur deux points, essayés seulement dans un
 Chrome sans tête avec une fausse caméra (TEST), sur aucun appareil. Un petit fichier est reconstruit

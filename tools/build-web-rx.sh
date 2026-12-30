@@ -22,7 +22,8 @@
 # depuis crates/web-tx) ; node tools/web_rx.mjs corpus (corpus commun du croisement des liaisons,
 # N3 : images de --corpus, sinon écrites ici par l'exemple corpus_n3 de vorqalux-capi-rx) ; vidéo de
 # fausse caméra (tools/web_rx.mjs y4m, dans le répertoire de construction) puis
-# node tools/web_rx_page.mjs (navigateur sans tête, fausse caméra).
+# node tools/web_rx_page.mjs (navigateur sans tête, fausse caméra) ; node tools/web_rx_webcam.mjs (réglages
+# d'une webcam rendus dans tous les cas, image en attente).
 # Code de retour : 0 si le dossier est complet (et les contrôles passent), 1 sinon.
 set -uo pipefail
 
@@ -78,6 +79,12 @@ ajoute() { drapeaux="${drapeaux:+$drapeaux$'\x1f'}--remap-path-prefix=$1=$2"; }
 while IFS= read -r p; do [ -n "$p" ] && ajoute "$p" vorqalux; done < <(chemins "$depot")
 while IFS= read -r p; do [ -n "$p" ] && ajoute "$p" cargo; done < <(chemins "${CARGO_HOME:-$HOME/.cargo}")
 while IFS= read -r p; do [ -n "$p" ] && ajoute "$p" rustup; done < <(chemins "${RUSTUP_HOME:-$HOME/.rustup}")
+
+# Instructions vectorielles de WebAssembly (SIMD 128 bits) : décodage LDPC plusieurs fois plus rapide, mêmes
+# résultats au bit près (corpus commun, étape de contrôle). Le module exige aussi les types référence (cible
+# wasm32 de Rust). Au total, avec le Worker de module : Chrome ou Edge 96, Firefox 114, Safari 16.4 ; avant,
+# le composant dit que le navigateur ne convient pas.
+drapeaux="${drapeaux:+$drapeaux$'\x1f'}-Ctarget-feature=+simd128"
 
 rc=0
 CARGO_ENCODED_RUSTFLAGS="$drapeaux" cargo_rx cargo build --release --target wasm32-unknown-unknown --offline -j "$j" || rc=$?
@@ -156,6 +163,8 @@ etape "vidéo de fausse caméra (1920 × 1080, nom hostile)" sh -c "node tools/w
 etape "node tools/web_rx_page.mjs (navigateur sans tête, fausse caméra)" \
   node tools/web_rx_page.mjs "$sortie" "$y4m" "$cible/fausse-camera.json"
 rm -f "$y4m"
+etape "node tools/web_rx_webcam.mjs (réglages d'une webcam, image en attente, caméra factice)" \
+  node tools/web_rx_webcam.mjs "$sortie"
 # Petits contenus, texte et lien reçus (ADR 0022, ADR 0019) : une vidéo courte chacun (environ 75 Mo).
 for genre in petit texte lien; do
   etape "vidéo de fausse caméra ($genre)" sh -c "node tools/web_rx.mjs y4m \"$tx\" \"$y4m\" --contenu $genre > \"$cible/fausse-camera.json\""

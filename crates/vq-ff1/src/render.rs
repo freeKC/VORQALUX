@@ -57,8 +57,9 @@ use super::{
     flags_valid, mire_payload_into, pad_bit, pilot_levels_into, scramble_seed, stream_key,
     FLAG_MIRE, FLAG_MIXED, LEVEL_CODES, RAMP, STREAM_PAD,
 };
+use crate::header::HEADER_BITS;
 use crate::labgen;
-use crate::layout::{Rect, HEADER_COLS, RULER_BITS};
+use crate::layout::{FrameLayout, Rect, HEADER_COLS, RULER_BITS};
 
 /// Fond de la trame (`FORMAT.md` §3).
 pub const BACKGROUND: u8 = 188;
@@ -144,6 +145,41 @@ fn fill(img: &mut [u8], w: usize, r: Rect, v: u8) {
     }
 }
 
+/// Gabarit fixe de la trame `l` : fond, anneaux blancs, marqueurs, rampes.
+pub(crate) fn template(l: &FrameLayout) -> Vec<u8> {
+    let (w, h) = (l.width as usize, l.height as usize);
+    let mut t = vec![BACKGROUND; w * h];
+    let m = l.module;
+    for id in 0..4 {
+        fill(&mut t, w, l.marker_quiet[id], 255);
+        let r = l.marker[id];
+        for j in 0..6u32 {
+            for i in 0..6u32 {
+                let white =
+                    vq_p0::aruco::marker_cell_white(id, i as usize, j as usize).unwrap_or(true);
+                let (x0, y0) = (r.x0 + i * m, r.y0 + j * m);
+                fill(
+                    &mut t,
+                    w,
+                    Rect::new(x0, y0, x0 + m, y0 + m),
+                    if white { 255 } else { 0 },
+                );
+            }
+        }
+    }
+    for band in 0..2 {
+        for (j, e) in RAMP.iter().enumerate() {
+            fill(
+                &mut t,
+                w,
+                l.ramp_patch(band, RAMP.len() as u32, j as u32),
+                e.0,
+            );
+        }
+    }
+    t
+}
+
 impl Ff1Renderer {
     /// Rendu pour la géométrie `geo`, les drapeaux `flags` et l'étiquette `tag` (nulle en mode
     /// mire). Drapeaux admis : ceux que le bandeau admet ([`super::flags_valid`]) ; avec
@@ -180,36 +216,7 @@ impl Ff1Renderer {
             return Err(RenderError::Types);
         }
         let l = &geo.layout;
-        let (w, h) = (l.width as usize, l.height as usize);
-        let mut t = vec![BACKGROUND; w * h];
-        let m = l.module;
-        for id in 0..4 {
-            fill(&mut t, w, l.marker_quiet[id], 255);
-            let r = l.marker[id];
-            for j in 0..6u32 {
-                for i in 0..6u32 {
-                    let white =
-                        vq_p0::aruco::marker_cell_white(id, i as usize, j as usize).unwrap_or(true);
-                    let (x0, y0) = (r.x0 + i * m, r.y0 + j * m);
-                    fill(
-                        &mut t,
-                        w,
-                        Rect::new(x0, y0, x0 + m, y0 + m),
-                        if white { 255 } else { 0 },
-                    );
-                }
-            }
-        }
-        for band in 0..2 {
-            for (j, e) in RAMP.iter().enumerate() {
-                fill(
-                    &mut t,
-                    w,
-                    l.ramp_patch(band, RAMP.len() as u32, j as u32),
-                    e.0,
-                );
-            }
-        }
+        let t = template(l);
         // Tampons au plus grand type (cellules de données, pilotes).
         let d = geos
             .iter()
@@ -440,77 +447,108 @@ impl Ff1Renderer {
         .bits();
         let pilots = geo.grid.pilot_count();
         pilot_levels_into(&self.tag, counter, &mut self.levels[..pilots]);
-        let levels = &self.levels[..pilots];
-        let l = &geo.layout;
-        let w = l.width as usize;
-        let m = l.module;
         self.image.copy_from_slice(&self.template);
-        let img = &mut self.image;
-        // Bandeaux (haut et bas, même message).
-        for r in l.header {
-            for row in 0..4u32 {
-                let y0 = (r.y0 + row * m) as usize;
-                for col in 0..HEADER_COLS {
-                    let b = bits[(row * HEADER_COLS + col) as usize];
-                    let x0 = (r.x0 + col * m) as usize;
-                    for y in y0..y0 + m as usize {
-                        img[y * w + x0..y * w + x0 + m as usize].fill(if b { 255 } else { 0 });
-                    }
+        paint_state(
+            &mut self.image,
+            &StatePaint {
+                geo,
+                bits: &bits,
+                counter,
+                levels: &self.levels[..pilots],
+                cells: &self.cells,
+                parallel: self.parallel,
+            },
+        );
+    }
+}
+
+/// Ce qui change d'un état à l'autre, pour [`paint_state`].
+pub(crate) struct StatePaint<'a> {
+    /// Trame et grille de l'état.
+    pub geo: &'a Ff1Geometry,
+    /// 256 bits des bandeaux.
+    pub bits: &'a [bool; HEADER_BITS],
+    /// Compteur (règles).
+    pub counter: u32,
+    /// Niveaux des pilotes.
+    pub levels: &'a [u8],
+    /// Bits des cellules de données (au moins `D`).
+    pub cells: &'a [u8],
+    /// Peinture en parallèle (sans effet sans la feature `rayon`).
+    #[cfg_attr(not(feature = "rayon"), allow(dead_code))]
+    pub parallel: bool,
+}
+
+/// Peint bandeaux, règles et grille de l'état `s` dans `img`, qui contient le gabarit ([`template`]).
+pub(crate) fn paint_state(img: &mut [u8], s: &StatePaint<'_>) {
+    let (geo, bits, counter) = (s.geo, s.bits, s.counter);
+    let (levels, cells) = (s.levels, s.cells);
+    let l = &geo.layout;
+    let w = l.width as usize;
+    let m = l.module;
+    // Bandeaux (haut et bas, même message).
+    for r in l.header {
+        for row in 0..4u32 {
+            let y0 = (r.y0 + row * m) as usize;
+            for col in 0..HEADER_COLS {
+                let b = bits[(row * HEADER_COLS + col) as usize];
+                let x0 = (r.x0 + col * m) as usize;
+                for y in y0..y0 + m as usize {
+                    img[y * w + x0..y * w + x0 + m as usize].fill(if b { 255 } else { 0 });
                 }
             }
         }
-        // Règles : gray(compteur mod 64), bande 2i = bit 5 − i, bande 2i + 1 = complément.
-        let code = labgen::gray(counter % 64);
-        let (s, off) = l.ruler_stripe();
-        for r in l.ruler {
-            let y = r.y0 as usize;
-            for k in 0..2 * RULER_BITS {
-                let bit = (code >> (RULER_BITS - 1 - k / 2)) & 1 == 1;
-                let white = if k % 2 == 0 { bit } else { !bit };
-                let x0 = (r.x0 + off + k * s) as usize;
-                img[y * w + x0..y * w + x0 + s as usize].fill(if white { 255 } else { 0 });
-            }
-            let (a, b) = (r.x0 as usize, r.x1 as usize);
-            for yy in r.y0 as usize + 1..r.y1 as usize {
-                img.copy_within(y * w + a..y * w + b, yy * w + a);
-            }
+    }
+    // Règles : gray(compteur mod 64), bande 2i = bit 5 − i, bande 2i + 1 = complément.
+    let code = labgen::gray(counter % 64);
+    let (stripe, off) = l.ruler_stripe();
+    for r in l.ruler {
+        let y = r.y0 as usize;
+        for k in 0..2 * RULER_BITS {
+            let bit = (code >> (RULER_BITS - 1 - k / 2)) & 1 == 1;
+            let white = if k % 2 == 0 { bit } else { !bit };
+            let x0 = (r.x0 + off + k * stripe) as usize;
+            img[y * w + x0..y * w + x0 + stripe as usize].fill(if white { 255 } else { 0 });
         }
-        // Grille : pilotes et cellules de données, rangée de cellules par rangée.
-        let g = geo.grid;
-        let c = g.cell_px as usize;
-        let (gx0, gy0) = (g.x0 as usize, g.y0 as usize);
-        let span = g.cols as usize * c;
-        let cells = &self.cells;
-        let region = &mut img[gy0 * w..(gy0 + g.rows as usize * c) * w];
-        let paint_row = |(cy, chunk): (usize, &mut [u8])| {
-            let cy32 = cy as u32;
-            let mut ord = g.data_row_start(cy32);
-            let row = &mut chunk[gx0..gx0 + span];
-            for cx in 0..g.cols {
-                let bit = match g.pilot_at(cx, cy32) {
-                    Some(p) => levels[p as usize],
-                    None => {
-                        ord += 1;
-                        cells[ord - 1]
-                    }
-                };
-                let x = cx as usize * c;
-                row[x..x + c].fill(LEVEL_CODES[usize::from(bit & 1)]);
-            }
-            for r in 1..c {
-                chunk.copy_within(gx0..gx0 + span, r * w + gx0);
-            }
-        };
-        #[cfg(feature = "rayon")]
-        if self.parallel {
-            region.par_chunks_mut(c * w).enumerate().for_each(paint_row);
-        } else {
-            region.chunks_mut(c * w).enumerate().for_each(paint_row);
+        let (a, b) = (r.x0 as usize, r.x1 as usize);
+        for yy in r.y0 as usize + 1..r.y1 as usize {
+            img.copy_within(y * w + a..y * w + b, yy * w + a);
         }
-        #[cfg(not(feature = "rayon"))]
-        {
-            region.chunks_mut(c * w).enumerate().for_each(paint_row);
+    }
+    // Grille : pilotes et cellules de données, rangée de cellules par rangée.
+    let g = geo.grid;
+    let c = g.cell_px as usize;
+    let (gx0, gy0) = (g.x0 as usize, g.y0 as usize);
+    let span = g.cols as usize * c;
+    let region = &mut img[gy0 * w..(gy0 + g.rows as usize * c) * w];
+    let paint_row = |(cy, chunk): (usize, &mut [u8])| {
+        let cy32 = cy as u32;
+        let mut ord = g.data_row_start(cy32);
+        let row = &mut chunk[gx0..gx0 + span];
+        for cx in 0..g.cols {
+            let bit = match g.pilot_at(cx, cy32) {
+                Some(p) => levels[p as usize],
+                None => {
+                    ord += 1;
+                    cells[ord - 1]
+                }
+            };
+            let x = cx as usize * c;
+            row[x..x + c].fill(LEVEL_CODES[usize::from(bit & 1)]);
         }
+        for r in 1..c {
+            chunk.copy_within(gx0..gx0 + span, r * w + gx0);
+        }
+    };
+    #[cfg(feature = "rayon")]
+    if s.parallel {
+        region.par_chunks_mut(c * w).enumerate().for_each(paint_row);
+    } else {
+        region.chunks_mut(c * w).enumerate().for_each(paint_row);
+    }
+    #[cfg(not(feature = "rayon"))]
+    {
+        region.chunks_mut(c * w).enumerate().for_each(paint_row);
     }
 }
 

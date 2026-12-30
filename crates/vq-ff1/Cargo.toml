@@ -37,12 +37,35 @@ rayon = { version = "1.12.0", optional = true }
 #            lecture d'horloge et durées à zéro.
 #   experimental (MIG-9e, règle DEP-6) : codes FF1 expérimentaux 4 à 6 (`Ff1CodeSet::
 #            WithExperimental`, réexporté) de vq-softfec et profil P1 de vq-p0 ; sans elle,
-#            seuls les codes décidés 0 à 3 existent, format et rendu inchangés.
+#            seuls les codes décidés 0 à 3 existent, format et rendu inchangés ;
+#   universal-candidate : module `universal`, format du profil universel CANDIDAT sous identifiants d'essai
+#            (ADR 0023, § 13.5). HORS de `default`, et qu'aucune autre crate ne l'active : une version
+#            publiée ne doit pas permettre de l'émettre. `tools/publish-crates.sh` le refuse. Activée à la
+#            main par les essais (étape `candidat` de tools/ci.sh) et par fuzz/cibles.
 [features]
 default = ["rayon", "timing", "experimental"]
 rayon = ["dep:rayon"]
 timing = []
 experimental = ["vq-softfec/experimental", "vq-p0/experimental"]
+universal-candidate = []
+
+# Essais du candidat seulement : récepteur FF1 et magasin réels devant lui (DEP-5 : dépendances de
+# développement sans version, absentes du paquet publié). Sans leurs features par défaut, pour ne pas
+# réactiver celles de vq-ff1 dans `cargo test -p vq-ff1 --no-default-features`.
+[dev-dependencies]
+vq-fast = { path = "../fast", default-features = false }
+vq-rx = { path = "../rx", default-features = false, features = ["fs"] }
+vq-sched = { path = "../sched", default-features = false, features = ["fs"] }
+tempfile = "=3.27.0"
+
+# `required-features` : nommer un de ces essais sans la feature est une erreur, jamais un saut muet.
+[[test]]
+name = "universal_candidate"
+required-features = ["universal-candidate"]
+
+[[test]]
+name = "ff1_candidate_unread"
+required-features = ["universal-candidate"]
 
 [lints]
 workspace = true

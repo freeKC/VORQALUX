@@ -34,7 +34,7 @@ docs/product/OPEN_SOURCE_STRATEGY.md. Pour chaque produit livré (table PRODUITS
 
 Sorties, toutes dans le dossier `--sortie` (par défaut research/reports/data/notices_tierces) :
 un fichier THIRD_PARTY_NOTICES_<produit>.txt par produit, THIRD_PARTY_NOTICES_global.txt et
-inventaire.json. Textes UTF-8, fins de ligne LF, ni date, ni chemin absolu, ni révision git :
+inventaire.json ; exception : les deux avis joints à l'AAR vont dans apps/android/sdk/licenses. Textes UTF-8, fins de ligne LF, ni date, ni chemin absolu, ni révision git :
 deux exécutions sur les mêmes entrées (Cargo.lock, registre, chaîne Rust, fichiers Gradle,
 docs/SBOM.md) donnent des fichiers identiques octet pour octet.
 
@@ -77,6 +77,7 @@ GLOBAL = "THIRD_PARTY_NOTICES_global.txt"
 # groupée de plusieurs paquets unifie les fonctionnalités et peut changer l'arbre).
 CIBLES_CAPI = ("x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu", "x86_64-apple-darwin",
                "aarch64-apple-darwin")
+CIBLES_ANDROID = ("aarch64-linux-android", "x86_64-linux-android")
 PRODUITS = (
     # Outil de recherche : paquet et binaire nommés vorqalux jusqu'à IND-I2-13 (vorqalux-lab
     # depuis) ; le produit garde son identifiant et ses fichiers de notices.
@@ -134,6 +135,24 @@ PRODUITS = (
                      "seul, sur la machine de la cible, tools/build-capi-archive.sh)",
      "fichier": "THIRD_PARTY_NOTICES_vorqalux-capi-tx.txt",
      "titre": "bibliothèque C d'émission vorqalux_tx (crates/capi/tx)"},
+    # Les deux mêmes pour Android, dans l'AAR du SDK Kotlin (apps/android/sdk, dossier licenses/) : à
+    # part, pour que les avis des archives C ne citent pas le NDK et ceux de l'AAR rien d'autre. Écrits dans
+    # le module, où la fabrication de l'AAR les lit : research/reports/data n'est pas dans le dépôt public.
+    # `publie` : avis joint tel quel, sans rien qui reste à faire (INACHEVE).
+    # tools/build-android-sdk-libs.sh les construit dans une même commande : mêmes composants que chaque
+    # paquet seul (vu par cargo tree le 2026-12-30 pour les deux cibles).
+    {"id": "vorqalux-sdk-android-rx", "paquet": "vorqalux-capi-rx", "dossier": "crates/capi/rx",
+     "cibles": CIBLES_ANDROID, "fenetre": False, "publie": True,
+     "construction": "tools/build-android-sdk-libs.sh (cargo ndk, release)",
+     "fichier": "apps/android/sdk/licenses/THIRD_PARTY_NOTICES_vorqalux_rx.txt",
+     "titre": "bibliothèque de réception du SDK Kotlin (crates/capi/rx), libvorqalux_rx.so des ABI "
+              "arm64-v8a et x86_64 de l'AAR"},
+    {"id": "vorqalux-sdk-android-tx", "paquet": "vorqalux-capi-tx", "dossier": "crates/capi/tx",
+     "cibles": CIBLES_ANDROID, "fenetre": False, "publie": True,
+     "construction": "tools/build-android-sdk-libs.sh (cargo ndk, release)",
+     "fichier": "apps/android/sdk/licenses/THIRD_PARTY_NOTICES_vorqalux_tx.txt",
+     "titre": "bibliothèque d'émission du SDK Kotlin (crates/capi/tx), libvorqalux_tx.so des ABI "
+              "arm64-v8a et x86_64 de l'AAR"},
 )
 NOTE_CONSTRUCTION = (
     "Périmètre : composants de l'arbre des dépendances normales (cargo tree -e normal) du paquet "
@@ -201,6 +220,10 @@ TEXTES_AU_COMMIT = {
 # donné sur la fiche), puis la provenance. Une autre version n'a pas d'entrée : son texte manque
 # de nouveau, et l'outil le dit.
 LICENCES_AMONT = {
+    "ndk-29.0.14033849-bionic-NOTICE.txt":
+        "4aeb8d05880d7382621b1d76621099c511e57c12dcb1e17b9667a42c4d13f5fd",
+    "ndk-29.0.14033849-llvm-NOTICE.txt":
+        "f96f763beb66a7ba7a667647fc64c0226ace875e590c831fdd9579ec1c1d91e1",
     "MIT-Steven-Sheldon.txt": "e353f37b12aefbb9f9b29490e837cfee05d9bda70804b3562839a3285c1df1e5",
     "objc2-LICENSE.md.txt": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
 }
@@ -236,6 +259,31 @@ TEXTES_AMONT = {
     ("objc2-foundation", "0.2.2"): _objc2_ancien("e282618be4c3"),
     ("objc2-foundation", "0.3.2"): _objc2_recent("7b1abfd750a2"),
 }
+
+# libunwind, liée statiquement par le NDK aux bibliothèques Android du SDK Kotlin (hors cargo tree) :
+# avis de la chaîne LLVM du NDK, copié à l'octet. tools/build-android-sdk-libs.sh refuse un NDK dont
+# l'avis n'est pas celui-ci.
+NDK_LLVM = {
+    "nom": "libunwind (LLVM 21.0.0)", "ndk": "29.0.14033849 (r29-beta4)",
+    "source": "toolchains/llvm/prebuilt/windows-x86_64/NOTICE",
+    "bibliotheque": "toolchains/llvm/prebuilt/windows-x86_64/lib/clang/21/lib/linux/<architecture>/"
+                    "libunwind.a",
+    "fichier": "ndk-29.0.14033849-llvm-NOTICE.txt",
+}
+# Objets de démarrage crtbegin_so.o et crtend_so.o, liés de même. L'avis du sysroot du NDK n'est pas rangé par
+# objet : tous ses blocs BSD dont « The Android Open Source Project », le détenteur de bionic, est le seul titulaire
+# sont repris à la lettre, dans l'ordre. tools/build-android-sdk-libs.sh refuse un NDK dont l'avis n'a pas l'empreinte `sha256`.
+NDK_BIONIC = {
+    "source": "toolchains/llvm/prebuilt/windows-x86_64/sysroot/NOTICE",
+    "sha256": "2905ac5c59628352af990c748a8f4c3675a04f36eca7914612e3068661d2c6a6",
+    "blocs": 18, "fichier": "ndk-29.0.14033849-bionic-NOTICE.txt",
+}
+# Composants sans fichier de licence dans leur archive : texte du composant voisin, de la même organisation et sous la
+# même licence. Employé pour les avis joints à l'AAR (`publie`) ; ailleurs, le manque reste signalé.
+TEXTES_VOISINS = {(n, v): (("jni-sys", "0.4.1"), "LICENSE-APACHE", "github.com/jni-rs")
+                  for n, v in (("jni", "0.22.4"), ("jni-macros", "0.22.4"), ("jni-sys-macros", "0.4.1"))}
+# Ce qu'un avis joint à un paquet publié ne doit pas dire : un travail qui reste à faire.
+INACHEVE = re.compile(r"MANQUANT|NOT RUN|NON VÉRIFI|à vérifier|à joindre|à reprendre|à examiner")
 
 # Composants dont le contenu compilé dépend d'une fonctionnalité cargo. L'outil lit les
 # fonctionnalités activées par `cargo tree -e normal,features -i <nom>@<version>` pour chaque
@@ -1145,6 +1193,43 @@ def section_textes(cles, composants, textes_par_id):
     return l, len(ids)
 
 
+def pour_publication(c, composants):
+    """Fiche d'un composant pour un avis publié : textes voisins joints, points d'attention résolus."""
+    c = {**c, "fichiers": list(c["fichiers"]), "attention": []}
+    voisin = TEXTES_VOISINS.get((c["nom"], c["version"]))
+    if voisin and not c["fichiers"]:
+        (nom, version), fichier, projet = voisin
+        f = next(x for x in composants[(nom, version)]["fichiers"] if x["fichier"] == fichier)
+        c["fichiers"].append({**f, "fichier": f"{fichier} de {nom} {version}, même organisation, {projet}"})
+        c["attention"].append(f"l'archive du composant n'a pas de fichier de licence ; texte joint : "
+                              f"{fichier} de {nom} {version}, de la même organisation ({projet})")
+    if "Unicode-3.0" in (c["licence_retenue"] or ""):
+        jointes = [f for f in c["fichiers"] if any("unicode" in x.lower() for x in f["familles_reconnues"])]
+        if not jointes:
+            raise Erreur(f"{c['nom']} {c['version']} : notice Unicode introuvable")
+        c["attention"].append("Unicode-3.0 : notice Unicode jointe, "
+                              + ", ".join(f"{f['id']} ({f['fichier']})" for f in jointes))
+    return c
+
+
+def autres_elements(chaine, internes):
+    """Ce qui est lié hors de cargo tree, pour l'avis publié d'une bibliothèque Android."""
+    if not (chaine["rustc"] and chaine["copyright_library_sha256"]):
+        raise Erreur("notices de la bibliothèque standard de Rust absentes de la chaîne")
+    l = [f"- Bibliothèque standard Rust (std, core, alloc et leurs dépendances internes) ; chaîne rustc "
+         f"{chaine['rustc']}. Ses notices sont jointes à côté de ce fichier : COPYRIGHT-library.html (SHA-256 "
+         f"{chaine['copyright_library_sha256']}, {chaine['copyright_library_octets']} octets).",
+         "- libunwind (LLVM), liée par le NDK Android : section 8.",
+         "- Objets de démarrage de bionic (crtbegin_so.o, crtend_so.o), liés par le NDK Android : section 9.",
+         "- Bibliothèques système d'Android (libc, libm, libdl, liblog) : liées dynamiquement, fournies par "
+         "l'appareil, non jointes."]
+    if any(n == "vq-p0" for n in internes):
+        l.append("- Motifs de quatre marqueurs ArUco (DICT_4X4_50, identifiants 0 à 3), produits avec OpenCV 5.0.0 et "
+                 "recopiés dans le code du projet. OpenCV est publié sous Apache-2.0, dont le texte est en "
+                 "section 7. Cité par prudence.")
+    return l
+
+
 def non_couverts(chaine, cibles, internes, fenetre=True):
     """`fenetre` : faux pour une bibliothèque sans affichage, qui n'emploie ni Vulkan, ni X11, ni les
     cadres graphiques d'Apple."""
@@ -1189,6 +1274,9 @@ def non_couverts(chaine, cibles, internes, fenetre=True):
 
 
 def rediger_produit(prod, res, composants, textes_par_id, chaine, android):
+    publie = prod.get("publie", False)
+    if publie:
+        composants = {k: pour_publication(c, composants) for k, c in composants.items() if k in res["noeuds"]}
     composants = {k: vue_produit(c, prod["cibles"]) for k, c in composants.items()}
     lies = sorted(k for k, v in res["noeuds"].items() if v["lie"] and k not in res["internes"])
     compil = sorted(k for k, v in res["noeuds"].items()
@@ -1208,6 +1296,8 @@ def rediger_produit(prod, res, composants, textes_par_id, chaine, android):
     for commande in res["commandes_fonctionnalites"]:
         l.append(f"  {commande}")
     if any(e != "ok" for e in res["etats"].values()):
+        if publie:
+            raise Erreur(f"{prod['id']} : cargo tree a échoué pour une cible")
         l.append("ATTENTION : liste PARTIELLE, au moins une cible a échoué.")
     l += [*wrap(NOTE_CONSTRUCTION)]
     notes = {k: note_conditionnelle(res, k) for k in res["noeuds"]}
@@ -1248,9 +1338,13 @@ def rediger_produit(prod, res, composants, textes_par_id, chaine, android):
         l += bloc_composant(composants[k], cibles_de=res["noeuds"][k]["cibles"],
                             cibles_produit=prod["cibles"],
                             notes=[notes[k]] if notes.get(k) else ())
-    l += ["", "6. Éléments non couverts par cet outil", ""]
-    l += non_couverts(chaine, prod["cibles"], {n for n, _ in res["internes"]},
-                      prod.get("fenetre", True))
+    internes = {n for n, _ in res["internes"]}
+    if publie:
+        l += ["", "6. Autres éléments liés, hors de l'arbre des dépendances de cargo", ""]
+        l += autres_elements(chaine, internes)
+    else:
+        l += ["", "6. Éléments non couverts par cet outil", ""]
+        l += non_couverts(chaine, prod["cibles"], internes, prod.get("fenetre", True))
     if prod["id"] == "libvq_ffi-android":
         l += ["- Application Android (APK) : dépendances Java et Kotlin (artefacts Gradle) : "
               f"{android['etat']}. Déclarées par le dépôt (apps/android) :"]
@@ -1261,6 +1355,25 @@ def rediger_produit(prod, res, composants, textes_par_id, chaine, android):
     l.append(f"{n} textes distincts (identifiant = 12 premiers chiffres hexadécimaux du SHA-256 "
              "du texte normalisé : fins de ligne LF, espaces de fin de ligne retirés).")
     l += textes
+    if publie:
+        x, y = NDK_LLVM, NDK_BIONIC
+        l += ["", f"8. {x['nom']}, liée par le NDK Android", "",
+              *wrap(f"Bibliothèque statique {x['bibliotheque']} du NDK {x['ndk']}, liée aux deux "
+                    f"architectures. Avis reproduit en entier (espaces de fin de ligne retirés) : fichier "
+                    f"{x['source']} de ce NDK (SHA-256 {LICENCES_AMONT[x['fichier']]})."), "",
+              "[Ligne ajoutée par VORQALUX, hors du texte de la licence] Composant couvert ici : libunwind, "
+              "bibliothèque du projet LLVM.",
+              "-" * 100, *lire_licence_amont(x["fichier"]).rstrip("\n").split("\n"),
+              "", "9. Objets de démarrage de bionic, liés par le NDK Android", "",
+              *wrap(f"Avis BSD dont The Android Open Source Project est le seul titulaire, les {y['blocs']} du fichier "
+                    f"{y['source']} de ce NDK (SHA-256 {y['sha256']}), qui ne les range pas par objet."), "",
+              "[Ligne ajoutée par VORQALUX, hors du texte de la licence] Composant couvert ici : crtbegin_so.o et "
+              "crtend_so.o.",
+              "-" * 100, *lire_licence_amont(y["fichier"]).rstrip("\n").split("\n")]
+        # Nos phrases seulement : un texte de licence peut employer ces mots.
+        for ligne in l[:l.index("7. Textes de licence")]:
+            if INACHEVE.search(ligne):
+                raise Erreur(f"{prod['id']} : avis publié inachevé : {ligne}")
     return "\n".join(l) + "\n"
 
 
@@ -1462,6 +1575,7 @@ def engendrer(racine, cargo, rustc, chaine_imposee=None):
                                      for f in vue_produit(composants[k],
                                                           prod["cibles"])["fichiers"]}),
             "construction_supposee": prod["construction"],
+            **({"ndk": {"libunwind": NDK_LLVM, "bionic": NDK_BIONIC}} if prod.get("publie") else {}),
             "commandes_fonctionnalites": list(r["commandes_fonctionnalites"]),
             "fonctionnalites_conditionnelles": {
                 f"{n} {v}": {c: a for c, a in sorted(par_cible.items())}
@@ -1473,6 +1587,13 @@ def engendrer(racine, cargo, rustc, chaine_imposee=None):
     sorties[INVENTAIRE] = json.dumps(inventaire, ensure_ascii=False, indent=1,
                                      sort_keys=True) + "\n"
     return sorties, empreinte_avant, chaine_lue
+
+
+def emplacement(racine, sortie, nom):
+    """Fichier d'une sortie : un nom avec dossier part de la racine du dépôt, ou va dans une autre `--sortie`."""
+    if "/" not in nom:
+        return sortie / nom
+    return racine / nom if sortie == racine / SORTIE_DEFAUT else sortie / nom.rsplit("/", 1)[1]
 
 
 def main(argv=None):
@@ -1521,7 +1642,7 @@ def main(argv=None):
                               for k in sorted(set(chaine_lue) | set(chaine_archivee))
                               if chaine_lue.get(k) != chaine_archivee.get(k)]
             for nom, contenu in sorted(sorties.items()):
-                f = sortie / nom
+                f = emplacement(racine, sortie, nom)
                 if not f.is_file():
                     ecarts.append(f"{nom} : absent")
                 elif f.read_bytes() != contenu.encode("utf-8"):
@@ -1537,7 +1658,9 @@ def main(argv=None):
         sorties, empreinte, _ = engendrer(racine, args.cargo, args.rustc)
         sortie.mkdir(parents=True, exist_ok=True)
         for nom, contenu in sorted(sorties.items()):
-            (sortie / nom).write_bytes(contenu.encode("utf-8"))
+            f = emplacement(racine, sortie, nom)
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(contenu.encode("utf-8"))
             print(f"écrit {nom} ({len(contenu.encode('utf-8'))} octets, SHA-256 "
                   f"{sha256_octets(contenu.encode('utf-8'))})")
         print(f"Cargo.lock SHA-256 {empreinte}")

@@ -9,7 +9,7 @@ compiler of the machine and run them. The interface is experimental.
 
 ## Where it stands
 
-This guide describes ABI 3.4, the one of the sources on the main branch of the repository.
+This guide describes ABI 3.5, the one of the sources on the main branch of the repository.
 The iPhone application contains 3.2 since version 0.3.3, on the App Store since 2026-12-24; its version
 0.3.2 contains 3.0 (18 reception functions). In the public repository, the header is at 3.2 from the
 tag `windows-v0.3.2` (2026-12-23) on. Both libraries are published as archives for Windows, Linux and
@@ -18,7 +18,7 @@ Linux and macOS applications do not use this interface.
 
 The header `crates/capi/include/vorqalux.h` declares two libraries. `vorqalux_rx` exports 25
 functions prefixed `vqrx_`, `vorqalux_tx` exports 19 prefixed `vqtx_`; no symbol is exported by
-both, so an app can ship one direction only. The ABI is 3.4 and the header says
+both, so an app can ship one direction only. The ABI is 3.5 and the header says
 `VQ_ABI_EXPERIMENTAL 1`: until that becomes 0, a minor version may still change a signature;
 any such change is announced by the ABI number and in the changelog. Version 3.1 only adds to
 3.0: no signature or structure has changed, and a program written for 3.0 that asks
@@ -61,6 +61,11 @@ program compiled with the 3.3 header works without being recompiled. One that us
 suite of the repository: 1,412 tests passed, 0 failed) and on an Intel Mac (tests of the interface: 58 for
 reception, 25 for emission). Not run for 3.4: real cameras, an Android device, Apple Silicon, iOS.
 
+Version 3.5 (2026-12-30) is in no published archive. It adds one consent value,
+`VQRX_CONSENT_MANUAL_AUTO_RESUME`, described under "Receive"; nothing that existed changes, and a 3.4 program
+works without being recompiled. One that uses this value asks for `vqrx_check_abi(3, 5)`. Tried on simulated
+images, on Windows with MSVC only.
+
 Only the FF1 profile is exposed. The tests of the interface pass on Windows with MSVC and on Linux
 with gcc and g++ 15, under `-Wall -Wextra -Werror` (53 tests passed on an Ubuntu machine on
 2026-12-17, in 3.0). The 3.1 additions have been tried on Windows with MSVC and, on 2026-12-22,
@@ -101,7 +106,8 @@ The first command leaves `vorqalux_rx.dll` and `vorqalux_tx.dll`, with their imp
 directory; on Linux they are `libvorqalux_rx.so` and `libvorqalux_tx.so`. The second compiles `crates/capi/examples/vqtx_emettre.c` and `vqrx_recevoir.c` and runs
 them. On 2026-12-16 it gave 4 tests passed: the C sender's states are read back by the Rust and C
 receivers, the C receiver rebuilds the same file as the Rust one, accepts in advance only the file
-whose SHA-256 it was given, and resumes an interrupted session only after a new consent.
+whose SHA-256 it was given, and resumes an interrupted session only after a new consent,
+except with `--reprise-auto` (since 3.5).
 
 The programs exchange images through a small file format of their own, `vqframes`: the 8 bytes
 `VQFRAMES`, width and height as little-endian `uint32`, then the 8-bit images one after the
@@ -222,8 +228,14 @@ Any other `pixel_format`, an odd width in YUYV or a row stride that is too short
 `VQ_E_INVALID_ARGUMENT`; a buffer that is too short returns `VQ_E_BUFFER_TOO_SMALL`. Nothing of an
 offered file is written before `vqrx_confirm`. A session that
 was accepted, then interrupted, comes back as an offer flagged `VQRX_OFFER_RESUMABLE` and resumes
-only after a new `vqrx_confirm` (or if its SHA-256 is the expected one). With `--interrompre N`
-the example stops after N images without finalizing, which is how the tests exercise that path.
+only after a new `vqrx_confirm` (or if its SHA-256 is the expected one). Since 3.5,
+`cfg.consent = VQRX_CONSENT_MANUAL_AUTO_RESUME` resumes it without an offer as soon as its manifest is seen
+again, even in another process, if it is the first content the reception sees; as soon as another one, even a new
+one, has been offered or received, it is offered and waits for the consent, like any new, modified or renamed
+content. An impossible resume is offered too, and `vqrx_confirm` returns the error. The consent holds as long as the
+session is in the store: not confirming erases nothing, `vqrx_delete_session` does. Put the store where only your
+application writes. Confirm before `vqrx_finalize`: after it, `vqrx_confirm` may still return `VQ_OK`, but nothing
+more is received. With `--interrompre N` the example stops after N images without finalizing, which is how the tests exercise that path.
 With `--yuyv` it submits every image as YUYV, as a YUY2 webcam would.
 
 <!-- snippet: crates/capi/examples/vqrx_recevoir.c from="/* 4. Images soumises" to="IMAGES %llu" -->

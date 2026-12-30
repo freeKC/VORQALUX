@@ -42,8 +42,9 @@ a sender: the file you pick is read by the browser and never uploaded. A 0.7 MiB
 offered for a first try. On the phone, the VORQALUX application receives: it is on
 [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) for Android and on the
 [App Store](https://apps.apple.com/app/id6848548407) for iPhone. The same page also offers to
-[receive with the browser](https://vorqalux.com/try/#receive): this is an experimental prototype, tried so
-far with a simulated camera.
+[receive with the browser](https://vorqalux.com/try/#receive): this is an experimental prototype, and
+it is slow: about 5 KiB/s on 30 December 2026, with a PC webcam filming a phone screen, in a trial stopped
+before the end.
 
 For it to work the first time: screen brightness up, the whole flickering area inside the frame
 shown by the phone, phone held 40 to 60 cm away and steady.
@@ -119,7 +120,7 @@ Rust crates are published on crates.io, at 0.4.0, and may change their API in an
 |---|---|---|
 | Rust | [`vorqalux-tx`](crates/vorqalux-tx) to emit, [`vorqalux-rx`](crates/vorqalux-rx) to receive; the emission side holds no reception code and the reception side no emission code, a rule enforced by the project checks | Experimental, 0.4.0 on crates.io: [tx](https://crates.io/crates/vorqalux-tx), [rx](https://crates.io/crates/vorqalux-rx) |
 | Web | `<vorqalux-sender>` element, engine compiled to WebAssembly, files up to 32 MiB: [web/sender](web/sender), [crates/web-tx](crates/web-tx). `<vorqalux-receiver>` element to receive: [web/receiver](web/receiver), [crates/web-rx](crates/web-rx) | Sender experimental, tried in Chrome on real hardware; receiver a prototype |
-| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), functions prefixed `vqtx_` and `vqrx_`, two example programs | Experimental, ABI 3.4; [archives 3.4.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0) for Windows, Linux and macOS (Intel Macs); the iPhone application 0.3.3 uses 3.2 |
+| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), functions prefixed `vqtx_` and `vqrx_`, two example programs | Experimental, ABI 3.5 in the repository; [archives 3.4.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0) for Windows, Linux and macOS (Intel Macs); the iPhone application 0.3.3 uses 3.2 |
 | Kotlin | `com.vorqalux.sdk` | First draft, not yet used by the Android application |
 
 From the emission example, the first lines of a transfer: open the file as a session, then choose

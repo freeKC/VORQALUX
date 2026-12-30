@@ -7,7 +7,7 @@ use std::fs::{self, OpenOptions};
 use std::path::{Path, PathBuf};
 
 use common::{check_decode_counters, random_bytes, Feeder, Plan, Rng, Tx};
-use vq_rx::{ChunkState, IngestOutcome, Limits, ManifestOutcome, Receiver, RxState};
+use vq_rx::{ChunkState, IngestOutcome, Limits, ManifestOutcome, Receiver, ResumeRule, RxState};
 
 const CHUNKS: u32 = 20;
 
@@ -401,4 +401,55 @@ fn persisted_session_waits_for_confirmation_when_asked() {
         IngestOutcome::Manifest(ManifestOutcome::Resumed),
         "réglage par défaut : reprise automatique inchangée"
     );
+}
+
+/// Règle `AutoUnlessOffered` (ABI C 3.5) : reprise seule du premier contenu, jamais d'un contenu mis en
+/// attente ni après une session, même terminée ; échec de reprise : mis en attente, l'accord rend
+/// l'erreur. La règle historique `Auto`, celle de l'application Android, ne change pas.
+#[test]
+fn automatic_resume_never_overrides_a_question() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let a = Tx::from_bytes(dir.path(), "a.bin", &random_bytes(300_000, 12));
+    let b = Tx::from_bytes(dir.path(), "b.bin", &random_bytes(300_000, 13));
+    let root = dir.path().join("rx");
+    let open = |rule| {
+        let mut rx = Receiver::open(&root, Limits::default()).expect("open");
+        rx.set_resume_rule(rule);
+        rx
+    };
+    let see = |rx: &mut Receiver, tx: &Tx| rx.ingest_manifest(tx.tag, &tx.bytes);
+    let seen = IngestOutcome::Manifest;
+    for tx in [&a, &b] {
+        common::announce(&mut open(ResumeRule::Ask), tx);
+    }
+
+    // Session en cours : le second contenu attend, et attendra encore une fois la place libre.
+    let mut rx = open(ResumeRule::AutoUnlessOffered);
+    assert_eq!(see(&mut rx, &a), seen(ManifestOutcome::Resumed));
+    assert_eq!(see(&mut rx, &b), seen(ManifestOutcome::OtherSessionActive));
+    assert!(rx.pending_manifest().expect("b en attente").resumable);
+    drop(rx);
+
+    // Reprise impossible : en attente, l'accord dit pourquoi, et rien ne reprend ensuite tout seul.
+    let symbols = root.join("sessions").join(hexa(&a.id())).join("symbols");
+    fs::remove_dir_all(&symbols).expect("symboles retirés");
+    fs::write(&symbols, b"x").expect("fichier à la place du dossier");
+    let mut rx = open(ResumeRule::AutoUnlessOffered);
+    assert_eq!(see(&mut rx, &a), seen(ManifestOutcome::ResumeFailed));
+    assert_eq!(rx.state(), RxState::AwaitConfirmation);
+    assert!(rx.confirm(a.id()).is_err());
+    assert_eq!(
+        see(&mut rx, &a),
+        seen(ManifestOutcome::AwaitingConfirmation)
+    );
+    drop(rx);
+
+    // Règle historique : même panne, aucune mise en attente (comportement gardé).
+    let mut rx = open(ResumeRule::Auto);
+    assert_eq!(see(&mut rx, &a), seen(ManifestOutcome::ResumeFailed));
+    assert!(rx.pending_manifest().is_none());
+}
+
+fn hexa(id: &[u8; 32]) -> String {
+    id.iter().map(|x| format!("{x:02x}")).collect()
 }

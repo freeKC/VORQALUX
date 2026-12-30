@@ -22,7 +22,7 @@
 //! | `pin_mode` | `"per_thread"` ou `"set"` | `"per_thread"` | `per_thread` : le fil K de l'étage prend le cœur `liste[K mod n]` ; `set` : chaque fil de l'étage sur toute la liste |
 //! | `cpu_probe` | booléen | true | relève le cœur de chaque image (`sched_getcpu`, début et fin de la démodulation) |
 //! | `accept` | `"manual"` ou `"first"` | `"manual"` | consentement : `manual` attend `nativeFastConfirm` ; `first` confirme le premier manifeste valide qui passe les filtres |
-//! | `resume` | `"auto"` ou `"manual"` | `"auto"` | reprise d'une session persistée revue : `auto` la reprend sans accord ; `manual` la propose comme manifeste en attente (`resumable`) jusqu'à la confirmation, ou en mode `first` si elle passe les filtres (ABI C 3.0) |
+//! | `resume` | `"auto"`, `"auto_unless_offered"` ou `"manual"` | `"auto"` | reprise d'une session persistée revue : `auto` la reprend sans accord ; `auto_unless_offered` aussi, mais seulement pour le premier contenu vu, avant toute question (ABI C 3.5) ; `manual` la propose comme manifeste en attente (`resumable`) jusqu'à la confirmation, ou en mode `first` si elle passe les filtres (ABI C 3.0) |
 //! | `expect_sha256` | 64 hex ou null | null | filtre : seul le manifeste de ce SHA-256 est confirmé (mode `first`) |
 //! | `tag` | 16 hex ou null | null | filtre : seul le manifeste de cette étiquette est confirmé (mode `first`) |
 //! | `max_file_size_bytes` | entier | 100 Gio | comme `nativeCreate` |
@@ -121,6 +121,8 @@ pub enum Accept {
 pub enum Resume {
     /// Reprise automatique, sans accord (comportement historique, défaut).
     Auto,
+    /// Reprise automatique du seul premier contenu vu, avant toute question : ABI C 3.5, `vq_rx::ResumeRule::AutoUnlessOffered`.
+    AutoUnlessOffered,
     /// La session est proposée comme manifeste en attente, marquée reprenable, et ne reprend
     /// qu'à la confirmation (ou, en mode `first`, si elle passe les filtres) : ABI C 3.0,
     /// ADR 0018.

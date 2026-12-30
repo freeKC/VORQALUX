@@ -1,5 +1,5 @@
 //! Bibliothèque C de RÉCEPTION de VORQALUX (`vorqalux_rx` : `libvorqalux_rx.so`,
-//! `vorqalux_rx.dll`), fonctions `vqrx_*` de `crates/capi/include/vorqalux.h`, ABI 3.4
+//! `vorqalux_rx.dll`), fonctions `vqrx_*` de `crates/capi/include/vorqalux.h`, ABI 3.5
 //! EXPÉRIMENTALE (étape MIG-10c de `docs/product/SDK_ARCHITECTURE.md` § 17 ; décisions :
 //! `docs/adr/0018-abi-c-experimentale.md`).
 //!
@@ -42,3 +42,5 @@ mod tests;
 mod tests_abi31;
 #[cfg(test)]
 mod tests_abi34;
+#[cfg(test)]
+mod tests_abi35;

@@ -1,8 +1,9 @@
 # Fonctions JNI de la classe com.vorqalux.sdk.internal.RxNative, exportées par vorqalux_rx :
-# liste FIGÉE de l'ABI 3.4, posée avec la 3.1 (19 fonctions, inchangée en 3.2 ; précisions du
+# liste FIGÉE de l'ABI 3.5, posée avec la 3.1 (19 fonctions, inchangée en 3.2 ; précisions du
 # 2026-12-20 et du 2026-12-23 de docs/adr/0018-abi-c-experimentale.md, IND-I1-35 et IND-I1-37). La 3.3
 # (2026-12-28) y ajoute nativeClassifyDelivered (précision du même jour du même ADR), la 3.4 six
-# fonctions : plusieurs sources, état de l'appareil, trace (seconde précision du même jour). Une ligne par
+# fonctions : plusieurs sources, état de l'appareil, trace (seconde précision du même jour). Inchangée en 3.5
+# (2026-12-30) : nativeOpen admet une valeur de plus pour son consentement. Une ligne par
 # fonction, triée : symbole exporté, une espace, signature JNI
 # (descripteur de méthode de la JVM : I int, J long, [B byte[], [J long[],
 # Ljava/lang/String; String, Ljava/nio/ByteBuffer; ByteBuffer ; le type rendu après la

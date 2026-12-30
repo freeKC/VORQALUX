@@ -166,8 +166,13 @@ const HZ: f64 = 120.0;
 /// États FF1 montrés par le moteur d'émission (mêmes appels que les liaisons) pour `data`, une
 /// image Y8 compacte par état montré, `count` images.
 pub(crate) fn emitted_frames(data: &[u8], count: usize) -> Vec<Vec<u8>> {
+    emitted_frames_named("source.bin", data, count)
+}
+
+/// [`emitted_frames`] sous un autre nom de fichier.
+pub(crate) fn emitted_frames_named(name: &str, data: &[u8], count: usize) -> Vec<Vec<u8>> {
     let engine = TxEngine::new(TxPlatform::PORTABLE);
-    engine.prepare_bytes("source.bin", data.to_vec()).unwrap();
+    engine.prepare_bytes(name, data.to_vec()).unwrap();
     let settings = r#"{"program":null,"code":1,"cell":2,"module":8,"render_threads":1,
         "initial_counter":4294967200}"#;
     let screen = format!(r#"{{"width":{W},"height":{H},"refresh_hz":{HZ}}}"#);
@@ -357,7 +362,7 @@ fn engine_info_adds_profile_details_and_keeps_the_3_0_fields() {
     assert_eq!(v["library"], "vorqalux_rx");
     assert_eq!(v["package"], "vorqalux-capi-rx");
     assert_eq!(v["abi_major"], 3);
-    assert_eq!(v["abi_minor"], 4);
+    assert_eq!(v["abi_minor"], 5);
     assert_eq!(v["experimental"], true);
     assert_eq!(v["direction"], "rx");
     assert_eq!(v["profiles"], serde_json::json!(["FF1"]));

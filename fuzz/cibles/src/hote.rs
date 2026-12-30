@@ -51,6 +51,7 @@ pub fn cible_config_json(data: &[u8]) {
             for consentement in [
                 types::VQRX_CONSENT_MANUAL,
                 types::VQRX_CONSENT_EXPECTED_SHA256,
+                types::VQRX_CONSENT_MANUAL_AUTO_RESUME,
             ] {
                 let Ok(json) =
                     receiver::session_config(consentement, budget, taille, [7; 32], &texte)
@@ -62,7 +63,8 @@ pub fn cible_config_json(data: &[u8]) {
                 };
                 verifie_rapide(&c);
                 let v: serde_json::Value = serde_json::from_str(&json).expect("JSON relu");
-                assert_eq!(v["resume"], "manual", "reprise sans accord");
+                let auto = consentement == types::VQRX_CONSENT_MANUAL_AUTO_RESUME;
+                assert_eq!(v["resume"] == "auto_unless_offered", auto, "reprise sans accord");
                 assert_eq!(c.disk_budget_bytes, Some(budget));
                 assert_eq!(c.max_file_size_bytes, taille);
                 let attendu =

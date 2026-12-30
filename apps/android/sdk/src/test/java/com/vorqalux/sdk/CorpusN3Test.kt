@@ -58,10 +58,9 @@ class CorpusN3Test {
         val digest = MessageDigest.getInstance("SHA-256")
         val rx = VorqaluxReceiver.open(
             store,
-            VorqaluxReceiver.Config(
-                diskBudgetBytes = 1L shl 30,
-                advancedJson = """{"input_queue": 4096, "degrade": false, "fingerprint": true}""",
-            ),
+            VorqaluxReceiver.Config(1L shl 30).apply {
+                advancedJson = """{"input_queue": 4096, "degrade": false, "fingerprint": true}"""
+            },
         )
         var offer: VorqaluxReceiver.Offer? = null
         var images = 0L

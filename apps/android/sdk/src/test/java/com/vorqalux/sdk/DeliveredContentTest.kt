@@ -35,6 +35,7 @@ class DeliveredContentTest {
         DeliveredContent.File -> listOf("file", "", "")
         is DeliveredContent.Text -> listOf("text", c.text, c.display)
         is DeliveredContent.Link -> listOf("link", c.url, c.host)
+        else -> error("genre nouveau : $c")
     }
 
     private fun classify(name: String, text: String) = plain(DeliveredContent.classify(name, text.toByteArray()))
@@ -162,7 +163,7 @@ class DeliveredContentTest {
         val dir = System.getProperty("vorqalux.sdk.corpus.dir")
         assumeTrue("corpus commun absent (VQ_SDK_CORPUS_DIR)", !dir.isNullOrEmpty())
         val store = Files.createTempDirectory("vq-sdk-contenu-").toFile()
-        val rx = VorqaluxReceiver.open(store, VorqaluxReceiver.Config(1L shl 30, advancedJson = """{"input_queue": 64, "degrade": false}"""))
+        val rx = VorqaluxReceiver.open(store, VorqaluxReceiver.Config(1L shl 30).apply { advancedJson = """{"input_queue": 64, "degrade": false}""" })
         val frames = ByteBuffer.wrap(File(dir, "petit.vqframes").readBytes()).order(ByteOrder.LITTLE_ENDIAN)
         val (w, h) = frames.getInt(8) to frames.getInt(12)
         val plane = ByteBuffer.allocateDirect(w * h)

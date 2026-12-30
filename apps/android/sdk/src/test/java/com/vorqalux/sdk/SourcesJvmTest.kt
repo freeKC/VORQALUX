@@ -1,6 +1,7 @@
 package com.vorqalux.sdk
 
 import com.vorqalux.sdk.VorqaluxReceiver.DeviceState
+import com.vorqalux.sdk.VorqaluxReceiver.FrameInfo
 import com.vorqalux.sdk.VorqaluxReceiver.SourceSettings
 import com.vorqalux.sdk.VorqaluxReceiver.SubmitOutcome
 import com.vorqalux.sdk.VorqaluxReceiver.TraceEnd
@@ -21,13 +22,18 @@ import org.junit.Test
 // ANCHOR: kotlin_sources
 /** Ajoute une caméra qui filme le même écran ; bloquante. La source 0 est celle de `submitFrame`. */
 fun addCamera(rx: VorqaluxReceiver, source: Int) =
-    rx.declareSource(source, SourceSettings(frontThreads = 1, ldpcThreads = 1))
+    rx.declareSource(source, SourceSettings().apply { frontThreads = 1; ldpcThreads = 1 })
 
 /** Sur le fil de cette caméra ; pose et sensibilité inconnues : `null`. [generation] change à chaque réouverture. */
 fun onImage(rx: VorqaluxReceiver, source: Int, image: CameraImage, exposureNs: Long?, iso: Int?, generation: Long): SubmitOutcome =
     rx.submitSourceFrame(
         source, image.luma, image.width, image.height, image.rowStride,
-        timestampNs = image.timestampNs, exposureNs = exposureNs, iso = iso, generation = generation,
+        FrameInfo().apply {
+            timestampNs = image.timestampNs
+            this.exposureNs = exposureNs
+            this.iso = iso
+            this.generation = generation
+        },
     )
 // ANCHOR_END: kotlin_sources
 
@@ -37,8 +43,8 @@ fun onImage(rx: VorqaluxReceiver, source: Int, image: CameraImage, exposureNs: L
  * la chaîne logicielle, jamais de vraies caméras.
  */
 class SourcesJvmTest {
-    private val width = 1280
-    private val height = 800
+    private val width = SimulatedScreen.WIDTH
+    private val height = SimulatedScreen.HEIGHT
 
     @Before
     fun needsNativeLibraries() {
@@ -59,37 +65,13 @@ class SourcesJvmTest {
     private fun <T> withReceiver(block: (VorqaluxReceiver, File) -> T): T {
         val dir = Files.createTempDirectory("vq-sdk-sources-").toFile()
         try {
-            val config = VorqaluxReceiver.Config(
-                diskBudgetBytes = 1L shl 30,
-                advancedJson = """{"input_queue": 4096, "degrade": false}""",
-            )
+            val config = VorqaluxReceiver.Config(1L shl 30).apply {
+                advancedJson = """{"input_queue": 4096, "degrade": false}"""
+            }
             return VorqaluxReceiver.open(File(dir, "magasin"), config).use { block(it, dir) }
         } finally {
             dir.deleteRecursively()
         }
-    }
-
-    /** Premiers états montrés de l'émission de [source], un plan Y par état. */
-    private fun shownStates(source: ByteArray, count: Int): List<ByteBuffer> = VorqaluxSender.create().use { tx ->
-        tx.prepareBytes("source.bin", source)
-        val settings = """{"program":null,"code":1,"cell":2,"module":8,"render_threads":1,"initial_counter":4294967200}"""
-        val info = tx.start(settings, VorqaluxSender.Surface(width, height, 120.0))
-        assertEquals(width to height, info.frameWidth to info.frameHeight)
-        val out = ArrayList<ByteBuffer>()
-        var image = ByteBuffer.allocateDirect(width * height)
-        var ready = false
-        var t = 1_000_000_000L
-        while (out.size < count) {
-            if (!ready && tx.stage(image, VorqaluxSender.BufferFormat.Y8, 60_000) == VorqaluxSender.StageOutcome.STAGED) ready = tx.commit()
-            if (tx.onVsync(t) == VorqaluxSender.VsyncAction.SHOW) {
-                out += image
-                image = ByteBuffer.allocateDirect(width * height)
-                ready = false
-            }
-            t += 8_333_333L
-        }
-        tx.halt()
-        out
     }
 
     private class Received(val done: VorqaluxReceiver.Completion, val bytes: ByteArray, val report: String)
@@ -134,7 +116,7 @@ class SourcesJvmTest {
             s = s xor (s shl 17)
             (s ushr 24).toByte()
         }
-        val images = shownStates(source, 40)
+        val images = SimulatedScreen.states(source, 40)
         val one = receive(images, 1)
         val two = receive(images, 2)
         val sha = MessageDigest.getInstance("SHA-256").digest(source)
@@ -165,34 +147,34 @@ class SourcesJvmTest {
         refused(VqStatus.E_INVALID_ARGUMENT) { rx.declareSource(VorqaluxReceiver.MAX_SOURCES) }
         refused(VqStatus.E_INVALID_ARGUMENT) { rx.declareSource(-1) }
         for (n in listOf(-1, 0, 9)) {
-            refused(VqStatus.E_INVALID_ARGUMENT) { rx.declareSource(1, SourceSettings(frontThreads = n)) }
-            refused(VqStatus.E_INVALID_ARGUMENT) { rx.declareSource(1, SourceSettings(ldpcThreads = n)) }
+            refused(VqStatus.E_INVALID_ARGUMENT) { rx.declareSource(1, SourceSettings().apply { frontThreads = n }) }
+            refused(VqStatus.E_INVALID_ARGUMENT) { rx.declareSource(1, SourceSettings().apply { ldpcThreads = n }) }
         }
         assertEquals("aucun refus n'a créé la source", SubmitOutcome.UNKNOWN_SOURCE, submit(1))
-        rx.declareSource(1, SourceSettings(frontThreads = 1, ldpcThreads = 3))
+        rx.declareSource(1, SourceSettings().apply { frontThreads = 1; ldpcThreads = 3 })
         assertEquals(SubmitOutcome.ACCEPTED, submit(1))
         assertTrue(rx.snapshotJson().contains("\"threads_config\":[1,1,3]"))
         // Déclarée deux fois : sans effet, sauf l'exemption ; d'autres fils sont refusés.
         rx.declareSource(1)
-        rx.declareSource(1, SourceSettings(standbyExempt = true))
-        refused(VqStatus.E_INVALID_STATE) { rx.declareSource(1, SourceSettings(frontThreads = 2)) }
+        rx.declareSource(1, SourceSettings().apply { standbyExempt = true })
+        refused(VqStatus.E_INVALID_STATE) { rx.declareSource(1, SourceSettings().apply { frontThreads = 2 }) }
         rx.stopSource(1)
         rx.stopSource(1)
         assertEquals(SubmitOutcome.UNKNOWN_SOURCE, submit(1))
-        rx.declareSource(1, SourceSettings(frontThreads = 2))
+        rx.declareSource(1, SourceSettings().apply { frontThreads = 2 })
         assertEquals(SubmitOutcome.ACCEPTED, submit(1))
         // Valeurs négatives et tampon non direct refusés ; pertes annoncées comptées.
-        refused(VqStatus.E_INVALID_ARGUMENT) { rx.submitSourceFrame(1, plane, 64, 48, 64, iso = -1) }
-        refused(VqStatus.E_INVALID_ARGUMENT) { rx.submitSourceFrame(1, plane, 64, 48, 64, exposureNs = -1) }
-        refused(VqStatus.E_INVALID_ARGUMENT) { rx.submitSourceFrame(1, plane, 64, 48, 64, generation = -1) }
-        refused(VqStatus.E_INVALID_ARGUMENT) { rx.submitSourceFrame(1, plane, 64, 48, 64, droppedBefore = -1) }
+        refused(VqStatus.E_INVALID_ARGUMENT) { rx.submitSourceFrame(1, plane, 64, 48, 64, FrameInfo().apply { iso = -1 }) }
+        refused(VqStatus.E_INVALID_ARGUMENT) { rx.submitSourceFrame(1, plane, 64, 48, 64, FrameInfo().apply { exposureNs = -1 }) }
+        refused(VqStatus.E_INVALID_ARGUMENT) { rx.submitSourceFrame(1, plane, 64, 48, 64, FrameInfo().apply { generation = -1 }) }
+        refused(VqStatus.E_INVALID_ARGUMENT) { rx.submitSourceFrame(1, plane, 64, 48, 64, FrameInfo().apply { droppedBefore = -1 }) }
         refused(VqStatus.E_INVALID_ARGUMENT) { rx.submitSourceFrame(1, ByteBuffer.allocate(64 * 48), 64, 48, 64) }
         refused(VqStatus.E_BUFFER_TOO_SMALL) { rx.submitSourceFrame(1, plane, 640, 480, 640) }
-        assertEquals(SubmitOutcome.ACCEPTED, rx.submitSourceFrame(0, plane, 64, 48, 64, frameNumber = 12, droppedBefore = 5))
+        assertEquals(SubmitOutcome.ACCEPTED, rx.submitSourceFrame(0, plane, 64, 48, 64, FrameInfo().apply { frameNumber = 12; droppedBefore = 5 }))
         val after = rx.snapshotJson()
         for (field in listOf("\"camera_dropped\":5", "\"capture_number\":12")) assertTrue(field, after.contains(field))
         // Pertes annoncées démesurées : comptées sans déborder ni fermer le récepteur.
-        repeat(3) { assertEquals(SubmitOutcome.ACCEPTED, rx.submitSourceFrame(0, plane, 64, 48, 64, droppedBefore = Long.MAX_VALUE)) }
+        repeat(3) { assertEquals(SubmitOutcome.ACCEPTED, rx.submitSourceFrame(0, plane, 64, 48, 64, FrameInfo().apply { droppedBefore = Long.MAX_VALUE })) }
         rx.progress()
         // La source 0 s'arrête comme les autres ; submitFrame le dit de la même façon.
         rx.stopSource(0)
@@ -210,7 +192,7 @@ class SourcesJvmTest {
     @Test
     fun onlyTheOtherSourcesAreEverPutOnStandby() {
         fun skipped(vararg declared: Pair<Int, Boolean?>): List<Int> = withReceiver { rx, _ ->
-            for ((s, exempt) in declared) rx.declareSource(s, SourceSettings(standbyExempt = exempt))
+            for ((s, exempt) in declared) rx.declareSource(s, SourceSettings().apply { standbyExempt = exempt })
             val plane = ByteBuffer.allocateDirect(64 * 48)
             val n = IntArray(2)
             repeat(160) {
@@ -232,12 +214,12 @@ class SourcesJvmTest {
 
     @Test
     fun deviceStateAndTraceAreOnlyDiagnostics() = withReceiver { rx, dir ->
-        rx.setDeviceState(DeviceState(thermalStatus = 2, thermalHeadroom = Double.NaN, batteryCurrentUa = -420_000, charging = false))
+        rx.setDeviceState(DeviceState().apply { thermalStatus = 2; thermalHeadroom = Double.NaN; batteryCurrentUa = -420_000; charging = false })
         val snapshot = rx.snapshotJson()
         for (field in listOf("\"thermal_status\":2", "\"thermal_headroom\":null", "\"battery_current_ua\":-420000", "\"charging\":false")) {
             assertTrue("$field : $snapshot", snapshot.contains(field))
         }
-        refused(VqStatus.E_INVALID_ARGUMENT) { rx.setDeviceState(DeviceState(thermalStatus = 7)) }
+        refused(VqStatus.E_INVALID_ARGUMENT) { rx.setDeviceState(DeviceState().apply { thermalStatus = 7 }) }
         val trace = File(dir, "trace é.jsonl")
         assertEquals(TraceEnd.NONE, rx.stopTrace())
         assertFalse(trace.exists())

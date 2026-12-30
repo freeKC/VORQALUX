@@ -1,0 +1,175 @@
+# Profil universel CANDIDAT (ADR 0023), identifiants d'essai 0xF2 et 0xC0 : ni gelé, ni qualifié.
+# Produit par research/reports/data/profil_universel/vecteurs_n5.py, sans exécuter le moteur.
+# lu <mot de 32 octets> L H M type révision drapeaux compteur étiquette
+# refus <raison> <mot de 32 octets>
+# trame <règle> L H (hors | module cellule blocs symboles kU)
+lu f2c01063f9f3d301000000013cae81ac4aa00539d51d8b4eb5676bd6d778a498 3200 2000 20 1 1 0 1 3cae81ac4aa00539 # type c2:3
+lu f2c01063f9f3d302000000023cae81ac4aa005399dc4cfc8e4dc630a68b32c09 3200 2000 20 2 1 0 2 3cae81ac4aa00539 # type c2:2
+lu f2c01063f9f3d303000000033cae81ac4aa00539592821e50ed9cf44299004a5 3200 2000 20 3 1 0 3 3cae81ac4aa00539 # type c4:3
+lu f2c01063f9f3d390000000103cae81ac4aa005397f5501e78a56db25e7939279 3200 2000 20 16 1 0 16 3cae81ac4aa00539 # type c6:0
+lu f2c01063f9f3d391000000113cae81ac4aa00539bbb9efca6053776ba6b0bad5 3200 2000 20 17 1 0 17 3cae81ac4aa00539 # type c4:0
+lu f2c01063f9f3d392000000123cae81ac4aa00539f360ab4c31e87fb7197b3244 3200 2000 20 18 1 0 18 3cae81ac4aa00539 # type c8:0
+lu f2c01063f9f3d391000000053cae81ac4aa00539107dbe26ee512c3759bc9140 3200 2000 20 17 1 0 5 3cae81ac4aa00539 # c4:0 sur une trame que la règle d'émission servirait en c8:0 (UP-8)
+lu f2c01027f8b3c791000000023cae81ac4aa00539713576dd1f33e923b081bef5 1280 720 8 17 1 0 2 3cae81ac4aa00539 # petite trame
+lu f2c01063f9f3d392ffffffff3cae81ac4aa00539bf65a8504499e2401dbd35ab 3200 2000 20 18 1 0 4294967295 3cae81ac4aa00539 # compteur maximal
+lu f2c010fff9f3d392000000003cae81ac4aa00539706d845f9ded04b54f9f547c 8192 2000 20 18 1 0 0 3cae81ac4aa00539 # largeur maximale
+lu f2c0103e7fffd392000000003cae81ac4aa00539d7af13087f4b533c923f7a5b 2000 8192 20 18 1 0 0 3cae81ac4aa00539 # hauteur maximale
+lu f2c010fffc37ff92000000003cae81ac4aa00539380475a4670d3b7886dac349 8192 4320 64 18 1 0 0 3cae81ac4aa00539 # module maximal
+lu f2c01027f8b3c591000000003cae81ac4aa0053934aa0630cc7969ec4fda354b 1280 720 6 17 1 0 0 3cae81ac4aa00539 # module minimal
+lu f2c01063f9f3d3920000000000000000000000004cdb15d7bbb31b0ba73e954b 3200 2000 20 18 1 0 0 0000000000000000 # étiquette nulle : lue, le transport refuse les blocs (TR-2)
+lu f2c02063f9f3d392000000003cae81ac4aa0053975a6f3d31e27ce8d2bdc7855 3200 2000 20 18 2 0 0 3cae81ac4aa00539 # révision 2, plus haute que celle du code
+lu f2c0e063f9f3d392000000003cae81ac4aa005390cd6b757077f4af830b66782 3200 2000 20 18 14 0 0 3cae81ac4aa00539 # révision 14
+lu f2c01163f9f3d392000000003cae81ac4aa005396493e0d94b06f8473961e5e3 3200 2000 20 18 1 1 0 3cae81ac4aa00539 # drapeau ignorable 0 inconnu
+lu f2c01263f9f3d392000000003cae81ac4aa005397528e6a44c7fb15dc28724c0 3200 2000 20 18 1 2 0 3cae81ac4aa00539 # drapeau ignorable 1 inconnu
+lu f2c03363f9f3d392000000003cae81ac4aa00539928dd71e5d509c3144dff15c 3200 2000 20 18 3 3 0 3cae81ac4aa00539 # les deux drapeaux ignorables, révision 3
+refus version 00c01063f9f3d392000000003cae81ac4aa00539b8c9443b52293e4106f0721f # version 0x00, interdite
+refus version ffc01063f9f3d392000000003cae81ac4aa005393e4500a2256f6b395cddcce2 # version 0xff, interdite
+refus version 01c01063f9f3d392000000003cae81ac4aa005398f8ab386e7230109571aa283 # version 0x01, lab-frame v1
+refus version 02c01063f9f3d392000000003cae81ac4aa00539d64eab413866761fc9b1ce60 # version 0x02, lab-frame v2
+refus version 03c01063f9f3d392000000003cae81ac4aa00539e10d5cfc8d6c4957985b1efc # version 0x03, valeur proposée, non attribuée
+refus version 04c01063f9f3d392000000003cae81ac4aa0053965c69acf194ea394045390c4 # version 0x04, réservée
+refus version efc01063f9f3d392000000003cae81ac4aa00539444ee0619b766d0b15cb7fdf # version 0xef, réservée
+refus version f0c01063f9f3d392000000003cae81ac4aa00539057d0d88d7957ce45489ed76 # version 0xf0, usage privé
+refus version f1c01063f9f3d392000000003cae81ac4aa00539323efa35629f43ac05633dea # version 0xf1, FF1
+refus version f3c01063f9f3d392000000003cae81ac4aa005395cb9154f08d00bf2ca228195 # version 0xf3, candidat suivant
+refus version fec01063f9f3d392000000003cae81ac4aa005390906f71f906554710d371c7e # version 0xfe, expérimentale
+refus profil f2001063f9f3d392000000003cae81ac4aa005392eef3ed117ee7bc0b8b00acd # profil 0x00, interdit
+refus profil f2011063f9f3d392000000003cae81ac4aa0053997d472369a131fc7f782b534 # profil 0x01, valeur proposée, non attribuée
+refus profil f2021063f9f3d392000000003cae81ac4aa005395975d1eed06d2fa7d6c823ba # profil 0x02, réservé
+refus profil f2bf1063f9f3d392000000003cae81ac4aa00539837662db6e4ea692adf6f3ec # profil 0xbf, réservé
+refus profil f2c11063f9f3d392000000003cae81ac4aa00539d2c1ae15302750bdd4faeef0 # profil 0xc1, candidat suivant
+refus profil f2df1063f9f3d392000000003cae81ac4aa00539230ab7b2dbc55a72f280fbef # profil 0xdf, expérimental
+refus profil f2e01063f9f3d392000000003cae81ac4aa005390bd151d5358da9518e18b67d # profil 0xe0, usage privé
+refus profil f2f01063f9f3d392000000003cae81ac4aa00539b932b33ed0e8afaabce0a397 # profil 0xf0, interdit
+refus profil f2f11063f9f3d392000000003cae81ac4aa005390009ffd95d15cbadf3d21c6e # profil 0xf1, interdit
+refus profil f2ff1063f9f3d392000000003cae81ac4aa00539432104955392c799e7501c9b # profil 0xff, interdit
+refus revision f2c00063f9f3d392000000003cae81ac4aa005399d6ac042f9d42f1c0f2d1923 # révision 0, interdite
+refus revision f2c0f063f9f3d392000000003cae81ac4aa00539fa4695e74371515ea4532fa8 # révision 15, interdite
+refus critique f2c01463f9f3d392000000003cae81ac4aa00539565eea5eed0668c0c86c003c # drapeau critique 2
+refus critique f2c01863f9f3d392000000003cae81ac4aa0053910b2f3aa9fddb7e9d134751c # drapeau critique 3
+refus critique f2c01c63f9f3d392000000003cae81ac4aa005392d16fb06cf01eb9382902429 # les deux drapeaux critiques
+refus critique f2c01563f9f3d392000000003cae81ac4aa005395937e8751bdaa43d6ac5b4d6 # drapeau critique 2 avec un drapeau ignorable
+refus critique f2c02863f9f3d392000000003cae81ac4aa005390eeee28b3c204dde61205c40 # drapeau critique 3, révision 2
+refus critique f2c01463f9f3d304000000003cae81ac4aa00539ef1d8c5b4d85a0163d85d6c4 # drapeau critique et type inconnu : le drapeau prime
+refus type f2c01063f9f3d300000000003cae81ac4aa0053911f165635f62c798965b8c34 # type rapide 0x00, interdit
+refus type f2c01063f9f3d304000000003cae81ac4aa00539d2b984f71d59fc6c6e2187f1 # type rapide 0x04, libre
+refus type f2c01063f9f3d30f000000003cae81ac4aa0053900b27981e051fb90e2d598c1 # type rapide 0x0f, libre
+refus type f2c01063f9f3d314000000003cae81ac4aa00539d1ae99b4058f637d04dd31cb # type rapide 0x14, libre
+refus type f2c01063f9f3d360000000003cae81ac4aa005391b832ae92285d2f0fafa226d # type rapide 0x60, expérimental
+refus type f2c01063f9f3d370000000003cae81ac4aa00539189437aa3a534de190069457 # type rapide 0x70, usage privé
+refus type f2c01063f9f3d37f000000003cae81ac4aa0053909d72b48856071e9e48880a2 # type rapide 0x7f, interdit
+refus type f2c01063f9f3d393000000003cae81ac4aa005395b28da9754709fbd6028e6f4 # type universel 0x13, réservé (12 px)
+refus type f2c01063f9f3d3ff000000003cae81ac4aa00539116fc1501fcc1d7d890023f8 # type universel 0x7f, interdit
+refus role f2c01063f9f3d381000000003cae81ac4aa00539399bb71e2c64000b00339893 # c2:3 annoncé universel
+refus role f2c01063f9f3d382000000003cae81ac4aa0053968edffb1a50cababf134e733 # c2:2 annoncé universel
+refus role f2c01063f9f3d383000000003cae81ac4aa00539583fc7d44ca600ac0ad450ce # c4:3 annoncé universel
+refus role f2c01063f9f3d310000000003cae81ac4aa0053912e6782047b45889fca73a0e # c6:0 annoncé rapide
+refus role f2c01063f9f3d311000000003cae81ac4aa0053922344045ae1ef38e07478df3 # c4:0 annoncé rapide
+refus role f2c01063f9f3d312000000003cae81ac4aa00539734208ea2776582ef640f253 # c8:0 annoncé rapide
+refus format f2c01063f9f3c092000000003cae81ac4aa00539c5dbe46d60b4d1b3ed5923c6 # module 1
+refus format f2c01063f9f3c492000000003cae81ac4aa00539902ac78480ce43f36bf68e60 # module 5
+refus format f2c0100000000592000000003cae81ac4aa0053980af087fc2fd51319f690825 # trame de 1 pixel sur 1
+refus format f2c0103471f3d392000000003cae81ac4aa005399b19bb83dc359bd81529ee7e # largeur sous 84 modules
+refus format f2c01063f8959392000000003cae81ac4aa00539de89261b89e5ec665a1278f8 # hauteur sous 30 modules
+refus format f2c010ffffffd301000000003cae81ac4aa00539b4d00ba310cc12916deb6112 # plus de 4194304 cellules
+refus format f2c01027f8b3c792000000003cae81ac4aa00539cdd2e4134d27e6b6b589a935 # aucun bloc de c8:0
+refus version 03011063f9f3d392000000003cae81ac4aa005391d23cc38aaa5622af411fac1 # version et profil faux : la version prime
+refus profil f2010063f9f3d392000000003cae81ac4aa0053961445086de1d04616367fd1e # profil faux et révision interdite : le profil prime
+refus profil f2011463f9f3d392000000003cae81ac4aa00539aa707a9acacf43bda426e401 # profil faux et drapeau critique : le profil prime
+refus revision f2c0f863f9f3d392000000003cae81ac4aa00539810e84bf6176d20deeaf0bbd # révision interdite et drapeau critique : la révision prime
+refus role f2c01063f9f3c412000000003cae81ac4aa0053988922d9c1a622f67067e2d3a # bit 7 faux et module 5 : le bit 7 prime
+refus illisible e2c01063f9e3d392000010003cae81bc4aa005397bfae2f2bdda34ba9bc85109 # cinq octets faux, au-delà de RS(32, 24)
+refus illisible f2c01063f9f3d392000000003cae81ac4aa005390000000003ac804d4822bfd4 # mot RS juste, CRC32C faux
+trame candidat 5120 2880 20 8 9 26 4
+trame candidat 3840 2160 20 8 4 11 4
+trame candidat 3200 2000 20 8 3 8 6
+trame candidat 3184 1984 20 8 3 8 6
+trame candidat 3184 1650 17 8 3 8 6
+trame candidat 2938 1344 14 6 4 11 4
+trame candidat 2880 1094 11 6 3 8 6
+trame candidat 2560 1440 15 6 3 8 6
+trame candidat 2528 1344 14 6 3 8 6
+trame candidat 1920 1200 12 6 2 5 9
+trame candidat 1920 1080 11 6 2 5 9
+trame candidat 1904 1064 11 6 2 5 9
+trame candidat 1680 1050 10 4 4 11 4
+trame candidat 1600 900 9 4 3 8 6
+trame candidat 1536 864 9 4 3 8 6
+trame candidat 1366 768 8 4 2 5 9
+trame candidat 1280 720 8 4 2 5 9
+trame candidat 1264 704 7 4 2 5 9
+trame candidat 1424 3104 15 6 4 11 4
+trame candidat 1344 2528 14 6 3 8 6
+trame candidat 1163 2540 12 6 3 8 6
+trame candidat 1064 2324 11 6 2 5 9
+trame candidat 1080 1920 11 6 2 5 9
+trame candidat 720 1280 8 4 2 5 9
+trame candidat 1024 576 hors
+trame candidat 640 480 hors
+trame candidat 2160 3840 20 8 4 11 4
+trame candidat 1208 680 6 4 2 5 9
+trame candidat 7680 4320 hors
+trame candidat 734 1168 7 4 2 5 9
+trame candidat 734 1167 hors
+trame grandes-c6 5120 2880 20 6 17 50 4
+trame grandes-c6 3840 2160 20 6 8 23 4
+trame grandes-c6 3200 2000 20 6 6 17 4
+trame grandes-c6 3184 1984 20 6 6 17 4
+trame grandes-c6 3184 1650 17 6 5 14 4
+trame grandes-c6 2938 1344 14 6 4 11 4
+trame grandes-c6 2880 1094 11 6 3 8 6
+trame grandes-c6 2560 1440 15 6 3 8 6
+trame grandes-c6 2528 1344 14 6 3 8 6
+trame grandes-c6 1920 1200 12 6 2 5 9
+trame grandes-c6 1920 1080 11 6 2 5 9
+trame grandes-c6 1904 1064 11 6 2 5 9
+trame grandes-c6 1680 1050 10 4 4 11 4
+trame grandes-c6 1600 900 9 4 3 8 6
+trame grandes-c6 1536 864 9 4 3 8 6
+trame grandes-c6 1366 768 8 4 2 5 9
+trame grandes-c6 1280 720 8 4 2 5 9
+trame grandes-c6 1264 704 7 4 2 5 9
+trame grandes-c6 1424 3104 15 6 4 11 4
+trame grandes-c6 1344 2528 14 6 3 8 6
+trame grandes-c6 1163 2540 12 6 3 8 6
+trame grandes-c6 1064 2324 11 6 2 5 9
+trame grandes-c6 1080 1920 11 6 2 5 9
+trame grandes-c6 720 1280 8 4 2 5 9
+trame grandes-c6 1024 576 hors
+trame grandes-c6 640 480 hors
+trame grandes-c6 2160 3840 20 6 8 23 4
+trame grandes-c6 1208 680 6 4 2 5 9
+trame grandes-c6 7680 4320 hors
+trame grandes-c6 734 1168 7 4 2 5 9
+trame grandes-c6 734 1167 hors
+trame moyennes-c4 5120 2880 20 8 9 26 4
+trame moyennes-c4 3840 2160 20 8 4 11 4
+trame moyennes-c4 3200 2000 20 8 3 8 6
+trame moyennes-c4 3184 1984 20 8 3 8 6
+trame moyennes-c4 3184 1650 17 8 3 8 6
+trame moyennes-c4 2938 1344 14 6 4 11 4
+trame moyennes-c4 2880 1094 11 6 3 8 6
+trame moyennes-c4 2560 1440 15 6 3 8 6
+trame moyennes-c4 2528 1344 14 6 3 8 6
+trame moyennes-c4 1920 1200 12 4 5 14 4
+trame moyennes-c4 1920 1080 11 4 4 11 4
+trame moyennes-c4 1904 1064 11 4 4 11 4
+trame moyennes-c4 1680 1050 10 4 4 11 4
+trame moyennes-c4 1600 900 9 4 3 8 6
+trame moyennes-c4 1536 864 9 4 3 8 6
+trame moyennes-c4 1366 768 8 4 2 5 9
+trame moyennes-c4 1280 720 8 4 2 5 9
+trame moyennes-c4 1264 704 7 4 2 5 9
+trame moyennes-c4 1424 3104 15 6 4 11 4
+trame moyennes-c4 1344 2528 14 6 3 8 6
+trame moyennes-c4 1163 2540 12 6 3 8 6
+trame moyennes-c4 1064 2324 11 4 5 14 4
+trame moyennes-c4 1080 1920 11 4 4 11 4
+trame moyennes-c4 720 1280 8 4 2 5 9
+trame moyennes-c4 1024 576 hors
+trame moyennes-c4 640 480 hors
+trame moyennes-c4 2160 3840 20 8 4 11 4
+trame moyennes-c4 1208 680 6 4 2 5 9
+trame moyennes-c4 7680 4320 hors
+trame moyennes-c4 734 1168 7 4 2 5 9
+trame moyennes-c4 734 1167 hors

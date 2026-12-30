@@ -28,8 +28,9 @@ pub const ABI_MAJOR: u32 = 3;
 /// `symbols_needed` et `symbols_useful`, instant de fin d'un petit fichier, `host` garanti en
 /// minuscules ; ADR 0018, précision du 2026-12-23. 3.3 : fonction JNI `nativeClassifyDelivered` de
 /// `RxNative`, rien d'autre ; précision du 2026-12-28. 3.4 : plusieurs sources, état de l'appareil,
-/// trace ; ajouts seulement ; seconde précision du 2026-12-28).
-pub const ABI_MINOR: u32 = 4;
+/// trace ; ajouts seulement ; seconde précision du 2026-12-28. 3.5 : consentement
+/// `VQRX_CONSENT_MANUAL_AUTO_RESUME`, rien d'autre ; précision du 2026-12-30).
+pub const ABI_MINOR: u32 = 5;
 
 /// Clés de la configuration avancée réservées aux champs de [`VqrxConfig`] (consentement,
 /// budgets) : refusées dans `advanced_json` pour que le consentement ne se contourne pas.
@@ -81,8 +82,16 @@ pub fn session_config(
     if disk_budget == 0 {
         return Err(config_fail("disk_budget obligatoire (octets, > 0)"));
     }
+    // Une session persistée du magasin ne reprend qu'avec l'accord (manuel, ou SHA-256 attendu :
+    // relecture MIG-10, C5), sauf si l'hôte a choisi la reprise automatique (ABI 3.5) ; elle ne passe
+    // jamais outre une offre et ne suit jamais un autre contenu (`vq_rx::ResumeRule`). Jamais avec un
+    // SHA-256 attendu : la reprise du moteur ne lit pas ce filtre.
+    let mut resume = "manual";
     match consent {
-        VQRX_CONSENT_MANUAL => {
+        VQRX_CONSENT_MANUAL | VQRX_CONSENT_MANUAL_AUTO_RESUME => {
+            if consent == VQRX_CONSENT_MANUAL_AUTO_RESUME {
+                resume = "auto_unless_offered";
+            }
             obj.insert("accept".into(), "manual".into());
         }
         VQRX_CONSENT_EXPECTED_SHA256 => {
@@ -96,9 +105,7 @@ pub fn session_config(
         }
         c => return Err(config_fail(format!("consentement {c} inconnu"))),
     }
-    // Une session persistée du magasin ne reprend qu'avec l'accord (manuel, ou SHA-256 attendu) :
-    // relecture MIG-10, C5.
-    obj.insert("resume".into(), "manual".into());
+    obj.insert("resume".into(), resume.into());
     obj.insert("disk_budget_bytes".into(), disk_budget.into());
     if max_file_size > 0 {
         obj.insert("max_file_size_bytes".into(), max_file_size.into());
@@ -673,9 +680,16 @@ mod tests {
         .unwrap();
         let v: Value = serde_json::from_str(&c).unwrap();
         assert_eq!(v["accept"], "first");
+        assert_eq!(v["resume"], "manual");
         assert_eq!(v["expect_sha256"], "ab".repeat(32));
         assert_eq!(v["max_file_size_bytes"], 77);
         assert_eq!(v["input_queue"], 64);
+        let c = session_config(VQRX_CONSENT_MANUAL_AUTO_RESUME, 9, 0, [0; 32], "").unwrap();
+        let v: Value = serde_json::from_str(&c).unwrap();
+        assert_eq!(
+            (&v["accept"], &v["resume"]),
+            (&"manual".into(), &"auto_unless_offered".into())
+        );
         let refuse = |consent, budget, sha, adv: &str| {
             session_config(consent, budget, 0, sha, adv)
                 .unwrap_err()

@@ -54,37 +54,40 @@ class CameraImage(val luma: ByteBuffer, val width: Int, val height: Int, val row
 // ANCHOR: kotlin_receive
 /**
  * Reçoit un fichier dans [store]. [nextImage] rend l'image suivante de la caméra, ou `null` pour
- * arrêter ; [accept] montre le nom et la taille et demande l'accord ; [received] reçoit le fichier
- * vérifié et son sens : fichier, texte ou lien.
+ * arrêter ; [accept] montre le nom et la taille et demande l'accord ; [receiving] montre la réception en
+ * cours, seul signe d'une reprise : [accept] n'est pas appelé pour un contenu déjà accepté ; [received]
+ * range ailleurs le fichier vérifié, dont le sens est fichier, texte ou lien.
  */
 fun receive(
     store: File,
     nextImage: () -> CameraImage?,
     accept: (VorqaluxReceiver.Offer) -> Boolean,
+    receiving: (VorqaluxReceiver.Progress) -> Unit,
     received: (File, DeliveredContent) -> Unit,
 ) {
-    VorqaluxReceiver.open(store, VorqaluxReceiver.Config(diskBudgetBytes = 1L shl 30)).use { rx ->
-        var offer: VorqaluxReceiver.Offer? = null
-        while (rx.progress().state != 6) { // 6 : VQRX_STATE_COMPLETE, fichier reçu et vérifié
-            val image = nextImage() ?: break
+    val done = VorqaluxReceiver.open(store, VorqaluxReceiver.Config(diskBudgetBytes = 1L shl 30)).use { rx ->
+        while (true) {
+            val progress = rx.progress()
+            if (progress.hasSession) receiving(progress)
+            if (progress.allVerified) break
+            val image = nextImage() ?: return
             rx.submitFrame(image.luma, image.width, image.height, image.rowStride, image.timestampNs)
-            if (offer == null) {
-                offer = rx.pendingOffer() ?: continue
-                if (!accept(offer)) return
-                rx.confirm(offer.sessionId) // rien n'est écrit avant
-            }
+            val offer = if (progress.hasSession) null else rx.pendingOffer()
+            if (offer != null) if (accept(offer)) rx.confirm(offer.sessionId) else return // rien n'est écrit avant
         }
-        if (rx.complete().passed) received(rx.finalFile()!!, rx.deliveredContent()!!)
+        rx.complete().also { if (it.passed) received(rx.finalFile()!!, rx.deliveredContent()!!) }
     }
+    // Rangé : sans cela, le même contenu revu serait aussitôt annoncé reçu, sans question.
+    if (done.passed) VorqaluxReceiver.deleteSession(store, done.sessionId)
 }
 // ANCHOR_END: kotlin_receive
 
 // ANCHOR: kotlin_content
 /** Ce qu'un écran montre : jamais le texte brut, l'hôte d'un lien avant son adresse. */
 fun describe(content: DeliveredContent): String = when (content) {
-    DeliveredContent.File -> "Fichier reçu"
     is DeliveredContent.Text -> "Texte reçu : ${content.display}" // « Copier » emploie content.text
     is DeliveredContent.Link -> "Lien reçu\n${content.host}\n${content.url}"
+    else -> "Fichier reçu" // DeliveredContent.File, ou un genre ajouté par une version suivante
 }
 
 /** Dans le geste « Ouvrir le lien », et nulle part ailleurs : [open] ne reçoit qu'une adresse revalidée. */
@@ -100,7 +103,7 @@ fun onOpenLink(shown: DeliveredContent.Link, open: (String) -> Unit) {
  * (SIMULATION de la chaîne logicielle, ni écran ni optique).
  */
 class MinimalExamplesTest {
-    private class Outcome(val offers: List<String>, val file: ByteArray?, val content: DeliveredContent?)
+    private class Outcome(val offers: List<String>, val file: ByteArray?, val content: DeliveredContent?, val shown: Int, val left: String)
 
     private fun roundTrip(name: String, bytes: ByteArray, accept: Boolean = true): Outcome {
         val dir = System.getProperty(Vorqalux.NATIVE_DIR_PROPERTY)
@@ -114,6 +117,8 @@ class MinimalExamplesTest {
         val offers = mutableListOf<String>()
         var file: ByteArray? = null
         var content: DeliveredContent? = null
+        var shown = 0
+        var left = ""
         val sender = Thread {
             try {
                 var t = 1_000_000_000L
@@ -148,15 +153,17 @@ class MinimalExamplesTest {
                     image
                 },
                 accept = { offers += "${it.name} (${it.fileSize} octets)"; accept },
+                receiving = { shown++ },
                 received = { f, c -> file = f.readBytes(); content = c },
             )
+            left = VorqaluxReceiver.sessionsJson(store)
         } finally {
             stop.set(true)
             sender.join()
             work.deleteRecursively()
         }
         assertNull("émission : ${failure.get()}", failure.get())
-        return Outcome(offers, file, content)
+        return Outcome(offers, file, content, shown, left)
     }
 
     @Test
@@ -165,6 +172,8 @@ class MinimalExamplesTest {
         val r = roundTrip("partage.txt", sent)
         assertEquals(listOf("partage.txt (${sent.size} octets)"), r.offers)
         assertArrayEquals(sent, r.file)
+        assertTrue("réception montrée", r.shown > 0)
+        assertTrue("session supprimée : ${r.left}", r.left.contains("\"sessions\":[]"))
         val link = r.content as DeliveredContent.Link
         assertEquals("Lien reçu\nexample.com\nhttps://Example.com/page?x=1", describe(link))
         val opened = mutableListOf<String>()

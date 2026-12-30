@@ -182,6 +182,7 @@ are relative to the root of the repository.
 | `crates/rx/tests/contenu_livre/vecteurs.json`, `corpus.json` | classification of the delivered content, displayed text | written by hand, and `oracle.py` of the same directory | yes |
 | `crates/softfec/tests/vectors/lab_ldpc_ff1_vectors.txt`, `lab_ldpc_ff1_hr_vectors.txt` | digests of the LDPC matrices, codewords, decodings | laboratory code of the same project | partly |
 | `crates/fast/tests/vectors/ff1_golden_vectors.txt` | FF1 banner, sizes, digests of the image, permutation, padding, scrambling seeds, payloads | the engine itself | no: it detects a change, not a wrong reading |
+| `crates/vq-ff1/tests/vectors/universal_candidate.txt` | **candidate universal profile, trial identifiers**: headers to read, headers to refuse with the reason (unknown version, profile, type, critical flag; ignorable flags; two faults at once, for the order of 16.3), module and universal type of common frames | `research/reports/data/profil_universel/vecteurs_n5.py`, which does not run the engine | yes for the values; same team |
 | `tools/sim/fixtures/p0_canvas.json` | rendering of P0, detection of the markers | `tools/sim/p0_reference.py` | yes |
 
 The formats of these files are described in

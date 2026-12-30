@@ -4,7 +4,7 @@ import java.nio.ByteBuffer
 
 /**
  * Fonctions natives de RÉCEPTION (bibliothèque `vorqalux_rx`, symboles
- * `Java_com_vorqalux_sdk_internal_RxNative_*`, ABI 3.4 EXPÉRIMENTALE, ADR 0018). Interne au SDK :
+ * `Java_com_vorqalux_sdk_internal_RxNative_*`, ABI 3.5 EXPÉRIMENTALE, ADR 0018). Interne au SDK :
  * les applications emploient [com.vorqalux.sdk.VorqaluxReceiver].
  *
  * Aucune de ces fonctions ne lève d'exception : un code négatif de la table unique
@@ -18,6 +18,7 @@ internal object RxNative {
     @JvmStatic external fun nativeLastError(): String?
     @JvmStatic external fun nativeEngineInfoJson(): String?
 
+    /** [consent] : `VQRX_CONSENT_*` (2, reprise automatique d'un contenu déjà accepté : depuis l'ABI 3.5). */
     @JvmStatic external fun nativeOpen(
         storageRoot: String,
         consent: Int,

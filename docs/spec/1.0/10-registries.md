@@ -44,7 +44,7 @@ free value is taken first.
 
 | Space | Attributed (frozen) | Experimental | Reserved to the normative track | Private use | Forbidden |
 |---|---|---|---|---|---|
-| Banner octet 0 | `0x01`, `0x02` (laboratory), `0xF1` (FF1) | `0xF2`-`0xFE`, in order | `0x03`-`0xEF` | `0xF0` | `0x00`, `0xFF` |
+| Banner octet 0 | `0x01`, `0x02` (laboratory), `0xF1` (FF1) | `0xF2`-`0xFE`, in order; `0xF2` taken on 2026-12-30 by the trial versions of the candidate universal profile | `0x03`-`0xEF` | `0xF0` | `0x00`, `0xFF` |
 | Banner flags | bits 0 to 3; `v = 3` stays refused | bits 4 to 7, in order | none | none | none |
 | Cell number (4 bits) | 2, 3, 4, 6, 8, 12 | 5, 7, 9, 10, 11 as pixels; 13, 14 through a table | none | 15 | 0, 1 |
 | Code number (4 bits) | 0 to 3; 4 to 6 (experimental codes, below) | 7 to 14, in order | none | 15 | none |

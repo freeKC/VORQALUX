@@ -71,7 +71,7 @@
 pub use vq_rx::{
     ChunkCell, ChunkCounts, ChunkState, Counters, FinalFile, FragmentOutcome, IngestOutcome,
     Limits, ManifestInfo, ManifestOutcome, ManifestReject, MemoryReport, Progress, Receiver,
-    RxError, RxState, SymbolOutcome, GIB, MAX_MAP_CELLS, MIB,
+    ResumeRule, RxError, RxState, SymbolOutcome, GIB, MAX_MAP_CELLS, MIB,
 };
 
 /// Stockage en mémoire du récepteur, à passer à

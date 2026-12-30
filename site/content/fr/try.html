@@ -53,14 +53,10 @@ head: demo
 {{video}}
 
 <section class="section night receiver-section" id="recevoir" aria-labelledby="recv-title">
-  <div class="wrap split-grid">
-    <div>
-      <p class="plate-label">Second mode</p>
-      <h2 id="recv-title">Recevoir avec ce navigateur</h2>
-      <p>Dans l'autre sens : cette page filme un écran qui émet, avec la caméra de l'appareil sur lequel elle est ouverte, et y reconstitue le fichier. Le décodage tourne en WebAssembly dans votre navigateur, les images de la caméra y sont traitées sans être envoyées nulle part, et le fichier n'est gardé que si son SHA-256 correspond.</p>
-      <p>L'émetteur peut être cette même page ouverte sur un autre ordinateur, ou une application VORQALUX.</p>
-      <p class="scene-tag"><span class="tag tag-dev">Expérimental</span> Premier prototype, essayé jusqu'ici avec une caméra simulée. Pour un usage courant, préférez les applications.</p>
-    </div>
+  <div class="wrap">
+    <p class="plate-label">Second mode</p>
+    <h2 id="recv-title">Recevoir avec ce navigateur</h2>
+    <p>L'émetteur peut être cette même page ouverte sur un autre ordinateur, ou une application VORQALUX.</p>
     <div class="demo-stage">
     <div class="demo-frame demo-frame-receiver" data-component="vorqalux-receiver">
       <vorqalux-receiver lang="fr"></vorqalux-receiver>
@@ -70,6 +66,13 @@ head: demo
         <noscript><p>Le récepteur a besoin de JavaScript et de WebAssembly.</p></noscript>
       </div>
     </div>
+    </div>
+    <div class="receiver-notes">
+      <p>Dans l'autre sens : cette page filme un écran qui émet, avec la caméra de l'appareil sur lequel elle est ouverte, et y reconstitue le fichier. Le décodage tourne en WebAssembly dans votre navigateur, les images de la caméra y sont traitées sans être envoyées nulle part, et le fichier n'est gardé que si son SHA-256 correspond.</p>
+      <div>
+        <p class="scene-tag"><span class="tag tag-dev">Expérimental</span> Premier prototype, lent : environ 5 Kio/s le 30 décembre 2026, avec la webcam d'un PC filmant un téléphone, essai arrêté avant la fin. Pour un usage courant, préférez les applications.</p>
+        <p class="fine receiver-note">Sur un ordinateur, cliquez sur « Arrêter » avant de changer d'onglet : sinon, votre webcam peut garder les réglages de la réception.</p>
+      </div>
     </div>
   </div>
 </section>

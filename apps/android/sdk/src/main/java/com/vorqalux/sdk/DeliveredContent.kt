@@ -15,10 +15,15 @@ import com.vorqalux.sdk.internal.RxNative
  * Elle CLASSE, rien de plus : le SDK n'ouvre aucun lien, ne copie rien, ne touche pas au réseau, et
  * le fichier publié reste tel quel. Rien ne dit qui a émis : n'importe quel écran devant la caméra
  * peut en être la source.
+ *
+ * Type OUVERT : une version suivante peut ajouter un genre. Garder une branche `else` dans un `when`, et y
+ * traiter le contenu comme un fichier. Seul le SDK en crée.
  */
-sealed interface DeliveredContent {
+abstract class DeliveredContent private constructor() {
     /** Fichier ordinaire, ou contenu que cette version du SDK ne connaît pas. */
-    data object File : DeliveredContent
+    object File : DeliveredContent() {
+        override fun toString() = "File"
+    }
 
     /** Petit texte. */
     class Text internal constructor(
@@ -29,7 +34,7 @@ sealed interface DeliveredContent {
          * U+FFFD. Peut être vide ou fait de blancs, et compter 65 536 caractères : à borner à l'écran.
          */
         val display: String,
-    ) : DeliveredContent
+    ) : DeliveredContent()
 
     /**
      * Une seule adresse `http` ou `https`, conforme à la grammaire de la règle : ce n'est PAS un avis
@@ -41,11 +46,12 @@ sealed interface DeliveredContent {
         val url: String,
         /** Hôte, sans le port, en minuscules ASCII : à montrer seul sur sa ligne. */
         val host: String,
-    ) : DeliveredContent
+    ) : DeliveredContent()
 
     companion object {
         /** Octets du début d'un fichier qui suffisent à [classify] : la borne d'un texte (64 Kio) plus un. */
-        const val HEAD_BYTES = 65_537
+        val HEAD_BYTES: Int
+            @JvmStatic get() = 65_537
 
         private const val SCHEMA = "vorqalux-delivered-1"
 
@@ -72,6 +78,7 @@ sealed interface DeliveredContent {
             (classify("lien.txt", url.toByteArray(Charsets.UTF_8)) as? Link)?.takeIf { it.url == url }
 
         /** Réponse native lue avec prudence : tout ce qui n'est pas un texte ou un lien complet vaut [File]. */
+        @JvmSynthetic
         internal fun parse(json: String): DeliveredContent {
             val f = JsonStrings.of(json) ?: return File
             if (f["schema"] != SCHEMA) return File

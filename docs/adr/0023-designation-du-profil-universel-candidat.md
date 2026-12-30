@@ -1,15 +1,18 @@
 # ADR 0023 : désignation du profil universel candidat
 
-Date : 2026-12-28 ; révisé le même jour après une relecture adverse, qui a fait changer le candidat (§ 2.2).
+Date : 2026-12-28 ; révisé le même jour après une relecture adverse, qui a fait changer le candidat (§ 2.2) ; réponses du propriétaire et suites le 2026-12-30 (§ 13).
 
 Statut : **proposé sur mandat du propriétaire du 2026-12-28 ; candidat, non gelé ; le gel suit la
-qualification**.
+qualification**. Le 2026-12-30, le propriétaire a donné un accord d'ensemble, en une phrase ; le pilote du projet y lit
+l'acceptation des recommandations du § 10 (§ 13.1). Il a confirmé le même jour un écart avec cet accord, pour le seul lot 2 (§ 13.3). Le candidat
+n'est toujours ni qualifié, ni gelé, ni normatif.
 
 Mandat : « Profil universel : oui go » (propriétaire, 2026-12-28), en réponse au premier point manquant de
 la section 13 du projet de spécification 1.0. Ligne `IND-I8-01` de `docs/backlog.csv`.
 
-Portée : un texte et un calcul. **Aucun code, aucun format en service, aucun registre n'est modifié ; aucun
-identifiant n'est attribué.** Les valeurs du § 5 sont proposées. Cet ADR n'est pas la désignation finale que
+Portée au 2026-12-28 : un texte et un calcul, sans code, sans registre modifié et sans identifiant attribué. Depuis le
+2026-12-30, le § 13 y ajoute du code et des identifiants **d'essai** (§ 13.5). **Aucun format en service n'est modifié ; aucune valeur
+normative n'est attribuée.** Les valeurs du § 5 sont proposées. Cet ADR n'est pas la désignation finale que
 prévoit l'ADR 0015 (§ U9, point 7), qui exige tous les critères tenus : il dit quel candidat on qualifie,
 sous quelle forme, et comment.
 
@@ -291,8 +294,12 @@ Le bandeau est au même endroit et se décode de la même façon. Le récepteur 
 **Ce que voit une version ancienne devant le signal nouveau.** Elle décode le bandeau, n'y trouve pas `0xF1` et ignore l'état
 (`crates/vq-ff1/src/banner.rs`, `BannerError::Foreign`). Aucun contenu n'est proposé, aucun fichier faux n'est possible. Elle
 ne dit pas pourquoi : sans session déjà établie, l'amorçage écarte l'erreur sans même la noter (`bootstrap_at`,
-`crates/fast/src/ff1/front.rs`), et l'utilisateur voit une recherche qui dure. Si elle suivait une session FF1, elle peut
-tenter des blocs pendant quelques images ; leur CRC les refuse. Au sens du niveau N4, c'est un refus propre au diagnostic
+`crates/fast/src/ff1/front.rs`), et l'utilisateur voit une recherche qui dure. **Si elle suivait une session FF1
+de même trame et de même module, elle ne la quitte pas** (rectifié le 2026-12-30 : ce texte disait « pendant quelques images ») :
+elle garde géométrie et session, déduit le compteur des règles et tente les états du candidat l'un après l'autre, sans limite de durée
+constatée (878 états tentés sur 880, soit 44 s, TEST en caméra identité). Aucun bloc n'est rendu : ce sont les constantes
+pseudo-aléatoires du § 5 et le CRC qui protègent alors, pas l'octet 0. Le calcul est dépensé en pure perte, et la réception paraît
+vivante. Les récepteurs de la vague 2 doivent quitter la session FF1 devant un bandeau d'un autre profil (`IND-I8-05`). Au sens du niveau N4, c'est un refus propre au diagnostic
 manquant, inévitable pour les versions déjà installées. Les nouveaux récepteurs diront qu'un signal vient d'une version plus
 récente.
 
@@ -453,7 +460,8 @@ sous cette forme et l'échec est publié.
 
 ## 8. Réalisation
 
-Chaque lot attend le précédent, sauf mention. Lignes du backlog entre parenthèses.
+Chaque lot attend le précédent, sauf mention. Lignes du backlog entre parenthèses. Exception décidée le 2026-12-30 : le lot 2
+commence avant la fin du lot 1 (§ 13.3).
 
 | Lot | Contenu | Critère d'acceptation |
 |---|---|---|
@@ -481,6 +489,8 @@ Chaque lot attend le précédent, sauf mention. Lignes du backlog entre parenth�
 | Gel et valeurs définitives | ADR de désignation finale |
 
 ## 10. Questions au propriétaire
+
+Répondues le 2026-12-30 : § 13.1. Le tableau garde le texte des questions tel qu'il a été posé.
 
 | # | Question | Recommandation | Prix ou conséquence du « oui » |
 |---:|---|---|---|
@@ -515,3 +525,102 @@ Chaque lot attend le précédent, sauf mention. Lignes du backlog entre parenth�
 - FF1 reste le seul format émis et reçu par les applications publiées. Aucun texte public ne peut dire que
   le profil universel existe, est qualifié ou est pris en charge.
 - Le tableau des candidats de l'ADR 0015 se met à jour par une révision datée (lot 0), jamais ici.
+
+## 13. Réponses du propriétaire et suites (2026-12-30)
+
+Section ajoutée le 2026-12-30. Les sections 1 à 12 gardent leur texte, sauf : l'en-tête (statut et portée), une rectification au § 6 (« Ce
+que voit une version ancienne ») et un renvoi aux § 8 et § 10.
+
+### 13.1 Réponses aux onze questions
+
+**Ce qui lui était soumis**, mot pour mot : « Profil universel : les onze questions du rapport
+(`C:\vorqalux_tmp\profil_universel\rapport.md`), dont l'achat d'une webcam USB 720p avant tout code. »
+
+**Ce qui vient du propriétaire**, mot pour mot, le 2026-12-30 : « go pour le profil universel ». Rien d'autre : les questions n'ont
+pas été reprises une par une. Ce sont celles du § 10.
+
+**Ce qui est une lecture**, faite par le pilote du projet et révisable par le propriétaire : les onze recommandations sont retenues.
+
+| # | Lecture | Suite |
+|---:|---|---|
+| 1 | ce candidat est celui qu'on qualifie | § 2.2 et § 3 inchangés |
+| 2 | récepteurs obligatoires : S24+, iPhone et une webcam USB ; la capture à 15 images par seconde reste en information | ADR 0015, révision 1 : OU-1 proposé, non fermé |
+| 3 | la webcam USB 720p est à acheter, **et aucun code n'est écrit avant sa reconnaissance (PU-1W)** : la phrase soumise le disait. L'achat est une action du propriétaire, non faite à ce jour. **La seconde moitié n'est pas suivie : le pilote s'en est écarté pour le lot 2, ce que le propriétaire a confirmé ensuite (§ 13.3)** | PU-1W et PU-2W restent bloquées ; OU-7 n'est pas fermé |
+| 4 | l'émetteur minimal est jugé sur une fenêtre de 1280 × 720 pixels à 60 Hz | ADR 0015, révision 1 : OU-2 fermé pour la surface et la cadence, ouvert pour l'écran ; journal en fenêtre au lot 3 |
+| 5 | parts de 4, 6 et 9 états sur 16, à titre provisoire | OU-4 reste ouvert jusqu'aux mesures |
+| 6 | un ancien récepteur ne lira pas un nouvel émetteur ; la voie 1 du § 6 est retenue | § 6 |
+| 7 | trois mois entre la vague des récepteurs et celle des émetteurs | `IND-I8-09` |
+| 8 | les émetteurs gardent un repli « envoyer à une ancienne version » | `IND-I8-09` |
+| 9 | sur le site, le profil universel remplace « Rapide » comme choix coché d'avance, à la vague des émetteurs seulement | rien ne change d'ici là |
+| 10 | trame hors du profil : FF1 avec un conseil, puis refus une fois FF1 retiré | lot 3 |
+| 11 | PU-6 remplace « G répliqué » comme condition du jalon I8 | `QUAL-I8-01`, `REC-G-02` |
+
+### 13.2 Ce que ces réponses ne changent pas
+
+Aucune séance n'a eu lieu : PU-0 à PU-8, PU-1W et PU-2W restent NOT RUN. Aucun critère physique n'est tenu. Les valeurs normatives
+du § 5 (`0x03` à l'octet 0, profil `0x01`) restent proposées, non attribuées.
+
+### 13.3 Le lot 2 commence avant PU-1 et PU-1W
+
+**Décision de pilotage du 2026-12-30, qui s'écarte de ce que le propriétaire venait d'approuver.** La phrase à laquelle il a répondu
+« go » disait « avant tout code » (§ 13.1) ; le lot 2 est du code, et ni l'achat ni la reconnaissance n'ont eu lieu. La décision est aussi
+contraire à l'ordre du § 8 et à la colonne « Ordre » du § 7.2.
+
+Le pilote l'a écrit au propriétaire le même jour : « Je l'ai lancé avant les séances de reconnaissance, parce qu'il ne dépend pas de leur
+issue. Aucun émetteur publié ne change. » Puis il lui a posé la question, mot pour mot : « Confirmez-vous que l'en-tête commun pouvait commencer
+avant l'achat de la webcam USB et les séances de reconnaissance ? » **Réponse du propriétaire, mot pour mot, le 2026-12-30 :
+« oui ».** La confirmation est venue après le début du lot.
+
+**Sa portée est étroite** : elle couvre l'en-tête commun (lot 2). Elle ne couvre ni le lot 3 ni les suivants, qui attendent toujours les
+séances.
+
+Raison donnée par le pilote : l'en-tête commun et les identifiants expérimentaux ne dépendent pas de l'issue de ces séances. Celles-ci ne changent que la règle qui donne le type universel, le module et la part selon la
+famille de trames (§ 7.4).
+
+Conséquences :
+
+- cette règle doit être une **table de données isolée** : les issues du § 7.4 s'y écrivent sans toucher à l'en-tête, aux types, aux
+  constantes ni au codage, et les essais du lot 2 le montrent ;
+- si « candidat révisé avant tout code » est l'issue d'une ligne du § 7.4, le code du lot 2 déjà écrit est révisé avec le candidat ;
+- **le lot 3 ne commence pas sans les séances PU-1 et PU-1W** ; les suivants gardent leur ordre ;
+- d'ici là, le code du lot 2 reste inemployé, hors des features par défaut (§ 13.5).
+
+### 13.4 Fait nouveau, en information
+
+Le 2026-12-30 au matin, le propriétaire a essayé le récepteur Web avec une webcam 1080p à 30 images par seconde devant le signal publié
+(FF1) : 128 blocs `c6:0` décodés sur 230, aucun bloc des types `c4:3`, `c2:3` et `c2:2` ; le fichier n'était pas reconstruit au moment
+du relevé (48,5 s). MESURE, une fois, hors protocole. L'écran émetteur n'est pas connu, et les réglages de capture de ce récepteur sont
+examinés par ailleurs. **Aucune conclusion n'en est tirée sur le candidat.**
+
+### 13.5 Ce que le lot 2 a écrit, et les choix qu'il a dû faire
+
+Le format du candidat est dans `crates/vq-ff1/src/universal/`, sous les valeurs d'essai `0xF2` (octet 0) et `0xC0` (profil), inscrites
+dans l'ADR 0014, « Attributions postérieures ». Aucun émetteur ne l'appelle ; aucun récepteur ne lit ce profil (lot 4).
+
+**Il n'est pas publiable par mégarde.** `vq-ff1` est sur crates.io : le module n'existe donc qu'avec la feature `universal-candidate`, qui
+n'est pas dans les features par défaut et qu'aucune autre crate du projet n'active, hors les cibles de fuzzing, non publiées.
+`tools/publish-crates.sh` refuse toute publication où ce ne serait plus vrai, et `--verifier` l'éprouve sur les paquets. Qui demande
+cette feature à la main obtient un format d'essai sans aucune promesse.
+
+Les valeurs d'exemple de la section 16.9 de la spécification sont retrouvées par le moteur, aux deux octets provisoires près : avec
+`0x03` et `0x01` à leur place, le même CRC32C et la même parité ; sous les valeurs d'essai, CRC et parité diffèrent donc. TEST, sans optique.
+
+La règle « trame → type universel, module, part, ordre » est la table de données `crates/vq-ff1/src/universal/table.rs`. Des essais y
+appliquent les deux issues du § 7.4 qui la changent : seule la famille de trames visée change, et l'en-tête, les types et la clé de
+session restent les mêmes.
+
+Points que la spécification et cet ADR laissaient ouverts, ou sur lesquels ils se contredisaient. Chaque choix est révisable :
+
+| # | Point | Choix | Raison |
+|---:|---|---|---|
+| 1 | la section 16.5 met les drapeaux dans la clé de session ; l'ADR 0014 (§ 3.1) veut qu'un drapeau ignorable inconnu soit « sans effet sur le décodage » | seuls les drapeaux **critiques** entrent dans la clé ; section 16.5 précisée | sinon un drapeau ignorable qui change d'un état à l'autre couperait la session ; un tel drapeau s'interprète donc état par état |
+| 2 | ordre des contrôles d'un en-tête | version, profil, révision, drapeaux critiques, type, bit « type universel », puis dimensions ; section 16.3 précisée | un drapeau critique inconnu peut changer le sens des champs suivants : rien n'est lu au-delà |
+| 3 | numéros de type, sortes de bloc et constantes : la section 16.8 les range sous le profil `0x01` | ils valent à l'identique sous le profil d'essai `0xC0` | § 5 : au gel, « seuls ces deux octets changent » |
+| 4 | l'ADR 0014 donne à la condition du générateur un espace de 16 bits ; `UP01GEN1` en a 64 | nouvelle constante de domaine, inscrite comme telle, sans valeur prise dans l'espace de 16 bits | § 5 : constantes « lues comme des entiers de 64 bits » |
+| 5 | étiquette nulle : FF1 la réserve à la mire, que le candidat n'a pas | l'en-tête est lu ; le transport refuse les blocs | TR-2, repris par UP-1 |
+| 6 | programmes à 5 ou 10 états universels (écrans à 48, 50 et 85 Hz) : la section 16.5 en donne le nombre, pas l'ordre | non écrits | choix d'émetteur : lot 3 |
+| 7 | § 5 : « chaque candidat modifié prend la suivante ». Une issue du § 7.4 portée dans la table modifie-t-elle le candidat en ce sens ? | une issue qui ne change **que la table** garde `0xC0` tant que rien n'a été émis sous cette valeur, et prend `0xC1` ensuite. **Tout changement d'en-tête, de type, de constante ou de codage prend `0xC1`, même sans émission** ; c'est aussi le cas de l'issue « Aucune » du § 7.4 si elle touche à l'un d'eux | le format lu ne dépend pas de la table (UP-8), et le lot 3, premier à émettre, attend ces issues ; après une émission, deux règles sous la même valeur ne se distingueraient plus dans un registre |
+
+**« Émis », au sens du choix 7** : la première image d'un état sous `0xC0` montrée à une caméra, ou la première publication d'un paquet, d'une
+application ou d'une page qui peut en produire avec ses réglages par défaut. Le code source, lisible dans l'instantané public, ne compte
+pas comme une émission. L'événement est à inscrire ici avec sa date. Au 2026-12-30 : aucun.

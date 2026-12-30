@@ -12,8 +12,21 @@ import java.util.concurrent.atomic.AtomicLong
  * `vorqalux_rx`.
  *
  * Consentement : rien d'un fichier offert n'est écrit avant [confirm] (ou, avec
- * [Config.expectedSha256], pour le SEUL fichier de ce SHA-256) ; une session acceptée puis
- * interrompue est offerte de nouveau ([Offer.resumable]) et ne reprend qu'avec l'accord.
+ * [Config.expectedSha256], pour le SEUL fichier de ce SHA-256).
+ *
+ * Reprise : un contenu déjà accepté dans ce magasin reprend SANS nouvelle question dès que son
+ * émission est revue, même après un redémarrage de l'application : [pendingOffer] ne rend rien,
+ * [progress] dit la réception en cours. Même contenu veut dire même manifeste (taille, SHA-256, nom
+ * compris) : un fichier modifié ou renommé est demandé. Cela ne vaut que pour le premier contenu vu par
+ * une réception ([open] à [complete]) : dès qu'un autre, même nouveau, a été offert ou reçu, un contenu
+ * déjà accepté est offert ([Offer.resumable]) et attend [confirm]. Une reprise impossible revient aussi
+ * comme une offre ; [confirm] en lève l'erreur, et [deleteSession] permet de recevoir de nouveau.
+ *
+ * L'accord n'a pas de durée : il vaut tant que la session est dans le magasin, fichier déjà publié
+ * compris (il revient aussitôt reçu). Ne pas appeler [confirm] n'efface rien : à la réception suivante, le
+ * contenu reprend. Pour un refus durable, ou un fichier rangé ailleurs, [deleteSession] après [close].
+ * [Config.askBeforeResume] redemande à chaque fois. Une session présente dans le magasin vaut accord : le
+ * placer dans le stockage PRIVÉ de l'application.
  *
  * Fils : toutes les méthodes sont sûres entre fils. [submitFrame] (fil caméra) n'attend jamais le
  * traitement ; [pendingOffer], [progress], [snapshotJson] sont courtes ; [pause], [complete],
@@ -30,37 +43,49 @@ import java.util.concurrent.atomic.AtomicLong
  * (secours seulement : le magasin reste verrouillé jusque-là).
  */
 class VorqaluxReceiver private constructor(handle: Long) : AutoCloseable {
-    /** Réglages d'une réception. */
+    /**
+     * Réglages d'une réception, lus par [open]. Un réglage facultatif est une propriété, jamais un paramètre
+     * du constructeur : une version suivante peut en ajouter sans changer l'interface binaire.
+     * `Config(budget).apply { askBeforeResume = true }` ; en Java, `config.setAskBeforeResume(true)`.
+     */
     class Config(
         /** OBLIGATOIRE (> 0) : par session, fichier offert et temporaires au plus (pas un plafond du magasin). */
         val diskBudgetBytes: Long,
+    ) {
         /** 0 : défaut du moteur (100 Gio). */
-        val maxFileSizeBytes: Long = 0,
+        var maxFileSizeBytes: Long = 0
         /** Accord donné d'avance pour le seul fichier de ce SHA-256 (32 octets) ; `null` : accord manuel. */
-        val expectedSha256: ByteArray? = null,
+        var expectedSha256: ByteArray? = null
         /** Réglages avancés de la session rapide FF1 (JSON) ; clé inconnue ou réservée refusée. */
-        val advancedJson: String? = null,
-    )
+        var advancedJson: String? = null
+        /**
+         * Vrai : une session déjà acceptée puis interrompue est offerte de nouveau ([Offer.resumable]) et ne
+         * reprend qu'après [confirm]. Faux (défaut) : elle reprend sans question si c'est le premier contenu
+         * vu par la réception. Sans effet avec
+         * [expectedSha256] : ce fichier-là reprend sans question, tout autre reste refusé.
+         */
+        var askBeforeResume: Boolean = false
+    }
 
     /** Fichier offert par l'émetteur, en attente d'accord. */
-    class Offer(
+    class Offer internal constructor(
         val sessionId: ByteArray,
         val fileSha256: ByteArray,
         val fileSize: Long,
         val chunkCount: Int,
         /** Nom assaini (jamais un chemin). */
         val name: String,
-        /** Session persistée de ce magasin, interrompue : confirmer = la reprendre (jamais sans accord). */
+        /**
+         * Session persistée de ce magasin, interrompue : confirmer = la reprendre. Sans
+         * [Config.askBeforeResume], vue pendant ou après la réception d'un autre fichier ([confirm] ferme
+         * celui qui est en cours), ou quand la reprise a échoué ([confirm] lève alors l'erreur).
+         */
         val resumable: Boolean,
     )
 
     /** Progression (valeurs du moteur ; aucune règle d'affichage). */
-    class Progress(
-        /**
-         * État affiché (`VQRX_STATE_*` de `vorqalux.h`, énumération ouverte). 6
-         * (`VQRX_STATE_COMPLETE`) : fichier reçu, SHA-256 égal au manifeste, publié.
-         */
-        val state: Int,
+    class Progress internal constructor(
+        val state: State,
         val paused: Boolean,
         /** [complete] a été appelée, quelle qu'en soit l'issue : ne dit PAS que le fichier est reçu. */
         val finished: Boolean,
@@ -76,18 +101,65 @@ class VorqaluxReceiver private constructor(handle: Long) : AutoCloseable {
         val framesSubmitted: Long,
         val framesAccepted: Long,
         val framesProcessed: Long,
-    )
+    ) {
+        /**
+         * Tous les morceaux du contenu en cours sont prouvés : appeler [complete], qui publie et vérifie le
+         * fichier entier. Reste vrai quand l'offre d'un autre contenu remplace [State.COMPLETE] dans [state] :
+         * c'est la condition d'arrêt d'une boucle de réception.
+         */
+        val allVerified: Boolean get() = chunkCount > 0 && chunksVerified == chunkCount
+    }
+
+    /** État affiché (`VQRX_STATE_*` de `vorqalux.h`). Énumération ouverte : garder une branche `else`. */
+    enum class State {
+        /** État que cette version du SDK ne connaît pas (bibliothèque plus récente). */
+        UNKNOWN,
+
+        /** Aucun signal. */
+        SEARCHING,
+
+        /** Signal vu, contenu pas encore identifié. */
+        MANIFEST_PENDING,
+
+        /** Une offre attend ([pendingOffer]). */
+        AWAIT_CONFIRMATION,
+        RECEIVING,
+
+        /** Tous les morceaux prouvés, SHA-256 du fichier entier pas encore comparé. */
+        FINAL_VERIFY,
+
+        /** Fichier reçu, SHA-256 égal au manifeste, publié. */
+        COMPLETE,
+        PAUSED,
+        LOW_STORAGE,
+        ERROR,
+        LOST,
+    }
+
+    /** Issue de la finalisation (`VQRX_RESULT_*`). Énumération ouverte : garder une branche `else`. */
+    enum class Status {
+        /** Issue que cette version du SDK ne connaît pas (bibliothèque plus récente). */
+        UNKNOWN,
+
+        /** Fichier publié, SHA-256 relu égal au manifeste. */
+        PASS,
+        FAIL,
+        INCOMPLETE,
+        REFUSED,
+        SUSPENDED,
+        NOTHING_RECEIVED,
+    }
 
     /**
      * Réglages d'une source ([declareSource]) ; `null` : celui de l'ouverture pour une source nouvelle,
      * inchangé pour une source connue. Une source compte `frontThreads + 1 + ldpcThreads` fils ; toutes
      * ensemble, au plus `max_pipeline_threads` ([Config.advancedJson], 16 par défaut).
      */
-    class SourceSettings(
+    class SourceSettings {
         /** Fils d'analyse des images, 1 à 8. */
-        val frontThreads: Int? = null,
+        var frontThreads: Int? = null
         /** Fils du code correcteur, 1 à 8. */
-        val ldpcThreads: Int? = null,
+        var ldpcThreads: Int? = null
         /**
          * Dès que deux sources sont en marche, une source non exemptée dont les 60 dernières images
          * traitées ne portaient aucun signal lisible est mise en VEILLE : une de ses images sur 10 est
@@ -99,31 +171,61 @@ class VorqaluxReceiver private constructor(handle: Long) : AutoCloseable {
          * Si aucune source en marche n'est exempte, la première déclarée d'entre elles l'est. Réglages :
          * `standby_after_frames` et `standby_every` dans [Config.advancedJson].
          */
-        val standbyExempt: Boolean? = null,
-    )
+        var standbyExempt: Boolean? = null
+    }
+
+    /**
+     * Ce que l'application sait de la prise d'une image ([submitSourceFrame]) ; `null` : inconnu, JAMAIS -1 :
+     * une valeur négative lève `E_INVALID_ARGUMENT`, sauf [timestampNs]. Lu pendant l'appel : un même objet
+     * peut servir d'une image à l'autre, sur le fil d'une seule caméra.
+     */
+    class FrameInfo {
+        /** Horodatage du capteur, en nanosecondes. */
+        var timestampNs: Long? = null
+
+        /** Numéro d'image de la caméra. */
+        var frameNumber: Long? = null
+
+        /** Images perdues juste avant celle-ci, si l'application les compte ; à défaut, déduites d'un saut de [frameNumber]. */
+        var droppedBefore: Long? = null
+
+        /**
+         * Numéro de la session de capture, que l'application change à chaque réouverture de la caméra : le
+         * premier [frameNumber] d'une nouvelle génération n'est comparé à aucun autre, donc aucune perte n'est
+         * déduite d'un saut, même si les images d'avant n'avaient pas de génération ; [droppedBefore] reste compté.
+         */
+        var generation: Long? = null
+
+        /** Durée de pose, en nanosecondes ; recopiée dans [snapshotJson] et la trace, sans effet sur la réception. */
+        var exposureNs: Long? = null
+
+        /** Sensibilité ; recopiée comme [exposureNs]. */
+        var iso: Int? = null
+    }
 
     /**
      * État de l'appareil relevé par l'application ([setDeviceState]) : le SDK ne lit aucun capteur.
      * `null` : inconnu. Échelles d'Android.
      */
-    class DeviceState(
+    class DeviceState {
         /** `PowerManager.getCurrentThermalStatus` : 0 à 6 ; négatif : inconnu. */
-        val thermalStatus: Int? = null,
+        var thermalStatus: Int? = null
         /** `PowerManager.getThermalHeadroom`, sans unité, 1,0 : bridage sévère ; une valeur non finie, qu'Android peut rendre, vaut inconnu. */
-        val thermalHeadroom: Double? = null,
+        var thermalHeadroom: Double? = null
         /** `BATTERY_PROPERTY_CURRENT_NOW` (µA, signe propre à l'appareil). */
-        val batteryCurrentUa: Long? = null,
+        var batteryCurrentUa: Long? = null
         /** Millivolts. */
-        val batteryVoltageMv: Long? = null,
+        var batteryVoltageMv: Long? = null
         /** Dixièmes de degré Celsius. */
-        val batteryTemperatureDc: Long? = null,
+        var batteryTemperatureDc: Long? = null
         /** Pour cent. */
-        val batteryLevelPct: Long? = null,
+        var batteryLevelPct: Long? = null
         /** `BatteryManager.isCharging` : la batterie se charge réellement. */
-        val charging: Boolean? = null,
+        var charging: Boolean? = null
         /** `EXTRA_PLUGGED` : 0 rien de branché, 1 secteur, 2 USB, 4 sans fil, 8 station. */
-        val plugged: Int? = null,
-    ) {
+        var plugged: Int? = null
+
+        @JvmSynthetic
         internal fun toJson(): String = JsonObjectText()
             .put("thermal_status", thermalStatus)
             .put("thermal_headroom", thermalHeadroom)
@@ -180,23 +282,21 @@ class VorqaluxReceiver private constructor(handle: Long) : AutoCloseable {
     }
 
     /** Résultat de la finalisation. */
-    class Completion(
-        /** `VQRX_RESULT_*` de `vorqalux.h` : 1 = reçu et vérifié (énumération ouverte). */
-        val status: Int,
+    class Completion internal constructor(
+        val status: Status,
         val fileSize: Long,
         /** SHA-256 relu sur disque (fichier publié), sinon zéros. */
         val sha256: ByteArray,
         val sessionId: ByteArray,
     ) {
         /** Fichier publié, SHA-256 relu égal au manifeste. */
-        val passed: Boolean get() = status == RESULT_PASS
-
-        companion object {
-            const val RESULT_PASS = 1
-        }
+        val passed: Boolean get() = status == Status.PASS
     }
 
     private val handle = AtomicLong(handle)
+
+    /** [complete] a été appelée. L'interface C, publiée, accepte encore un accord sans effet. */
+    @Volatile private var finished = false
 
     init {
         val holder = this.handle
@@ -208,17 +308,28 @@ class VorqaluxReceiver private constructor(handle: Long) : AutoCloseable {
 
     companion object {
         /** Sources d'une réception au plus, numérotées de 0 à `MAX_SOURCES - 1`. */
-        const val MAX_SOURCES = 8
+        val MAX_SOURCES: Int
+            @JvmStatic get() = 8
 
         /** Taille d'une trace au plus, si [startTrace] n'en reçoit pas : 128 Mio. */
-        const val TRACE_DEFAULT_MAX_BYTES = 134_217_728L
+        val TRACE_DEFAULT_MAX_BYTES: Long
+            @JvmStatic get() = 134_217_728L
+
+        /** Les valeurs de [State] sont rangées par code : `VQRX_STATE_*` va de 0 à 10. */
+        @JvmSynthetic
+        internal fun state(code: Long): State = State.entries.getOrElse(code.toInt()) { State.UNKNOWN }
+
+        /** Les valeurs de [Status] sont rangées par code : `VQRX_RESULT_*` va de 0 à 6. */
+        @JvmSynthetic
+        internal fun status(code: Long): Status = Status.entries.getOrElse(code.toInt()) { Status.UNKNOWN }
 
         /** Ouvre le magasin [storageDir] (créé au besoin ; un seul récepteur à la fois). */
         @JvmStatic
         @Throws(VorqaluxException::class)
         fun open(storageDir: File, config: Config): VorqaluxReceiver {
             Vorqalux.loadRx()
-            val consent = if (config.expectedSha256 != null) 1 else 0
+            // VQRX_CONSENT_EXPECTED_SHA256, VQRX_CONSENT_MANUAL, VQRX_CONSENT_MANUAL_AUTO_RESUME.
+            val consent = if (config.expectedSha256 != null) 1 else if (config.askBeforeResume) 0 else 2
             val h = RxNative.nativeOpen(
                 storageDir.path,
                 consent,
@@ -247,6 +358,7 @@ class VorqaluxReceiver private constructor(handle: Long) : AutoCloseable {
             ensure(RxNative.nativeDeleteSession(storageDir.path, sessionId))
         }
 
+        @JvmSynthetic
         internal fun ensure(code: Int): Int {
             if (code < 0) throw Vorqalux.rxError(code)
             return code
@@ -282,8 +394,9 @@ class VorqaluxReceiver private constructor(handle: Long) : AutoCloseable {
     /**
      * Soumet le plan Y d'une image (ByteBuffer DIRECT, lu à partir de `position` pendant l'appel
      * seulement : l'image peut être fermée au retour). [timestampNs] : horodatage du capteur ;
-     * [frameNumber] : numéro d'image de la caméra.
+     * [frameNumber] : numéro d'image de la caméra. Autres renseignements : [submitSourceFrame], source 0.
      */
+    @JvmOverloads
     @Throws(VorqaluxException::class)
     fun submitFrame(
         plane: ByteBuffer,
@@ -328,47 +441,27 @@ class VorqaluxReceiver private constructor(handle: Long) : AutoCloseable {
 
     /**
      * Soumet le plan Y d'une image de la source [source] ; même contrat que [submitFrame], sur le fil de
-     * cette caméra. `null` : inconnu. Avec la source 0, c'est [submitFrame] avec plus de renseignements.
-     *
-     * [droppedBefore] : images perdues juste avant celle-ci, si l'application les compte ; à défaut,
-     * déduites d'un saut de [frameNumber]. [generation] : numéro de la session de capture, que l'application
-     * change à chaque réouverture de la caméra ; le premier [frameNumber] d'une nouvelle génération n'est
-     * comparé à aucun autre, donc aucune perte n'est déduite d'un saut, même si les images d'avant n'avaient
-     * pas de génération ; [droppedBefore] reste compté. [exposureNs] (durée de pose, en nanosecondes) et [iso] sont recopiés dans
-     * [snapshotJson] et la trace, sans effet sur la réception.
-     *
-     * Une valeur inconnue se passe par `null`, JAMAIS par -1 : une valeur négative lève
-     * `E_INVALID_ARGUMENT`, sauf [timestampNs].
+     * cette caméra. [info] : ce que l'application sait de la prise ; `null` : rien. Avec la source 0, c'est
+     * [submitFrame] avec plus de renseignements.
      *
      * Rend [SubmitOutcome.UNKNOWN_SOURCE], sans exception, si la source n'est pas déclarée, vient d'être
      * arrêtée ou n'existe pas ([source] hors bornes).
      */
+    @JvmOverloads
     @Throws(VorqaluxException::class)
-    fun submitSourceFrame(
-        source: Int,
-        plane: ByteBuffer,
-        width: Int,
-        height: Int,
-        rowStride: Int,
-        timestampNs: Long? = null,
-        frameNumber: Long? = null,
-        droppedBefore: Long? = null,
-        generation: Long? = null,
-        exposureNs: Long? = null,
-        iso: Int? = null,
-    ): SubmitOutcome {
+    fun submitSourceFrame(source: Int, plane: ByteBuffer, width: Int, height: Int, rowStride: Int, info: FrameInfo? = null): SubmitOutcome {
         requireDirect(plane)
-        val present = (if (timestampNs != null) 1 else 0) or
-            (if (frameNumber != null) 2 else 0) or
-            (if (droppedBefore != null) 4 else 0)
-        val observed = (if (generation != null) 1 else 0) or
-            (if (exposureNs != null) 2 else 0) or
-            (if (iso != null) 4 else 0)
+        val present = (if (info?.timestampNs != null) 1 else 0) or
+            (if (info?.frameNumber != null) 2 else 0) or
+            (if (info?.droppedBefore != null) 4 else 0)
+        val observed = (if (info?.generation != null) 1 else 0) or
+            (if (info?.exposureNs != null) 2 else 0) or
+            (if (info?.iso != null) 4 else 0)
         return outcome(
             RxNative.nativeSubmitSourceFrame(
                 h(), source, plane.slice(), width, height, rowStride,
-                timestampNs ?: 0, frameNumber ?: 0, droppedBefore ?: 0, present,
-                generation ?: 0, exposureNs ?: 0, iso ?: 0, observed,
+                info?.timestampNs ?: 0, info?.frameNumber ?: 0, info?.droppedBefore ?: 0, present,
+                info?.generation ?: 0, info?.exposureNs ?: 0, info?.iso ?: 0, observed,
             ),
         )
     }
@@ -429,7 +522,10 @@ class VorqaluxReceiver private constructor(handle: Long) : AutoCloseable {
         else -> TraceEnd.UNKNOWN
     }
 
-    /** Fichier offert en attente d'accord, ou `null`. */
+    /**
+     * Fichier offert en attente d'accord, ou `null`. Un contenu qui reprend de lui-même n'est jamais offert :
+     * son nom et sa taille sont dans [snapshotJson] (`manifest`), sa taille dans [progress].
+     */
     @Throws(VorqaluxException::class)
     fun pendingOffer(): Offer? {
         val id = ByteArray(32)
@@ -444,9 +540,13 @@ class VorqaluxReceiver private constructor(handle: Long) : AutoCloseable {
         return Offer(id, sha, n[0], n[1].toInt(), name, (n[2] and 1L) != 0L)
     }
 
-    /** Accord de l'utilisateur pour la session [sessionId] (32 octets). */
+    /**
+     * Accord de l'utilisateur pour la session [sessionId] (32 octets). `E_INVALID_STATE` après [complete] : plus
+     * rien ne serait reçu.
+     */
     @Throws(VorqaluxException::class)
     fun confirm(sessionId: ByteArray) {
+        if (finished) throw VorqaluxException(VqStatus.E_INVALID_STATE, "réception finalisée : l'accord vient avant complete()")
         ensure(RxNative.nativeConfirm(h(), sessionId))
     }
 
@@ -456,7 +556,7 @@ class VorqaluxReceiver private constructor(handle: Long) : AutoCloseable {
         ensure(RxNative.nativeProgress(h(), v))
         val flags = v[1]
         return Progress(
-            state = v[0].toInt(),
+            state = state(v[0]),
             hasSession = (flags and 1L) != 0L,
             paused = (flags and 2L) != 0L,
             finished = (flags and 4L) != 0L,
@@ -476,7 +576,10 @@ class VorqaluxReceiver private constructor(handle: Long) : AutoCloseable {
     @Throws(VorqaluxException::class)
     fun snapshotJson(): String = RxNative.nativeSnapshotJson(h()) ?: throw Vorqalux.rxError()
 
-    /** Pause (BLOQUANTE). */
+    /**
+     * Pause (BLOQUANTE) ; écrit tout ce qui est reçu. À appeler quand l'application passe à l'arrière-plan, où
+     * Android peut la tuer : sans pause ni [close], la dernière seconde environ de réception peut se perdre.
+     */
     @Throws(VorqaluxException::class)
     fun pause() {
         ensure(RxNative.nativePause(h()))
@@ -490,15 +593,16 @@ class VorqaluxReceiver private constructor(handle: Long) : AutoCloseable {
     /**
      * Fin de la réception (BLOQUANTE) : images restantes traitées, fichier publié s'il est complet,
      * SHA-256 relu. Une seule finalisation : les appels suivants rendent le même résultat, ou la
-     * même erreur si la première a échoué.
+     * même erreur si la première a échoué ; [confirm] n'est plus admis.
      */
     @Throws(VorqaluxException::class)
     fun complete(): Completion {
         val v = LongArray(2)
         val sha = ByteArray(32)
         val id = ByteArray(32)
+        finished = true
         ensure(RxNative.nativeFinalize(h(), v, sha, id))
-        return Completion(v[0].toInt(), v[1], sha, id)
+        return Completion(status(v[0]), v[1], sha, id)
     }
 
     /** Bilan complet de la finalisation (JSON). */
