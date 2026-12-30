@@ -376,6 +376,23 @@ class Lot(unittest.TestCase):
             m.signature_valable(fichier, signature("expiree", "--faked-system-time", "20200101T010000"))
 
 
+class Depot(unittest.TestCase):
+    """Le dépôt lui-même, sans Gradle ni cargo : ce que `:sdk:checkReleaseAarContent` refuserait plus tard."""
+
+    def test_avis_du_cargo_lock_courant(self):
+        """Les avis joints à l'AAR citent l'empreinte du Cargo.lock : un Cargo.lock changé sans relancer
+        tools/third_party_notices.py rend le lot infabricable (vu le 2026-12-30, après la fusion de deux lots)."""
+        racine = Path(__file__).resolve().parent.parent
+        ligne = f"Cargo.lock (SHA-256) : {hashlib.sha256((racine / 'Cargo.lock').read_bytes()).hexdigest()}"
+        avis = sorted((racine / "apps/android/sdk/licenses").glob("THIRD_PARTY_NOTICES_*.txt"))
+        self.assertEqual([a.name for a in avis],
+                         ["THIRD_PARTY_NOTICES_vorqalux_rx.txt", "THIRD_PARTY_NOTICES_vorqalux_tx.txt"])
+        for a in avis:
+            with self.subTest(a.name):
+                self.assertIn(ligne, a.read_text(encoding="utf-8").splitlines(),
+                              "avis d'un autre Cargo.lock : relancer tools/third_party_notices.py")
+
+
 def posix(chemin):
     """Chemin pour gpg : celui de Git Bash veut /c/… sous Windows."""
     c = Path(chemin).as_posix()

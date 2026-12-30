@@ -353,7 +353,8 @@ const TEXTS = {
     debtAgain: "The camera did not confirm that its settings are back. Try again, or open the camera on this page.",
     gainLost: "This camera still had the settings of a reception interrupted elsewhere (another browser, a private window or an application). It is back to automatic, but its gain is still at the maximum: the earlier value is lost. If its picture is grainy in your other programs, lower the gain in the camera settings.",
     read: { good: "Reading: good", fair: "Reading: fair", poor: "Reading: poor", still: "Nothing new received", lost: "Screen not found in the picture",
-      far: "Reading: poor. Move the camera and the screen closer together." },
+      far: "Reading: poor. Move the camera and the screen closer together.",
+      near: "Reading: poor. Move the camera and the screen slightly apart." },
     keepNote: "Click “Stop” before you switch tabs: otherwise your webcam may keep the reception settings.",
     deniedTitle: "Camera not allowed",
     denied: "Without the camera, this page cannot receive. Allow the camera for this site in the browser, then try again.",
@@ -437,7 +438,8 @@ const TEXTS = {
     debtAgain: "La caméra n'a pas confirmé le retour de ses réglages. Réessayez, ou ouvrez la caméra sur cette page.",
     gainLost: "Cette caméra portait encore les réglages d'une réception interrompue ailleurs (autre navigateur, fenêtre privée ou application). Elle est revenue en automatique, mais son gain est resté au maximum : sa valeur d'avant est perdue. Si son image est granuleuse dans vos autres programmes, baissez le gain dans les réglages de la caméra.",
     read: { good: "Lecture : bonne", fair: "Lecture : moyenne", poor: "Lecture : mauvaise", still: "Rien de nouveau reçu", lost: "Écran non trouvé dans l'image",
-      far: "Lecture : mauvaise. Rapprochez la caméra et l'écran." },
+      far: "Lecture : mauvaise. Rapprochez la caméra et l'écran.",
+      near: "Lecture : mauvaise. Éloignez un peu la caméra et l'écran." },
     keepNote: "Cliquez sur « Arrêter » avant de changer d'onglet : sinon, votre webcam peut garder les réglages de la réception.",
     deniedTitle: "Caméra non autorisée",
     denied: "Sans la caméra, cette page ne peut pas recevoir. Autorisez la caméra pour ce site dans le navigateur, puis réessayez.",
@@ -510,7 +512,7 @@ const oldVersionHere = () => /(^|\.)vorqalux\.com$/.test(location.hostname) && D
 /** Relevé périodique du diagnostic : premier intervalle (ms), lignes gardées (au-delà, une sur deux). */
 const SAMPLE_MS = 5000;
 const MAX_SAMPLES = 40;
-const SAMPLE_COLUMNS = "s images sautées états_vus états_émis blocs_robustes_lus blocs_robustes symboles lum10 lum50 lum90 pose gain échelle erreur_réf propres résidu";
+const SAMPLE_COLUMNS = "s images sautées états_vus états_émis blocs_robustes_lus blocs_robustes symboles lum10 lum50 lum90 pose gain échelle erreur_réf propres résidu lecture conseils_parus";
 /** Images refusées de suite par le module avant l'état d'erreur. */
 const MAX_REFUSALS = 15;
 /** Sans réponse du Worker pendant ce délai alors qu'une image est en décodage : échec (ms). */
@@ -540,6 +542,21 @@ const READ_MIN_BLOCKS = 8;
 /** « Rien de nouveau reçu » : au plus ce nombre de blocs (un état) pendant cette durée (ms). */
 const READ_STILL_MS = 4000;
 const READ_STILL_BLOCKS = 2;
+/** Relevés de suite sans accroche avant « Écran non trouvé » : une image manquée sur un appareil lent ne suffit pas. */
+const READ_LOST_REPORTS = 3;
+/** Conseils de distance, seuils [pour paraître, pour rester]. Trop loin : cellule du type robuste, en pixels de caméra.
+ * Trop près : part de l'image qu'occupe l'écran (surface) ET résidu géométrique (image étalée), en pixels d'une image
+ * large de 1920 au plus. Ces deux seuils ne sont pas mesurés : ce sont des milieux raisonnables entre deux tranches de 5 s mal lues
+ * (0,51 et 0,68 de l'image, résidus 2,1 et 2,3, 5 blocs lus sur 16 et 8 sur 56) et les autres (0,11 à 0,38, résidus 0,4 à 0,8,
+ * 56 à 94 %) d'UN essai, le soir du 2026-12-30, avec UNE webcam (1920 × 1080) et UN téléphone (Galaxy S24+). Conseil
+ * peut-être faux ailleurs, jamais essayé : écran d'ordinateur (grand dans l'image à bonne distance), image étalée par un
+ * mouvement, objectif qui déforme (résidu élevé sur une image nette). */
+const READ_FAR_CELL = [1.8, 2];
+const READ_NEAR_AREA = [0.45, 0.4];
+const READ_NEAR_SPREAD = [1.4, 1.1];
+/** « Rapprochez » : part de l'image au-delà de laquelle il ne se dit plus, [image nette, image étalée ou « Éloignez » déjà
+ * dit]. La seconde, sous `READ_NEAR_AREA`, laisse une zone sans conseil : obéir à l'un ne fait pas paraître l'autre. */
+const READ_FAR_AREA = [0.5, 0.3];
 /** Adresse `blob:` d'un téléchargement gardée ce délai après l'oubli du fichier (ms). */
 const BLOB_KEEP_MS = 60000;
 
@@ -599,10 +616,11 @@ function readingSums(st) {
 /**
  * Qualité de lecture montrée sur l'aperçu : part des blocs lus parmi ceux du type le plus robuste, sur
  * les `READ_WINDOW_MS` dernières secondes (davantage si les blocs sont rares). `update` rend "good", "fair",
- * "poor", "far" (mauvaise, avec des cellules trop petites sur la caméra : la seule cause que les mesures
- * établissent), "still" (écran trouvé, mais au plus un état nouveau en `READ_STILL_MS`), "lost" (écran non trouvé)
+ * "poor", "far" (mauvaise, avec des cellules trop petites sur la caméra), "near" (mauvaise, avec un écran qui
+ * occupe beaucoup de l'image et une image étalée), "still" (écran trouvé, mais au plus un état nouveau en `READ_STILL_MS`), "lost" (écran non trouvé)
  * ou null (pas encore assez de blocs). Deux seuils par passage et une durée minimale par niveau : pas de
- * clignotement. Flou, mouvement et manque de contraste ne se distinguent pas : jamais nommés.
+ * clignotement. Flou, mouvement et manque de contraste ne se distinguent pas : jamais nommés. Les
+ * conseils jugent la place de l'écran, pas la cause : ils peuvent se tromper (voir `READ_NEAR_AREA`).
  * Pure (contrôlée sous Node).
  */
 class ReadingGauge {
@@ -612,14 +630,19 @@ class ReadingGauge {
     this.level = null;
     this.since = -Infinity;
     this.past = [];
+    this.misses = 0;
+    this.nearSaid = false;
   }
 
   /** `now` en ms, `st` relevé du module, `size` = [largeur, hauteur] de l'image de la caméra. */
   update(now, st, size) {
     if (!st.locked_recently) {
+      this.misses += 1;
+      if (this.misses < READ_LOST_REPORTS) return this.level;
       this.past = [];
       return this.#hold(now, "lost");
     }
+    this.misses = 0;
     const s = readingSums(st);
     const past = this.past;
     const last = past[past.length - 1];
@@ -638,11 +661,11 @@ class ReadingGauge {
       return this.level;
     }
     const share = (s.read - a.read) / blocks;
-    const was = this.level === "far" ? "poor" : this.level;
+    const was = this.level === "far" || this.level === "near" ? "poor" : this.level;
     let next = "fair";
     if (share >= (was === "good" ? 0.7 : 0.8)) next = "good";
     else if (share < (was === "poor" ? 0.45 : 0.35)) next = "poor";
-    if (next === "poor" && this.#tooFar(st, s, a, size)) next = "far";
+    if (next === "poor") next = this.#distance(st, s, a, size) || next;
     return this.#hold(now, next);
   }
 
@@ -652,15 +675,19 @@ class ReadingGauge {
     return last && now - last.now >= READ_STILL_MS ? this.#hold(now, "still") : this.level;
   }
 
-  #tooFar(st, s, a, size) {
+  /** "far", "near" ou null, sur les moyennes de la fenêtre ; jamais les deux. */
+  #distance(st, s, a, size) {
     const n = s.frames - a.frames;
     const screen = st.signal && st.signal.screen;
-    if (!n || !s.type || !screen || !size) return false;
+    if (!n || !s.type || !screen || !size) return null;
     const scale = (s.scale - a.scale) / n;
-    const cell = scale * Number(s.type.slice(1).split(":")[0]);
-    // Écran qui remplit déjà l'image : se rapprocher n'est plus possible.
-    const fills = (screen[0] * screen[1] * scale * scale) / (size[0] * size[1]) > 0.5;
-    return !fills && cell < (this.level === "far" ? 2 : 1.8);
+    const area = (screen[0] * screen[1] * scale * scale) / (size[0] * size[1]);
+    // Ramené à 1920 pour une image plus large ; tel quel pour une plus petite, où une image nette en garde autant.
+    const spread = (s.rms - a.rms) / n / Math.max(1, Math.max(size[0], size[1]) / 1920);
+    const at = (level, limits) => limits[this.level === level ? 1 : 0];
+    const clear = spread < READ_NEAR_SPREAD[1] && !this.nearSaid;
+    if (area <= READ_FAR_AREA[clear ? 0 : 1] && scale * Number(s.type.slice(1).split(":")[0]) < at("far", READ_FAR_CELL)) return "far";
+    return area >= at("near", READ_NEAR_AREA) && spread >= at("near", READ_NEAR_SPREAD) ? "near" : null;
   }
 
   /** Niveau gardé `READ_HOLD_MS` ; une panne (écran perdu, plus rien de nouveau) est dite plus vite. */
@@ -670,6 +697,7 @@ class ReadingGauge {
     if (next !== this.level && (this.level === null || fault || now - this.since >= wait)) {
       this.level = next;
       this.since = now;
+      if (next === "near") this.nearSaid = true;
     }
     return this.level;
   }
@@ -1201,6 +1229,8 @@ class VorqaluxReceiver extends BaseElement {
     this._lowRes = null;
     this._lock = new LockPolicy();
     this._gauge = new ReadingGauge();
+    this._said = new Set();
+    this._shown = null;
     this._waiting = null; // image la plus récente, en attente du Worker
     this._grabbing = false;
     this._cam = null; // réglages changés sur la piste en cours (#probeCamera)
@@ -1412,7 +1442,7 @@ class VorqaluxReceiver extends BaseElement {
     this._exportAsked = false;
     this._answeredSeq = null; // numéros de question propres à chaque session
     this._shownSeq = null;
-    this._farSaid = false;
+    this._said = new Set(); // conseils de distance déjà dits
     this._engine.post({ t: "open", sid: this._sid, maxBytes: this._maxBytes(), refused: [...pageRefused] });
   }
 
@@ -1988,29 +2018,36 @@ class VorqaluxReceiver extends BaseElement {
     const cur = this._track && this._track.getSettings ? this._track.getSettings() : {};
     const luma = d.luma[3] ? d.luma.slice(0, 3).map((v) => Math.round(v / d.luma[3])) : null;
     const s = readingSums(st);
-    d.samples.push({ sums: s, line: [Math.round(t / 1000), d.processed, d.skipped, st.states.seen, st.states.span, s.read, s.blocks,
+    d.samples.push({ sums: s, shown: this._shown, advice: d.advice, line: [Math.round(t / 1000), d.processed, d.skipped, st.states.seen, st.states.span, s.read, s.blocks,
       st.file ? st.file.symbols_useful : 0, ...(luma || ["-", "-", "-"]),
       cur.exposureTime ?? "-", cur.exposureCompensation ?? "-"].join(" ") });
+    d.advice = new Set();
     d.lastLuma = luma;
     d.luma = [0, 0, 0, 0];
     if (d.samples.length > MAX_SAMPLES) {
-      d.samples = d.samples.filter((v, i) => i % 2 === 1);
+      // Une ligne sur deux jetée : ses conseils passent à la suivante.
+      d.samples = d.samples.filter((v, i, all) => {
+        if (i % 2 === 1) for (const a of all[i - 1].advice) v.advice.add(a);
+        return i % 2 === 1;
+      });
       d.sampleMs *= 2;
     }
     d.nextSample = t + d.sampleMs;
   }
 
   /** Lignes du relevé ; dernières colonnes : moyennes depuis la ligne GARDÉE d'avant, pour juger la visée (échelle,
-   * erreur sur les cellules de référence du type robuste, rangées propres, résidu géométrique en pixels). */
+   * erreur sur les cellules de référence du type robuste, rangées propres, résidu géométrique en pixels), puis niveau de lecture
+   * affiché à cet instant et conseils parus depuis la ligne d'avant (`near` : « Éloignez » ; `far` : « Rapprochez »). */
   #sampleRows() {
     const zero = { cells: 0, agreeing: 0, frames: 0, scale: 0, clean: 0, rms: 0 };
     const per = (v, n) => (n > 0 ? Math.round((v / n) * 1000) / 1000 : "-");
-    return this._diag.samples.map(({ sums: s, line }, i, all) => {
+    return this._diag.samples.map(({ sums: s, line, shown, advice }, i, all) => {
       const b = i ? all[i - 1].sums : zero;
       const p = b.frames <= s.frames ? b : zero;
       const c = b.type === s.type && b.cells <= s.cells ? b : zero;
       const n = s.frames - p.frames, m = s.cells - c.cells;
-      return [line, per(s.scale - p.scale, n), per(m - (s.agreeing - c.agreeing), m), per(s.clean - p.clean, n), per(s.rms - p.rms, n)].join(" ");
+      return [line, per(s.scale - p.scale, n), per(m - (s.agreeing - c.agreeing), m), per(s.clean - p.clean, n), per(s.rms - p.rms, n),
+        shown || "-", [...advice].join("+") || "-"].join(" ");
     });
   }
 
@@ -2645,7 +2682,7 @@ class VorqaluxReceiver extends BaseElement {
       t0: performance.now(), startedAt: new Date().toISOString(), constraints, pathWanted: null, timestamps: null,
       received: 0, sent: 0, processed: 0, skipped: 0, refused: 0, lostEstimate: 0, lastPresented: null,
       skips: { replaced: 0, grab: 0 }, waited: 0, slow: 0, verySlow: 0,
-      samples: [], sampleMs: SAMPLE_MS, nextSample: SAMPLE_MS, luma: [0, 0, 0, 0], lastLuma: null,
+      samples: [], sampleMs: SAMPLE_MS, nextSample: SAMPLE_MS, luma: [0, 0, 0, 0], lastLuma: null, advice: new Set(),
       totals: [], copies: [], stages: STAGES.map(() => []), locks: {}, capabilities: null,
       path: null, size: null, memory: null, completeMs: null, stoppedMs: null,
       stopReason: null, check: null, error: null, resumes: 0, lastRefusal: null, settings: null, label: null,
@@ -2784,13 +2821,20 @@ class VorqaluxReceiver extends BaseElement {
     this._read.hidden = !(s === "receiving" || (s === "searching" && locked));
     const line = level ? T.read[level] : "";
     this._aim.hidden = !(s === "searching" || s === "too_big") || (!this._read.hidden && !!line);
-    // Le conseil est dit aux lecteurs d'écran, une fois par réception ; les autres niveaux jamais.
-    if (level === "far" && !this._read.hidden && !this._farSaid) {
-      this._farSaid = true;
+    // Chaque conseil est dit aux lecteurs d'écran, une fois par réception ; les autres niveaux jamais.
+    const advice = level === "far" || level === "near";
+    if (advice && !this._read.hidden && !this._said.has(level)) {
+      this._said.add(level);
       this._live.textContent = line;
     }
     if (this._read.textContent !== line) this._read.textContent = line;
-    this._read.className = `read ${level === "far" || level === "lost" ? "poor" : level || ""}`.trim();
+    // Pour le diagnostic : ce que la personne voit, et les conseils parus depuis la dernière ligne du relevé.
+    this._shown = this._read.hidden ? null : level;
+    if (this._diag && advice && !this._read.hidden) this._diag.advice.add(level);
+    this._read.className = `read ${advice || level === "lost" ? "poor" : level || ""}`.trim();
+    // Faible résolution : « Rapprochez-vous » se tait dès l'accroche, la ligne de lecture juge alors la distance.
+    const low = this._panel.querySelector(".low");
+    if (low && low.hidden !== locked) low.hidden = locked;
     const hint = this._panel.querySelector(".hint");
     if (hint) {
       const show = s === "searching" && !locked && performance.now() - this._searchSince > SEARCH_HINT_MS;
@@ -2813,7 +2857,7 @@ class VorqaluxReceiver extends BaseElement {
     const msg = m
       ? `<p class="${m.err ? "err" : m.ok ? "ok" : ""}">${esc(m.text)}</p>${m.detail ? `<p class="small">${esc(m.detail)}</p>` : ""}`
       : "";
-    const low = this._lowRes ? `<p class="err">${esc(T.lowRes(this._lowRes[0], this._lowRes[1]))}</p>` : "";
+    const low = this._lowRes ? `<p class="err low">${esc(T.lowRes(this._lowRes[0], this._lowRes[1]))}</p>` : "";
     let h = "";
     switch (s) {
       case "idle":

@@ -637,13 +637,13 @@ async function aller(nom, taille, cam, plan, opts = {}) {
     controle(JSON.stringify(suite) === JSON.stringify(attendu),
       `réglages figés après 1 s d'écran accroché, relâchés après 3 s d'écran perdu, jamais avant l'accroche : ${JSON.stringify(suite)}`);
     // Qualité de lecture sous l'aperçu : relevés fabriqués, un toutes les 100 ms ; 12,5 blocs robustes par seconde.
-    const lecture = (suite, { taille = [1920, 1080], ecran = [2528, 1344, 20] } = {}) => {
+    const lecture = (suite, { taille = [1920, 1080], ecran = [2528, 1344, 20], type = "c6:0" } = {}) => {
       const g = new composant.ReadingGauge(); const st = { locked_recently: true, signal: { screen: ecran, sums: { frames: 0, scale: 0, clean_rows: 0, rms_px: 0 } },
-        states: { by_type: [{ type: "c2:3", blocks: 0, blocks_decoded: 0 }, { type: "c6:0", blocks: 0, blocks_decoded: 0 }] } };
+        states: { by_type: [{ type: "c2:3", blocks: 0, blocks_decoded: 0 }, { type, blocks: 0, blocks_decoded: 0 }] } };
       const vus = []; let t = 0;
-      for (const [duree, part, echelle = 0.478, flux = 1] of suite) for (let i = 0; i < duree * 10; i += 1, t += 100) {
+      for (const [duree, part, echelle = 0.478, flux = 1, residu = 0.8] of suite) for (let i = 0; i < duree * 10; i += 1, t += 100) {
         st.locked_recently = part !== null;
-        if (part !== null) { const e = st.states.by_type[1]; e.blocks += 1.25 * flux; e.blocks_decoded += 1.25 * flux * part; st.states.by_type[0].blocks += 5 * flux; st.signal.sums.frames += 3; st.signal.sums.scale += 3 * echelle; }
+        if (part !== null) { const e = st.states.by_type[1]; e.blocks += 1.25 * flux; e.blocks_decoded += 1.25 * flux * part; st.states.by_type[0].blocks += 5 * flux; st.signal.sums.frames += 3; st.signal.sums.scale += 3 * echelle; st.signal.sums.rms_px += 3 * residu; }
         const n = g.update(t, structuredClone(st), taille);
         if (!vus.length || vus.at(-1)[1] !== n) vus.push([t / 1000, n]);
       }
@@ -660,10 +660,39 @@ async function aller(nom, taille, cam, plan, opts = {}) {
     const loin = [lecture([[6, 0, 0.22]]), lecture([[6, 0, 0.478]]), lecture([[6, 1, 0.22]]), lecture([[6, 0, 0.22]], { taille: [640, 360] }), lecture([[6, 0, 0.22], [12, 0, 0.32], [6, 0, 0.36]]), lecture([[6, 1], [6, null], [6, 1]])].map(suiteDe);
     controle(loin.join("|") === " far| poor| good| poor| far poor| good lost  good",
       `« rapprochez » seulement si la lecture est mauvaise, les cellules petites et la place suffisante ; écran perdu puis retrouvé : ${loin.join(" |")}`);
+    const releveDe = (blocks) => ({ locked_recently: true, signal: {}, states: { by_type: [{ type: "c6:0", blocks, blocks_decoded: blocks }] } });
+    // Trop près : troisième essai du 2026-12-30 (blocs lus, blocs, échelle, résidu par tranche de 5 s), puis cas voisins.
+    const soir = [[5, 16, 0.555, 2.083], [8, 56, 0.645, 2.339], [53, 64, 0.41, 0.652], [58, 62, 0.374, 0.511], [54, 62, 0.317, 0.431], [35, 62, 0.259, 0.426], [59, 64, 0.445, 0.764], [56, 62, 0.479, 0.811]];
+    const vuSoir = lecture(soir.map(([l, b, e, r]) => [5, l / b, e, b / 62.5, r]));
+    controle(suiteDe(vuSoir) === " near fair good fair good", `troisième essai du 2026-12-30 : ${vuSoir.map((x) => `${x[0]} s ${x[1]}`).join(", ")}`);
+    const pres = [lecture([[6, 0, 0.645, 1, 0.85]]), lecture([[6, 0, 0.479, 1, 2.2]]), lecture([[6, 1, 0.645, 1, 2.4]]), lecture([[6, 0.5, 0.645, 1, 2.4]]), lecture([[6, 0, 0.645, 1, 2.4], [6, 0, 0.51, 1, 1.2], [6, 0, 0.45, 1, 1.2]]),
+      lecture([[6, 0, 0.645, 1, 2.4], [10, 0, 0.22, 1, 0.9]]), lecture([[6, 0, 0.32, 1, 2.4]], { taille: [960, 540] }), lecture([[6, 0, 1.29, 1, 2.0]], { taille: [3840, 2160] })].map(suiteDe);
+    controle(pres.join("|") === " poor| poor| good| fair| near poor| near poor far| near| poor",
+      `« éloignez » seulement si la lecture est mauvaise, l'écran grand dans l'image et l'image étalée (résidu ramené à 1920 au-dessus de cette largeur, tel quel en dessous) :${pres.join(" |")}`);
+    // Zone sans conseil entre « Rapprochez » et « Éloignez » : autre trame, autre caméra, cellules de 2 pixels ; personne qui obéit ; hystérésis.
+    const uhd = [3840, 2160, 20], ech = (part, ecran, taille) => Math.sqrt((part * taille[0] * taille[1]) / (ecran[0] * ecran[1]));
+    const parts = [0.25, 0.33, 0.44, 0.46, 0.52];
+    const zones = [[uhd, [1920, 1080], "c6:0"], [uhd, [1280, 720], "c6:0"], [[2528, 1344, 20], [1920, 1080], "c2:3"]]
+      .map(([ecran, taille, type]) => [2.2, 0.8].map((residu) => parts.map((a) => lecture([[6, 0, ech(a, ecran, taille), 1, residu]], { taille, ecran, type }).at(-1)[1]).join(" ")));
+    const nettes = zones.map((z) => z[1]);
+    controle(zones.every(([etalee]) => /^far poor poor near near$/.test(etalee)) && nettes.join("|") === "far far poor poor poor|far far far far poor|far far far far poor",
+      `« Rapprochez » et « Éloignez » séparés (écran sur ${parts.join(", ")} de l'image) : étalée ${zones.map((z) => z[0]).join(" / ")} ; nette ${nettes.join(" / ")}`);
+    const obeir = (residuDe) => { const g = new composant.ReadingGauge(), taille = [1920, 1080], dits = []; let part = 0.25; const u = { frames: 0, scale: 0, clean_rows: 0, rms_px: 0 }; let b = 0;
+      for (let t = 0; t < 120_000; t += 100) { b += 1.25; const e = ech(part, uhd, taille); u.frames += 3; u.scale += 3 * e; u.rms_px += 3 * residuDe(part);
+        const n = g.update(t, { locked_recently: true, signal: { screen: uhd, sums: { ...u } }, states: { by_type: [{ type: "c6:0", blocks: b, blocks_decoded: 0 }] } }, taille);
+        if (n === "far") part = Math.min(0.9, part * 1.01); if (n === "near") part *= 0.99; if ((n === "far" || n === "near") && dits.at(-1) !== n) dits.push(n); }
+      return dits.join(" "); };
+    const suivis = [obeir(() => 2.2), obeir((a) => (a > 0.42 ? 2.4 : 0.8))];
+    controle(suivis[0] === "far" && suivis[1] === "far near", `personne qui suit les conseils pendant 2 min, lecture toujours mauvaise : pas d'aller-retour (${suivis.join(" ; ")})`);
+    const e47 = ech(0.47, [2528, 1344], [1920, 1080]), e42 = ech(0.42, [2528, 1344], [1920, 1080]);
+    const hyst = [lecture([[8, 0, e47, 1, 2], [12, 0, e42, 1, 2]]), lecture([[8, 0, e47, 1, 2], [12, 0, e47, 1, 1.2]]), lecture([[8, 0, e47, 1, 2], [12, 0.4, e47, 1, 2]]), lecture([[12, 0, e42, 1, 2]]), lecture([[12, 0, e47, 1, 1.2]])].map(suiteDe);
+    controle(hyst.join("|") === " near| near| near| poor| poor", `« Éloignez » gardé à 42 % de l'image, à un résidu de 1,2 et à 40 % de blocs lus, mais jamais donné d'emblée dans les deux premiers cas :${hyst.join(" |")}`);
+    // Accroche manquée : deux relevés de suite ne disent rien, trois disent l'écran perdu.
+    const manques = [1, 2, 3].map((k) => { const g = new composant.ReadingGauge(); g.update(0, releveDe(0)); g.update(1000, releveDe(12)); let n; for (let i = 1; i <= k; i += 1) n = g.update(3000 + i * 700, { ...releveDe(12), locked_recently: false }); return n; });
+    controle(manques.join() === "good,good,lost", `« Écran non trouvé » au troisième relevé de suite sans accroche : ${manques.join(", ")}`);
     // Écran trouvé mais plus aucun état nouveau (émetteur figé) ; accroché sans rien lire dès le départ ; calcul lent ; caméra muette.
     const fige = lecture([[6, 1], [10, 1, 0.478, 0], [6, 1]]), rien = lecture([[10, 1, 0.478, 0]]), lent = lecture([[20, 1, 0.478, 0.2]]);
     const muette = new composant.ReadingGauge();
-    const releveDe = (blocks) => ({ locked_recently: true, signal: {}, states: { by_type: [{ type: "c6:0", blocks, blocks_decoded: blocks }] } });
     muette.update(0, releveDe(0)); muette.update(1000, releveDe(12));
     const silence = [muette.level, muette.quiet(4900), muette.quiet(5100)];
     controle(suiteDe(fige) === " good still good" && fige[2][0] - 6 <= 5 && fige[3][0] - 16 <= 2 && suiteDe(rien) === " still" && suiteDe(lent) === " good" && silence.join() === "good,good,still",

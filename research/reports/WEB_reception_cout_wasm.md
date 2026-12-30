@@ -299,10 +299,53 @@ les images traitées ; dérive de 0,5 pixel par seconde sauf mention) :
 | dérive de 200 pixels/s, flou σ 1 | 0,48 | 30/30 | 0,001 | 0,85 | 0,91 |
 
 L'erreur de référence dit SI la lecture passe (limite entre 0,18 et 0,23), pas pourquoi. L'échelle désigne à elle seule
-l'éloignement. Le résidu suit le flou ici, mais une vraie optique déforme aussi l'image et aucune valeur réelle n'a encore été
-relevée ; la dérive ne gêne pas la lecture, et le tremblement d'une main n'est pas simulé. Le composant ne nomme donc que
-l'éloignement. À l'échelle moyenne de l'essai réel, 0,48, la simulation lit tout avec un flou σ de 1 : ses pertes ne viennent sans
+l'éloignement. Le résidu suit le flou ici, mais une vraie optique déforme aussi l'image ; la dérive, qui déplace l'écran d'une
+image à l'autre sans l'étaler pendant la pose, ne gêne pas la lecture. À l'échelle moyenne de l'essai réel, 0,48, la simulation lit tout avec un flou σ de 1 : ses pertes ne viennent sans
 doute pas de l'éloignement (HYPOTHÈSE ; le canal n'est pas calibré).
+
+**Troisième essai réel** (MESURE, 2026-12-30 au soir, une prise de 44,7 s copiée pendant la réception, même webcam 1920 × 1080, même
+téléphone, Galaxy S24+) : 932 symboles de 256 octets en 39,3 s après l'accord, 5,9 Kio/s ; 378 blocs `c6:0` lus sur 506. Par tranche de 5 s :
+
+| Fin (s) | Pixels par pixel d'écran | Part de l'image occupée | Blocs lus | Erreur de référence | Résidu (pixels) |
+|---:|---:|---:|---:|---:|---:|
+| 5 | 0,555 | 0,51 | 5/16 | 0,212 | 2,08 |
+| 10 | 0,645 | 0,68 | 8/56 | 0,224 | 2,34 |
+| 15 | 0,410 | 0,28 | 53/64 | 0,189 | 0,65 |
+| 20 | 0,374 | 0,23 | 58/62 | 0,177 | 0,51 |
+| 25 | 0,317 | 0,17 | 54/62 | 0,184 | 0,43 |
+| 30 | 0,259 | 0,11 | 35/62 | 0,196 | 0,43 |
+| 35 | 0,445 | 0,32 | 59/64 | 0,189 | 0,76 |
+| 40 | 0,479 | 0,38 | 56/62 | 0,192 | 0,81 |
+
+**Trop près ou bougé ?** SIMULATION, même trame, 2 à 2,5 s, une passe ; mouvement appliqué pendant la pose de 7,8 ms :
+
+| Cas | Pixels par pixel d'écran | Blocs lus | Résidu (pixels) |
+|---|---:|---:|---:|
+| net (flou σ 1), pose 7,8, 33 ou 60 ms | 0,64 | 30/30 | 0,85 |
+| flou σ 3 | 0,64 | 25/30 | 2,46 |
+| flou σ 3,5 | 0,64 | 0/30 | 2,98 |
+| flou σ 3 | 0,55 | 0/30 | 2,63 |
+| flou σ 2 | 0,41 | 0/30 | 1,75 |
+| mouvement de 1 000 pixels/s, flou σ 1 | 0,65 | 24/24 | 1,69 |
+| mouvement de 1 500 pixels/s, flou σ 1 | 0,65 | 24/24 | 2,61 |
+| mouvement de 1 500 pixels/s, flou σ 2 | 0,65 | 0/24 | 2,96 |
+| mouvement de 1 000 pixels/s, flou σ 1 | 0,41 | 0/24 | 1,87 |
+| écran qui sort du cadre de quelques pixels | 0,64 | aucune accroche | sans objet |
+
+- Le résidu mesure l'étalement de l'image, quelle qu'en soit la cause : flou et mouvement donnent les mêmes valeurs. Seul, il ne
+  désigne pas « trop près ». Il n'a pas de composante distincte dans le module : c'est l'écart moyen des coins des quatre marqueurs.
+- La taille de l'écran dans l'image désigne « près », pas la cause : à 0,64, une image nette se lit en entier et garde un résidu de 0,85.
+- Un écran qui sort du cadre n'explique pas ces relevés : il fait perdre l'accroche.
+- Les deux tranches réelles « près » ont un résidu élevé (2,1 et 2,3). Une mise au point fixe est l'explication la plus simple (HYPOTHÈSE) ; ces
+  deux tranches sont aussi les premières de l'essai. La distorsion de l'optique n'est pas simulée : CALCUL de la relecture, une déformation en
+  barillet de 3 à 5 % au coin suffit à donner 1,5 pixel sur une image nette.
+- Le composant conseille d'éloigner quand la lecture est mauvaise, l'écran grand ET l'image étalée. Ses seuils (45 % de l'image,
+  1,4 pixel) ne sont pas mesurés : milieux raisonnables entre les tranches bien et mal lues de ce seul essai, une webcam et un téléphone.
+- **Limite du conseil.** Si l'étalement ne vient pas de la proximité, s'éloigner fait BAISSER la lecture : à flou égal en pixels (σ 3), 25/30 à
+  0,64 et 0/30 à 0,55 ; à mouvement égal (1 000 pixels/s), 24/24 à 0,65 et 0/24 à 0,41. C'est le cas à craindre avec un écran d'ordinateur, grand
+  dans l'image à bonne distance (jamais essayé). Le conseil cesse sous 40 % de l'image.
+- L'essai de l'après-midi n'a pas d'échelle par tranche : qu'il s'explique ainsi reste une hypothèse. Sa luminance va dans ce sens
+  (`lum10` au-dessus de 80 : 0 à 66 % de blocs lus ; le soir, elle monte avec l'échelle), sans expliquer ses tranches à 45, 60 et 78 %, où elle est nulle.
 
 Jeux : `vorqalux-lab fast-synth --size 3013709 --width 2528 --height 1344 --module 20 --program
 c2:3x4,c2:2x3,c4:3x4,c6:0x5 --hold 6 --refresh 120 --sensor 1920x1080 --scale 0.6 --exposure-ms 15.625

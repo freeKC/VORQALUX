@@ -1634,13 +1634,21 @@ try {
     const r21 = await ev(`(async () => { const el = ${EL}, sr = el.shadowRoot;
       const libre = el.getBoundingClientRect().height; el.style.height = "200px"; const bas = sr.querySelector("details").getBoundingClientRect().bottom - el.getBoundingClientRect().bottom; const fixe = el.getBoundingClientRect().height; el.style.height = "";
       const live = sr.querySelector(".sr"), dits = [], mo = new MutationObserver(() => dits.push(live.textContent)); mo.observe(live, { childList: true });
-      const etat = el._state, st = el._status; el._state = "receiving"; el._farSaid = false; for (const n of ["far", "good", "far", "poor", "far"]) { el._gauge.level = n; el._render(); await 0; } mo.disconnect(); el._state = etat; el._gauge.reset(); el._render();
-      const d = el._diag, garde = d.samples; const l = (f) => ({ line: "x", sums: { type: "c6:0", frames: f, scale: f * f, clean: f, rms: 0, cells: f, agreeing: f } });
-      d.samples = [l(10), l(20), l(30), l(40)].filter((v, i) => i % 2 === 1); const lignes = el.diagnostics.samples.rows; d.samples = garde;
-      return { libre, fixe, bas, dits, lignes }; })()`);
+      const etat = el._state, st = el._status; el._state = "receiving"; el._said.clear(); for (const n of ["far", "good", "far", "near", "far", "poor", "near"]) { el._gauge.level = n; el._render(); await 0; } mo.disconnect(); el._state = etat; el._gauge.reset(); el._render();
+      const d = el._diag, garde = d.samples; const l = (f, shown = null, advice = []) => ({ line: "x", shown, advice: new Set(advice), sums: { type: "c6:0", frames: f, scale: f * f, clean: f, rms: 0, cells: f, agreeing: f } });
+      d.samples = Array.from({ length: 40 }, (_, i) => l(10 * (i + 1), "good", i === 0 ? ["near"] : i === 3 ? ["far"] : [])); const suite = [d.nextSample, d.sampleMs]; d.nextSample = 0;
+      el._worker.onmessage({ data: { t: "done", sid: el._sid, skipped: true, status: st } }); const lignes = el.diagnostics.samples.rows.slice(0, 3); d.samples = garde; [d.nextSample, d.sampleMs] = suite;
+      // Caméra 720p, état « recherche » : écran accroché et trop près, puis plus accroché.
+      const res = el._lowRes, vu = (n) => !!n && n.checkVisibility(); el._state = "searching"; el._lowRes = [1280, 720];
+      const etape = (locked_recently) => { el._status = { ...st, phase: "searching", locked_recently }; el._gauge.level = "near"; el._render(); const p = sr.querySelector(".low"), r = sr.querySelector(".read");
+        sr.querySelector(".stage").classList.add("live"); const v = { bas: vu(p) ? p.textContent : "", ligne: vu(r) ? r.textContent : "" }; sr.querySelector(".stage").classList.remove("live"); return v; };
+      const faible = [etape(false), etape(true)]; el._state = etat; el._status = st; el._lowRes = res; el._gauge.reset(); el._render();
+      return { libre, fixe, bas, dits, lignes, faible }; })()`);
     controle(Math.abs(r21.fixe - r21.libre) < 1 && r21.bas <= 1, `hauteur de 200 px fixée par la page : l'élément garde celle de son contenu (${Math.round(r21.fixe)} px), rien ne passe sous la suite`);
-    controle(r21.dits.filter((t) => /Rapprochez la caméra/.test(t)).length === 1 && !r21.dits.some((t) => /Lecture : (bonne|moyenne|mauvaise)$/.test(t)), `conseil « Rapprochez » dit une seule fois aux lecteurs d'écran, les niveaux jamais (${JSON.stringify(r21.dits)})`);
-    controle(r21.lignes.join("|") === "x 20 0 1 0|x 60 0 1 0", `relevé éclairci : les moyennes couvrent tout l'intervalle depuis la ligne gardée d'avant (${r21.lignes.join(" | ")})`);
+    controle(r21.dits.filter((t) => /Rapprochez la caméra/.test(t)).length === 1 && r21.dits.filter((t) => /Éloignez un peu/.test(t)).length === 1 && !r21.dits.some((t) => /Lecture : (bonne|moyenne|mauvaise)$/.test(t)), `chaque conseil de distance dit une seule fois aux lecteurs d'écran, les niveaux jamais (${JSON.stringify(r21.dits)})`);
+    controle(r21.lignes.join("|") === "x 20 0 1 0 good near|x 60 0 1 0 good far|x 100 0 1 0 good -", `relevé éclairci : moyennes et conseils parus couvrent tout l'intervalle depuis la ligne gardée d'avant, niveau affiché en clair (${r21.lignes.join(" | ")})`);
+    controle(/Rapprochez-vous/.test(r21.faible[0].bas) && !r21.faible[0].ligne && !r21.faible[1].bas && /Éloignez un peu/.test(r21.faible[1].ligne),
+      `caméra 1280 × 720 : « Rapprochez-vous » affiché avant l'accroche, caché dès l'accroche, jamais avec « Éloignez » (${JSON.stringify(r21.faible)})`);
     controle(!r20.a[1] && r20.a[2] === "Tout afficher" && r20.a[3] === "false" && r20.c[0] && r20.c[1] === "Réduire" && r20.c[2] === "true" && r20.o === "visible" && r20.fin === r20.a[0] && r20.forts.join() === "copy-received",
       `texte long : replié (${r20.a[0]} px), « Tout afficher » puis « Réduire », aucun défilement intérieur ; « Copier » seule action principale`);
   }

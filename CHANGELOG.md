@@ -165,11 +165,19 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
   npm package. Checks passed on the files put online: `tools/web_rx.mjs controle` and `corpus`, then
   `tools/web_rx_page.mjs` (73 checks, headless Chrome, fake camera). Not run: a reception with a real camera
   since saving the file was fixed on 2026-12-18.
+- Web receiver, distance: when the reading is poor, the line on the preview can now also say to move the camera and the
+  screen slightly apart (screen covering at least 45 % of the picture, and a smeared picture). The thresholds are reasonable
+  midpoints, not measurements, taken from one try with one webcam and one phone; the advice may be wrong for a computer screen, a moving hand
+  or a lens that distorts. Following the two distance advices no longer goes back and forth, and the low-resolution notice, which says to move
+  closer, is hidden once the screen is found. "Screen not found" now needs three reports in a row. The diagnostics say what the line
+  showed. Third try on 2026-12-30, same webcam and phone, with the mirrored version (measurement, one
+  take, copied before the end): 932 symbols of 256 bytes in the 39.3 s after the file was accepted, 5.9 KiB/s; 13 robust blocks read out of 72
+  with the screen on more than half of the picture, 83 to 94 % on 17 to 38 % of it, 56 % on 11 %. The new advice is checked in headless Chrome and by simulation only.
 - Web receiver, preview: a camera facing the person (`facingMode` `user`, or a computer webcam that does not say) is
   shown mirrored; the decoded images are not. A line on the preview says whether the reading is good, fair or poor, that
   nothing new is coming in, and to move closer when the picture is measurably too small. The diagnostics give scale, reference error, clean
-  rows and geometric residual for each 5 s. Checked in headless Chrome and by simulation; not tried with a real
-  camera.
+  rows and geometric residual for each 5 s. Checked in headless Chrome and by simulation, then used once with a
+  real webcam (third try, above); what the line showed was not recorded.
 - Web receiver, layout: the element takes the height of its content (it was 360 px high with a scroll bar inside, which hid
   "Receive"). The preview keeps its place in every state, the actions sit next to it, or just below on a narrow
   screen; one main button per screen; messages appear below it; the diagnostics are a link at the bottom, with their

@@ -1,7 +1,7 @@
 THIRD_PARTY_NOTICES : vorqalux-sdk-android-rx
 Notices des composants tiers : bibliothèque de réception du SDK Kotlin (crates/capi/rx), libvorqalux_rx.so des ABI arm64-v8a et x86_64 de l'AAR.
 Engendré par tools/third_party_notices.py (format vorqalux-third-party-notices-1) ; ne pas modifier à la main.
-Cargo.lock (SHA-256) : 01259f7a08ef9c87da7f68cf024ee3c2c651e4e67eacf0fd2d4388876ab99b62
+Cargo.lock (SHA-256) : f985a160ea7fbc01fef94af315c1a104d498f6ea51d076f6503d03c7dee429d9
 Paquet : vorqalux-capi-rx 0.4.0 ; cibles : aarch64-linux-android, x86_64-linux-android
 Construction supposée : tools/build-android-sdk-libs.sh (cargo ndk, release)
 Commandes (racine du dépôt) :

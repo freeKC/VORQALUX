@@ -363,11 +363,18 @@ vivante séparée annonce les changements d'état.
   du type le plus robuste sur les 4 dernières secondes (bonne dès 80 %, gardée jusqu'à 70 ; mauvaise sous 35 %, gardée
   jusqu'à 45 ; au moins 4 s par niveau). « Bonne » ne veut pas dire rapide : le type robuste seul est jugé, pas les types rapides
   qu'une webcam ne lit pas, ni les états que l'appareil n'a pas eu le temps de décoder. « Rien de nouveau reçu » : écran trouvé, mais au
-  plus un état nouveau en 4 s (émetteur figé, caméra muette). Un seul conseil, « Rapprochez la caméra et l'écran » : lecture mauvaise, cellules
-  de ce type sous 1,8 pixel de caméra, et écran qui n'occupe pas la moitié de l'image. Flou, mouvement et manque de contraste
-  ne sont pas nommés : aucune mesure ne les sépare de façon sûre (`research/reports/WEB_reception_cout_wasm.md` § 9). « Écran
-  non trouvé dans l'image » après 1 s sans accroche. Seuils tirés de l'essai du 2026-12-30 et de simulations ; ligne
-  jamais essayée devant une vraie caméra. Pour un lecteur d'écran, seul le conseil est dit, une fois par réception.
+  plus un état nouveau en 4 s (émetteur figé, caméra muette). Deux conseils, seulement quand la lecture est
+  mauvaise, jamais ensemble. « Rapprochez la caméra et l'écran » : cellules de ce type sous 1,8 pixel de caméra, écran sur
+  la moitié de l'image au plus, 30 % si l'image est étalée ou si « Éloignez » a déjà paru : obéir à l'un ne fait pas paraître l'autre sans fin.
+  « Éloignez un peu la caméra et l'écran » : écran sur 45 % de la surface de l'image au moins (67 % de sa largeur à proportions égales) ET
+  résidu géométrique d'au moins 1,4 pixel (image étalée). 45 % et 1,4 ne sont pas mesurés : ce sont des milieux raisonnables entre les tranches
+  bien et mal lues d'UN essai, avec UNE webcam et UN téléphone (constantes `READ_NEAR_*` du composant). **Limites de ce conseil**, jamais essayées :
+  un écran d'ordinateur occupe naturellement beaucoup de l'image à bonne distance ; si elle est étalée par autre chose (mise au point, main qui
+  bouge, objectif sale), le conseil est faux, et le suivre peut faire baisser la lecture ; un objectif qui déforme donne le même résidu sur
+  une image nette. Il cesse sous 40 % de l'image. Avec une caméra de moins de 1920 pixels de large, il paraît plus difficilement. Flou, mouvement et manque de
+  contraste ne sont pas nommés : aucune mesure ne les sépare de façon sûre (`research/reports/WEB_reception_cout_wasm.md` § 9). « Écran
+  non trouvé dans l'image » après 1 s et trois relevés de suite sans accroche. Seuils de lecture tirés des essais du 2026-12-30 et de simulations ; le conseil
+  « Éloignez » n'a pas encore été essayé devant une vraie caméra. Pour un lecteur d'écran, seuls les conseils sont dits, une fois chacun par réception.
 - **Surveillance** : une image en décodage sans réponse du Worker depuis 5 s (Worker tué) mène à
   l'état d'erreur, caméra éteinte. Erreur du module (piège WebAssembly) : l'instance est jetée ;
   « Réessayer » repart sur une instance neuve.
@@ -709,9 +716,11 @@ Webcam d'ordinateur : le diagnostic dit aussi, depuis le 2026-12-30, ce qui limi
 - `camera.locks` : réglages voulus (`webcam`), trouvés à l'ouverture (`before`), à rendre (`origin`), état de la
   mémoire (`memory`), rendus ou non (`restored`), et journal des demandes avec la valeur lue. Le diagnostic reste
   lisible et copiable après « Arrêter » : le copier alors, le rétablissement y est ;
-- `samples` : une ligne toutes les 5 s. Valeurs cumulées, sauf la luminance, la pose, le gain et les quatre dernières
-  colonnes, moyennes depuis la ligne d'avant (après 200 s, une ligne sur deux est jetée, les moyennes couvrent l'intervalle entier) : `échelle` (pixels de caméra par pixel d'écran), `erreur_réf` (cellules
-  de référence du type robuste lues de travers), `propres` (rangées sans mélange), `résidu` (écart géométrique, pixels).
+- `samples` : une ligne toutes les 5 s. Valeurs cumulées, sauf la luminance, la pose, le gain et les six dernières
+  colonnes. Quatre moyennes depuis la ligne d'avant (après 200 s, une ligne sur deux est jetée, les moyennes couvrent l'intervalle entier) : `échelle` (pixels de caméra par pixel d'écran), `erreur_réf` (cellules
+  de référence du type robuste lues de travers), `propres` (rangées sans mélange), `résidu` (écart géométrique, pixels). Puis ce que la personne
+  a vu : `lecture`, le niveau affiché à cet instant (`good`, `fair`, `poor`, `near`, `far`, `still`, `lost`, ou `-` si la ligne est vide ou cachée), et
+  `conseils_parus`, les conseils parus depuis la ligne d'avant (`near` : « Éloignez », `far` : « Rapprochez »).
 
 ## 8. Extraits d'intégration (page « SDK » du site)
 
