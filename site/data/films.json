@@ -52,8 +52,8 @@
       },
       "title": {"en": "The integration in 100 seconds", "fr": "L'intégration en 100 secondes"},
       "description": {
-        "en": "The web sender in two lines of HTML, the sending loop and reception in Rust, where each stack stands, and the four rules your application has to keep.",
-        "fr": "L'émetteur web en deux lignes de HTML, la boucle d'émission et la réception en Rust, l'état de chaque pile, et les quatre règles que votre application doit tenir."
+        "en": "The web sender in two lines of HTML, the sending loop and reception in Rust, where each stack stands, and the four rules your application has to keep. Since this film, the Kotlin SDK, experimental, was published on Maven Central, on 31 December 2026.",
+        "fr": "L'émetteur web en deux lignes de HTML, la boucle d'émission et la réception en Rust, l'état de chaque pile, et les quatre règles que votre application doit tenir. Depuis ce film, le SDK Kotlin, expérimental, a été publié sur Maven Central, le 31 décembre 2026."
       },
       "more": {"page": "sdk", "text": {"en": "The SDK page", "fr": "La page SDK"}}
     }

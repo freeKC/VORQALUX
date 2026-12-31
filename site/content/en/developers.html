@@ -64,7 +64,7 @@ keywords: Rust SDK, WebAssembly component, screen to camera library, optical tra
       <div class="spec"><dt><code>vorqalux-tx</code></dt><dd>Emission: session, scheduling, frame rendering into CPU buffers. Holds no reception code; a blocking check in the project script enforces it.</dd></div>
       <div class="spec"><dt><code>vorqalux-rx</code></dt><dd>Reception: detection, demodulation, persistent receiver that keeps verified chunks on disk, final SHA-256 check. Consent stays with the application.</dd></div>
       <div class="spec"><dt>WebAssembly</dt><dd>The emission engine compiled for the browser, behind the <code>&lt;vorqalux-sender&gt;</code> element. Reception has its own, <code>&lt;vorqalux-receiver&gt;</code>, an experimental prototype online on the <a href="{{url:try}}#receive">Try page</a>.</dd></div>
-      <div class="spec"><dt>Bindings</dt><dd>C interface (<code>vorqalux.h</code>): experimental, published as <a href="{{repo:releases/tag/capi-v3.4.0}}" rel="noopener">archives</a> for Windows, Linux and macOS (Intel Macs). Kotlin SDK (<code>com.vorqalux.sdk</code>): first draft, not yet used by the application.</dd></div>
+      <div class="spec"><dt>Bindings</dt><dd>C interface (<code>vorqalux.h</code>): experimental, published as <a href="{{repo:releases/tag/capi-v3.4.0}}" rel="noopener">archives</a> for Windows, Linux and macOS (Intel Macs). Kotlin SDK (<code>com.vorqalux.sdk</code>): experimental, first version 0.1.0 published on Maven Central, not yet used by the application.</dd></div>
     </dl>
     <p class="cta"><a class="button primary" href="{{url:sdk}}">Libraries, status and code examples</a> <a class="more" href="{{repo:@architecture}}" rel="noopener">Architecture document</a></p>
   </div>

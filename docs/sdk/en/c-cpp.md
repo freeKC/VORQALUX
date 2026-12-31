@@ -63,8 +63,8 @@ reception, 25 for emission). Not run for 3.4: real cameras, an Android device, A
 
 Version 3.5 (2026-12-30) is in no published archive. It adds one consent value,
 `VQRX_CONSENT_MANUAL_AUTO_RESUME`, described under "Receive"; nothing that existed changes, and a 3.4 program
-works without being recompiled. One that uses this value asks for `vqrx_check_abi(3, 5)`. Tried on simulated
-images, on Windows with MSVC only.
+works without being recompiled. One that uses this value asks for `vqrx_check_abi(3, 5)`. For 3.5, the
+tests of the C interface, on simulated images, were run on Windows with MSVC only; for Android, see further down.
 
 Only the FF1 profile is exposed. The tests of the interface pass on Windows with MSVC and on Linux
 with gcc and g++ 15, under `-Wall -Wextra -Werror` (53 tests passed on an Ubuntu machine on
@@ -78,8 +78,9 @@ tests passed, 0 failed); the C interface has not been tried on Apple Silicon, an
 library, by the pipeline that builds the iPhone application, and that application uses them: 3.2
 since its version 0.3.3, 3.0 before. The tests of the interface are not run there. Since
 2026-12-27 they are also built for Android (arm64-v8a and x86_64) by
-`tools/build-android-sdk-libs.sh`, for the AAR of the Kotlin SDK; loading them on a device has not
-been tried.
+`tools/build-android-sdk-libs.sh`, for the AAR of the Kotlin SDK. The arm64-v8a ones were loaded on
+a phone (Galaxy S24+) by the test application of that SDK, on 2026-12-30, then on 2026-12-31 with the published AAR, for
+a simulated transfer, without a camera; x86_64 has not been tried on a device.
 
 Each library crate declares a dynamic library only (`cdylib`, in `crates/capi/rx/Cargo.toml` and
 `crates/capi/tx/Cargo.toml`), on purpose: the library has the same name as the Rust facade crate

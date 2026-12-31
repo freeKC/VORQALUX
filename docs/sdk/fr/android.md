@@ -1,10 +1,11 @@
 # Android
 
-Le SDK Kotlin, `com.vorqalux.sdk`, est un premier jet : il envoie et reçoit un fichier sur la JVM
+Le SDK Kotlin, `com.vorqalux.sdk`, est expérimental. Sa première version, la 0.1.0, est sur Maven Central
+depuis le 2026-12-31, et son API peut encore changer. Il envoie et reçoit un fichier sur la JVM
 d'un PC et, avec les bibliothèques natives de son AAR, dans un transfert simulé sur un téléphone ; il n'a
-jamais servi avec une caméra, et aucune application ne l'emploie encore. Cette page montre le code qui marche
-aujourd'hui, ce qui manque avant qu'une application puisse en dépendre, et ce qu'emploie en
-attendant l'application VORQALUX elle-même.
+jamais servi avec une caméra, et l'application VORQALUX ne l'emploie pas encore. Cette page montre comment en
+dépendre, le code qui marche aujourd'hui, ce qui manque encore, et ce qu'emploie en attendant l'application
+VORQALUX elle-même.
 
 [Vue d'ensemble](index.md) · [Rust](rust.md) · [C et C++](c-cpp.md) · Android · [Web](web.md) ·
 [Autres plateformes](other-platforms.md) · [Protocole](protocol.md) · [Référence](reference.md)
@@ -13,7 +14,7 @@ attendant l'application VORQALUX elle-même.
 
 | | Émission | Réception |
 |---|---|---|
-| SDK Kotlin `com.vorqalux.sdk` (`apps/android/sdk`) | En cours : `VorqaluxSender`, essayé sur la JVM d'un PC ; transfert simulé sur un téléphone | En cours : `VorqaluxReceiver`, essayé sur la JVM d'un PC ; transfert simulé sur un téléphone |
+| SDK Kotlin `com.vorqalux.sdk` (`apps/android/sdk`) | Expérimental : `VorqaluxSender`, essayé sur la JVM d'un PC ; transfert simulé sur un téléphone | Expérimental : `VorqaluxReceiver`, essayé sur la JVM d'un PC ; transfert simulé sur un téléphone |
 | Application VORQALUX (version 0.3.5, sur Google Play depuis le 2026-12-23) | Pont JNI interne `libvq_ffi_tx.so`, classe `com.vorqalux.receiver.tx.TxNative` | Pont JNI interne `libvq_ffi.so`, classe `com.vorqalux.receiver.core.NativeCore` |
 
 Le SDK appelle, par JNI, les mêmes bibliothèques que l'interface C, `vorqalux_rx` et
@@ -46,6 +47,37 @@ Le SDK demande la 3.5 : il refuse une bibliothèque plus ancienne au
 premier emploi, par une `VorqaluxException` de code `E_ABI_MISMATCH`. Les poignées communes sont lues
 dans le code ; `libvorqalux_rx.so` est construite pour Android depuis le 2026-12-27, et chargée sur un
 téléphone par `RxNative` seulement.
+
+## Ajouter le SDK à une application
+
+```text
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+// build.gradle.kts du module
+dependencies {
+    implementation("com.vorqalux:vorqalux-sdk:0.1.0")
+}
+```
+
+Votre application compile avec `compileSdk` 34 ou plus et a un `minSdk` de 26 au moins. L'AAR porte des métadonnées
+Kotlin 2.2 ; il a été essayé avec le compilateur Kotlin 2.4.21 et AGP 9.5.3 seulement. D'après la
+[règle de compatibilité de Kotlin](https://kotlinlang.org/docs/api-guidelines-backward-compatibility.html), il faut un
+compilateur 2.1 ou plus, ce qui n'a pas été essayé.
+
+L'AAR contient les bibliothèques natives pour `arm64-v8a` et `x86_64`. Le 2026-12-31, un projet Android neuf, hors du dépôt, avec ces deux
+dépôts seulement et `compileSdk` 34, a compilé ainsi en variante de débogage, et son APK contient ces bibliothèques. La
+variante réduite par R8 a été construite hors ligne, contre les mêmes fichiers avant leur envoi, pas depuis Maven Central.
+
+La 0.1.0 vient du commit `baebc017bc4112e2836bfca64c768eb48f588e45` du dépôt public, inscrit dans son POM. Une version
+publiée ne change plus : une correction porte un nouveau numéro. SHA-256 de l'AAR :
+`2927bacda41b9794df68683851fd0333c67d2d1a25df6e60b32f6b352f8b2088`. Les fichiers sont signés (PGP) par la clé
+`71573303930A85F42924E6E0814583408E596E80`, déposée sur `keyserver.ubuntu.com`.
 
 ## Ce qui marche aujourd'hui
 
@@ -338,6 +370,8 @@ retrouver par essais. Donnez un fichier différent à chaque récepteur.
 
 ## Construire l'AAR
 
+Pour employer la version publiée, rien n'est à construire. Pour partir des sources du dépôt :
+
 ```sh
 bash tools/build-android-sdk-libs.sh
 cd apps/android
@@ -353,20 +387,22 @@ fonction réseau, dépendances limitées au système Android. L'AAR,
 Gradle refuse de le construire si l'un d'eux manque ou si les sources ont changé depuis leur
 construction.
 
-Ces contrôles lisent les fichiers. Un seul téléphone a chargé ces bibliothèques, le 2026-12-30 : un Galaxy S24+
-(arm64-v8a, Android 17, pages de 4 096 octets). Une petite application d'essai, normale puis réduite par R8, y a fait
-passer 100 000 octets de l'émetteur au récepteur dans un même processus, avec le bon SHA-256, puis a repris une
-réception fermée. C'est une simulation : aucun écran filmé, aucune caméra. x86_64 et les
-pages de 16 Kio n'ont pas été essayés.
+Ces contrôles lisent les fichiers. Un seul modèle de téléphone a chargé ces bibliothèques, le Galaxy S24+ (arm64-v8a,
+Android 17, pages de 4 096 octets) : le 2026-12-30, puis le 2026-12-31 avec l'AAR publié. Une petite application
+d'essai, normale puis réduite par R8, y a fait passer 100 000 octets de l'émetteur au récepteur dans un même processus,
+avec le bon SHA-256, puis a repris une réception fermée. Le 2026-12-31, l'application réduite a aussi repris une
+réception dont le processus avait été tué : les 273 symboles reçus plus de deux secondes avant l'arrêt étaient gardés.
+C'est une simulation : aucun écran filmé, aucune caméra.
 
-## Ce qui manque avant qu'une application puisse l'employer
+## Ce qui manque encore
 
-Aucun fichier n'a encore été reçu par une caméra avec ce SDK, et rien n'est publié dans un dépôt Maven : l'AAR
-se construit depuis le dépôt. Un projet Android neuf, hors du dépôt, compile les exemples de cette page contre cet AAR
-(2026-12-30) ; il n'a pas été lancé. L'AAR porte dans `licenses/` les avis des composants tiers, à
-reprendre dans les mentions de votre application. Le SDK ne capture aucune image et ne dessine rien : votre
-application lui donne le plan Y et dessine le tampon. L'application doit compiler avec `compileSdk` 34 ou plus (essayé avec 34) et
-viser au moins l'API 26 (`minSdk`).
+Aucun fichier n'a encore été reçu par une caméra avec ce SDK. x86_64 n'a été essayé ni sur un appareil ni sur un
+émulateur ; les pages de 16 Kio, un autre modèle de téléphone et une application construite avec un compilateur Kotlin 2.2 (les
+essais emploient la 2.4.21) n'ont pas été essayés non plus. Un projet Android neuf, hors du dépôt, compile les exemples
+de cette page contre l'AAR construit depuis le dépôt (2026-12-30) ; il n'a pas été lancé.
+
+L'AAR porte dans `licenses/` les avis des composants tiers, à reprendre dans les mentions de votre application. Le SDK
+ne capture aucune image et ne dessine rien : votre application lui donne le plan Y et dessine le tampon.
 
 ## Ce que l'application a appris
 

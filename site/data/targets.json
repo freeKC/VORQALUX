@@ -1,6 +1,6 @@
 {
   "_doc": "SEUL fichier à modifier à chaque release. Statuts admis : available, beta, experimental, in_progress, planned. Un canal (channels) dont l'url n'est pas null est un lien de téléchargement public : ses instructions d'installation (install) s'affichent alors. Ne jamais mettre ici le lien réservé aux testeurs de Google Play. Voir site/README.md.",
-  "updated": "2026-12-29",
+  "updated": "2026-12-31",
   "status_labels": {
     "available": {
       "en": "Available",
@@ -478,8 +478,8 @@
       "status": "experimental",
       "version": "3.4.0",
       "summary": {
-        "en": "Experimental. Version 3.4.0 published on 29 December 2026, as archives for Windows, Linux and macOS. Each archive holds the two libraries, vorqalux_rx and vorqalux_tx, the header vorqalux.h (25 reception functions vqrx_, 19 emission functions vqtx_) and two example C programs. They are at ABI 3.4, like the sources. This version adds, for reception, several cameras for one file, the state of the device and a local diagnostic trace of limited size. A program compiled with the 3.3 header works unchanged; a minor version may still change a signature. Each archive was built and checked on its own system with a simulated reception, no camera and no screen. The Windows DLLs are signed (Authenticode); the macOS libraries are signed (Developer ID) and notarised by Apple; the Linux ones are not signed. The iPhone application uses this interface, in 3.2 since its version 0.3.3; the Android, Windows, Linux and macOS applications do not.",
-        "fr": "Expérimentale. Version 3.4.0 publiée le 29 décembre 2026, en archives pour Windows, Linux et macOS. Chaque archive contient les deux bibliothèques, vorqalux_rx et vorqalux_tx, l'en-tête vorqalux.h (25 fonctions de réception vqrx_, 19 d'émission vqtx_) et deux programmes C d'exemple. Elles sont en ABI 3.4, comme les sources. Cette version ajoute, en réception, plusieurs caméras pour un même fichier, l'état de l'appareil et une trace locale de diagnostic, de taille limitée. Un programme compilé avec l'en-tête 3.3 fonctionne sans changement ; une version mineure peut encore changer une signature. Chaque archive a été construite et contrôlée sur son système avec une réception simulée, sans caméra ni écran. Les DLL Windows sont signées (Authenticode) ; les bibliothèques macOS sont signées (Developer ID) et notarisées par Apple ; celles de Linux ne sont pas signées. L'application iPhone emploie cette interface, en 3.2 depuis sa version 0.3.3 ; les applications Android, Windows, Linux et macOS ne l'emploient pas."
+        "en": "Experimental. Version 3.4.0 published on 29 December 2026, as archives for Windows, Linux and macOS. Each archive holds the two libraries, vorqalux_rx and vorqalux_tx, the header vorqalux.h (25 reception functions vqrx_, 19 emission functions vqtx_) and two example C programs. They are at ABI 3.4; the sources are at 3.5, published only in the AAR of the Kotlin SDK. This version adds, for reception, several cameras for one file, the state of the device and a local diagnostic trace of limited size. A program compiled with the 3.3 header works unchanged; a minor version may still change a signature. Each archive was built and checked on its own system with a simulated reception, no camera and no screen. The Windows DLLs are signed (Authenticode); the macOS libraries are signed (Developer ID) and notarised by Apple; the Linux ones are not signed. The iPhone application uses this interface, in 3.2 since its version 0.3.3; the Android, Windows, Linux and macOS applications do not.",
+        "fr": "Expérimentale. Version 3.4.0 publiée le 29 décembre 2026, en archives pour Windows, Linux et macOS. Chaque archive contient les deux bibliothèques, vorqalux_rx et vorqalux_tx, l'en-tête vorqalux.h (25 fonctions de réception vqrx_, 19 d'émission vqtx_) et deux programmes C d'exemple. Elles sont en ABI 3.4 ; les sources sont en 3.5, publiée seulement dans l'AAR du SDK Kotlin. Cette version ajoute, en réception, plusieurs caméras pour un même fichier, l'état de l'appareil et une trace locale de diagnostic, de taille limitée. Un programme compilé avec l'en-tête 3.3 fonctionne sans changement ; une version mineure peut encore changer une signature. Chaque archive a été construite et contrôlée sur son système avec une réception simulée, sans caméra ni écran. Les DLL Windows sont signées (Authenticode) ; les bibliothèques macOS sont signées (Developer ID) et notarisées par Apple ; celles de Linux ne sont pas signées. L'application iPhone emploie cette interface, en 3.2 depuis sa version 0.3.3 ; les applications Android, Windows, Linux et macOS ne l'emploient pas."
       },
       "requirements": {
         "en": "Windows x64 with the Microsoft Visual C++ runtime; Linux x86_64 with glibc 2.30 or later; macOS 10.15 or later on an Intel Mac (no build for Apple Silicon).",
@@ -517,17 +517,22 @@
         "en": "Kotlin SDK for Android",
         "fr": "SDK Kotlin pour Android"
       },
-      "status": "in_progress",
-      "version": null,
+      "status": "experimental",
+      "version": "0.1.0",
       "summary": {
-        "en": "First draft, not yet used by the application: a first com.vorqalux.sdk package is written and tested on the JVM. Today the Android application uses an internal native bridge, which is not a public interface.",
-        "fr": "Premier jet, non encore employé par l'application : un premier paquet com.vorqalux.sdk est écrit et testé sur la JVM. L'application Android emploie aujourd'hui un pont natif interne, qui n'est pas une interface publique."
+        "en": "Experimental. Version 0.1.0, the first one, published on Maven Central on 31 December 2026: com.vorqalux:vorqalux-sdk. Its API may still change. The package holds the native libraries for arm64-v8a and x86_64. Tested on a PC's JVM and, on one phone (Galaxy S24+), by a simulated transfer. No file has been received through a camera with this SDK yet. The Android application does not use it yet: it keeps an internal native bridge, which is not a public interface.",
+        "fr": "Expérimental. Version 0.1.0, la première, publiée sur Maven Central le 31 décembre 2026 : com.vorqalux:vorqalux-sdk. Son API peut encore changer. Le paquet contient les bibliothèques natives pour arm64-v8a et x86_64. Essayé sur la JVM d'un PC et, sur un téléphone (Galaxy S24+), par un transfert simulé. Aucun fichier n'a encore été reçu par une caméra avec ce SDK. L'application Android ne l'emploie pas encore : elle garde un pont natif interne, qui n'est pas une interface publique."
+      },
+      "requirements": {
+        "en": "An Android application with minSdk 26 or later, compiled with compileSdk 34 or later. Tried with Kotlin 2.4.21 and AGP 9.5.3 only; by the compatibility rule of Kotlin, a compiler 2.1 or later is needed, which was not tried.",
+        "fr": "Une application Android de minSdk 26 ou plus, compilée avec compileSdk 34 ou plus. Essayé avec Kotlin 2.4.21 et AGP 9.5.3 seulement ; d'après la règle de compatibilité de Kotlin, il faut un compilateur 2.1 ou plus, ce qui n'a pas été essayé."
       },
       "example_note": {
         "en": "The guide has short examples, run by the project tests.",
         "fr": "Le guide donne des exemples courts, exécutés par les essais du projet."
       },
       "names": [
+        "com.vorqalux:vorqalux-sdk",
         "com.vorqalux.sdk"
       ],
       "paths": [

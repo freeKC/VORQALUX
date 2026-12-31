@@ -74,12 +74,16 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
   of `crates/capi` on an Ubuntu machine, 2026-12-17) and, at ABI 3.2, on an Intel Mac under macOS
   10.15 with Apple clang 12 (63 tests, 2026-12-24); built for iOS (arm64) and used by the iPhone
   application, at ABI 3.2 since its version 0.3.3. Built for Android (arm64 and x86_64) in the AAR
-  of the Kotlin SDK since 2026-12-27, not tried on a device. Published on its own since
+  of the Kotlin SDK since 2026-12-27; the arm64 libraries were loaded on a phone (Galaxy S24+) by the
+  test application of that SDK, on 2026-12-30, then on 2026-12-31 with the published AAR, for a simulated
+  transfer without a camera; x86_64 not tried on a device. Published on its own since
   2026-12-28 as archives for Windows x64, Linux x86_64 and Intel Macs: GitHub release `capi-v3.3.0`
-  at ABI 3.3, then `capi-v3.4.0` at ABI 3.4 on 2026-12-29 (first entry of "Added").
+  at ABI 3.3, then `capi-v3.4.0` at ABI 3.4 on 2026-12-29 (entry below).
 - Rust crates: 0.4.0 since 2026-12-28, published on crates.io on 2026-12-29 (entry below).
   They were numbered 0.3.0 from 2026-12-13 to 2026-12-28, although functions were added and some
   values changed in between: to name a state of that period, use a tag or a commit, not this number.
+- Kotlin SDK: 0.1.0, its first version, published on Maven Central on 2026-12-31 as
+  `com.vorqalux:vorqalux-sdk` (entry below). The Android application does not use it yet.
 - Full check suite `tools/ci.sh`: passes on Linux (1,053 tests passed, 0 failed, 2026-12-17;
   the steps that need a headless browser, the desktop application and the JVM test of the
   Kotlin SDK are not run there) and on Windows.
@@ -107,8 +111,28 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
 
 ### Added
 
-- C and JNI interface, ABI 3.5 (2026-12-30, not published; `VQ_ABI_MINOR` 5, still experimental), for both
-  libraries. One addition, on the receiving side: the consent value `VQRX_CONSENT_MANUAL_AUTO_RESUME` (2) of
+- Kotlin SDK 0.1.0 published on Maven Central on 2026-12-31: `com.vorqalux:vorqalux-sdk:0.1.0`. First version,
+  experimental: its API may still change. An app needs `minSdk` 26 or later and `compileSdk` 34 or later. The AAR
+  holds Kotlin 2.2 metadata and was tried with Kotlin 2.4.21 and AGP 9.5.3 only; by the compatibility rule of Kotlin, a
+  compiler 2.1 or later is needed (NOT RUN). It carries the native libraries at ABI 3.5, for arm64-v8a and x86_64;
+  the archives of the C interface stay at 3.4.0.
+  - Built from commit `baebc017bc4112e2836bfca64c768eb48f588e45` of the public repository, written in the POM
+    (`scm/tag`). SHA-256 of the AAR: `2927bacda41b9794df68683851fd0333c67d2d1a25df6e60b32f6b352f8b2088`; the AAR, the
+    POM and the Gradle metadata read back from Maven Central are identical to the files that were prepared.
+  - The AAR, the POM, the Gradle metadata, the sources jar and the javadoc jar are signed (PGP) with the key
+    `71573303930A85F42924E6E0814583408E596E80`, whose public part is on `keyserver.ubuntu.com`.
+  - A new Android project outside the repository, with `google()` and `mavenCentral()` only and `compileSdk` 34,
+    compiles against it (`assembleDebug`, online); its APK holds the four native libraries.
+  - Test application built on the published AAR, on 2026-12-31, on a Galaxy S24+ (same model as the first run, below): the
+    simulated transfer and the resume pass in debug and shrunk by R8; then, shrunk by R8, a reception whose process was
+    killed resumes in another process with the 273 symbols received more than two seconds before the kill. Still a
+    SIMULATION inside the application: no screen was filmed and no camera was used.
+  - NOT RUN: an optical transfer with this SDK; x86_64 on a device or an emulator; 16 KiB pages; another device; an app
+    built with a Kotlin 2.2 compiler (the tests use 2.4.21); the variant shrunk by R8 of the project that downloads
+    the SDK from Maven Central (it was built offline, against the prepared files).
+- C and JNI interface, ABI 3.5 (2026-12-30; in no archive of the C interface, published only in the AAR of the
+  Kotlin SDK since 2026-12-31; `VQ_ABI_MINOR` 5, still experimental), for both libraries. One addition, on the
+  receiving side: the consent value `VQRX_CONSENT_MANUAL_AUTO_RESUME` (2) of
   `vqrx_config` (and of `nativeOpen`). A new content is still offered and waits for `vqrx_confirm`; a content
   already accepted in the same store resumes as soon as its manifest is seen again, without an offer, even in
   another process, if it is the first content the reception sees. As soon as another content, even a new one, has
@@ -119,7 +143,7 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
     list of JNI functions of `RxNative` is the same.
   - The same content means the same manifest (size, SHA-256, name). The consent has no time limit: it holds as
     long as the session is in the store; not confirming erases nothing, `vqrx_delete_session` does.
-- **Kotlin SDK (`com.vorqalux.sdk`, not published): the default behaviour of `VorqaluxReceiver` changes**
+- **Kotlin SDK (`com.vorqalux.sdk`), before its first publication: the default behaviour of `VorqaluxReceiver` changes**
   (decision of the project owner, 2026-12-30). A content already accepted, then interrupted, now resumes without
   a new question, as in the Android application; it used to come back as a `resumable` offer.
   `Config(budget).apply { askBeforeResume = true }` restores the question. The SDK now asks for ABI 3.5.
@@ -130,8 +154,9 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
   `DeliveredContent` is no longer sealed: keep an `else` branch. `prepareProgress()` returns a `PrepareProgress`
   instead of a pair, `confirm` after `complete()` throws `E_INVALID_STATE`, and optional parameters can be left out
   from Java. A test compares the public API with the list kept in `apps/android/sdk/api/`.
-- Kotlin SDK: preparation of a publication on Maven Central as `com.vorqalux:vorqalux-sdk` (nothing is signed,
-  sent or published; the first version will be 0.1.0). `:sdk:lotMavenCentral` builds the whole set offline, and
+- Kotlin SDK: preparation of a publication on Maven Central as `com.vorqalux:vorqalux-sdk` (2026-12-30:
+  nothing was signed, sent or published at that date; 0.1.0 has been published since, entry above).
+  `:sdk:lotMavenCentral` builds the whole set offline, and
   `tools/maven_central.py` checks it, compiles a new Android project against it, and makes the archive for the
   portal once the files are signed. The AAR now carries the licence and the third-party notices (folder
   `licenses/`, with the notices of the NDK for `libunwind` and the start files of bionic), its native libraries no

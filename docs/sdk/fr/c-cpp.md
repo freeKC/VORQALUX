@@ -65,8 +65,9 @@ Android, Apple Silicon, iOS.
 
 La 3.5 (2026-12-30) n'est dans aucune archive publiée. Elle ajoute une valeur de consentement,
 `VQRX_CONSENT_MANUAL_AUTO_RESUME`, décrite dans « Recevoir » ; rien d'existant ne change, et un programme de la
-3.4 fonctionne sans recompilation. Celui qui emploie cette valeur demande `vqrx_check_abi(3, 5)`. Essayée sur
-des images simulées, sous Windows avec MSVC seulement.
+3.4 fonctionne sans recompilation. Celui qui emploie cette valeur demande `vqrx_check_abi(3, 5)`. Les essais
+de l'interface C, sur des images simulées, n'ont été joués pour la 3.5 que sous Windows avec MSVC ; pour Android, voir
+plus bas.
 
 Seul le profil FF1 est exposé. Les essais de l'interface
 passent sous Windows avec MSVC et sous Linux avec gcc et g++ 15, en `-Wall -Wextra -Werror` (53
@@ -82,8 +83,9 @@ pour ces Mac. Les bibliothèques sont aussi
 compilées pour iOS (arm64), en bibliothèque statique, par la chaîne qui construit l'application
 iPhone, et cette application les emploie : la 3.2 depuis sa version 0.3.3, la 3.0 avant. Les essais
 de l'interface n'y sont pas joués. Depuis le 2026-12-27, elles sont aussi construites pour Android
-(arm64-v8a et x86_64) par `tools/build-android-sdk-libs.sh`, pour l'AAR du SDK Kotlin ; les charger
-sur un appareil n'a pas été essayé.
+(arm64-v8a et x86_64) par `tools/build-android-sdk-libs.sh`, pour l'AAR du SDK Kotlin. Celles
+d'arm64-v8a ont été chargées sur un téléphone (Galaxy S24+) par l'application d'essai de ce SDK, le 2026-12-30, puis
+le 2026-12-31 avec l'AAR publié, pour un transfert simulé, sans caméra ; x86_64 n'a pas été essayé sur un appareil.
 
 Chaque crate de bibliothèque ne déclare qu'une bibliothèque dynamique (`cdylib`, dans
 `crates/capi/rx/Cargo.toml` et `crates/capi/tx/Cargo.toml`), et c'est voulu : la bibliothèque

@@ -7,6 +7,35 @@ bibliothèques du dépôt, et refuse une bibliothèque plus ancienne au premier 
 L'application VORQALUX (`:app`) n'en dépend PAS encore : elle garde son JNI historique jusqu'à
 la bascule (étape MIG-10f).
 
+## Employer la version publiée
+
+La 0.1.0 est sur Maven Central depuis le 2026-12-31. C'est une première version : son API peut encore changer.
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+// build.gradle.kts du module
+dependencies {
+    implementation("com.vorqalux:vorqalux-sdk:0.1.0")
+}
+```
+
+L'application a un `minSdk` de 26 au moins et un `compileSdk` de 34 ou plus. L'AAR porte des métadonnées Kotlin 2.2 ;
+il a été essayé avec le compilateur Kotlin 2.4.21 et AGP 9.5.3 seulement. D'après la
+[règle de compatibilité de Kotlin](https://kotlinlang.org/docs/api-guidelines-backward-compatibility.html), il faut un
+compilateur 2.1 ou plus (NOT RUN).
+
+L'AAR porte les bibliothèques natives pour `arm64-v8a` et `x86_64`. Un projet Android neuf, hors du dépôt, avec ces deux dépôts seulement et `compileSdk` 34,
+a compilé ainsi en ligne le 2026-12-31 (`assembleDebug`) : son APK contient les quatre bibliothèques, et l'AAR
+téléchargé par Gradle a l'empreinte du lot, plus bas. Sa variante réduite par R8 n'a pas été construite (NOT RUN) ; elle
+l'a été hors ligne contre le lot, par `maven_central.py essai`.
+
 ## Ce qu'une application peut en faire aujourd'hui
 
 - Recevoir un fichier : `VorqaluxReceiver.open(dossier, VorqaluxReceiver.Config(budget))`, puis
@@ -74,10 +103,25 @@ cd apps/android
 AAR : `sdk/build/outputs/aar/sdk-release.aar`. Les essais JVM, plus bas, ne demandent pas ces
 bibliothèques.
 
-## Préparer la publication sur Maven Central
+## Publication sur Maven Central
 
-Coordonnée : `com.vorqalux:vorqalux-sdk`, version dans `build.gradle.kts` (`sdkVersion`, 0.1.0 pour la première,
-numérotation propre au SDK Kotlin). **Rien n'est publié.** Après `tools/build-android-sdk-libs.sh` :
+Coordonnée : `com.vorqalux:vorqalux-sdk`, version dans `build.gradle.kts` (`sdkVersion`, numérotation propre au SDK
+Kotlin). **La 0.1.0 est publiée**, depuis le 2026-12-31. Elle vient du commit public
+`baebc017bc4112e2836bfca64c768eb48f588e45`, inscrit au POM (`scm/tag`). Empreintes SHA-256, relues sur
+`https://repo1.maven.org/maven2/com/vorqalux/vorqalux-sdk/0.1.0/` et identiques à celles du lot :
+
+| Fichier | SHA-256 |
+|---|---|
+| AAR | `2927bacda41b9794df68683851fd0333c67d2d1a25df6e60b32f6b352f8b2088` |
+| POM | `bac26996728006b9d473dcd2e5d403c368559e4212161968330e83697899929c` |
+| métadonnées Gradle (`.module`) | `985cbe4140a3ca7145a5972fab55ee382cf0c901fb04794606fd7d4868c63706` |
+
+L'AAR, le POM, les métadonnées Gradle, le jar de sources et le jar de javadoc sont signés (PGP) par la clé RSA 4096
+`71573303930A85F42924E6E0814583408E596E80`, « VORQALUX (APROGSYS, https://vorqalux.com) », dont la partie publique est
+sur `keyserver.ubuntu.com`.
+
+Une version publiée ne se remplace pas et ne s'efface pas : un changement demande un nouveau numéro. Marche à suivre
+pour une version suivante, une fois `sdkVersion` changée et après `tools/build-android-sdk-libs.sh` :
 
 ```sh
 (cd apps/android && ./gradlew --offline --no-daemon :sdk:lotMavenCentral)   # le lot, non signé
@@ -102,8 +146,7 @@ jar de sources, jar de javadoc et leurs sommes. Le refaire efface les signatures
 (un renvoi vers la documentation) : le portail l'admet, et Dokka n'est pas disponible hors ligne. L'AAR admet une application en
 `compileSdk` 34 ou plus : la plus ancienne plate-forme installée sur le poste, donc la plus petite essayée. Il vise
 Kotlin 2.2 et `kotlin-stdlib` 2.2.10, pour qu'une application sous AGP 9.0 à 9.5 puisse l'employer sans changer
-de compilateur (NOT RUN avec ce compilateur : l'essai emploie la 2.4.21, la seule en cache). Une version publiée
-sur Maven Central ne se remplace pas et ne s'efface pas.
+de compilateur (NOT RUN avec ce compilateur : l'essai emploie la 2.4.21, la seule en cache).
 
 ## Essai sur un appareil
 
@@ -131,16 +174,22 @@ puis pour `tuer` et `reprendre` avec l'APK réduit. Sur `64600b7f`, un passage a
 (PID non relevé) ; sur `7733d920`, une seule ligne de départ et un seul verdict par passage. Ces essais ne
 regardaient pas les données gardées. Avec les APK de `926d6503`, qui les exigeaient toutes, `complet` passe avec les
 deux APK, et `reprendre` échoue après `tuer` : 234 symboles reçus en moins de 0,2 s, aucun relu, le processus étant
-tué avant la première écriture due. L'essai attend maintenant cette écriture ; NOT RUN sur appareil sous cette
-forme. Ni écran filmé ni caméra. NOT RUN : x86_64, pages de
-16 Kio, autre appareil.
+tué avant la première écriture due. L'essai attend maintenant cette écriture.
+
+Joué sous cette forme le 2026-12-31, sur un Galaxy S24+ (même modèle, même Android), avec les APK d'essai du lot publié (AAR `2927bacda41b…`) :
+`VERDICT PASS (complet)` avec l'APK de débogage et avec l'APK réduit par R8, puis, avec ce dernier, `tuer` (312 symboles
+détenus à l'arrêt, dont 273 depuis plus de deux secondes) et `reprendre` dans un autre processus (les 273 symboles à
+garder relus du stockage), `VERDICT PASS (reprendre)`. `verdict` rend le code 0 sur les quatre passages.
+
+Dans tous ces essais, ni écran filmé ni caméra. NOT RUN : x86_64, pages de 16 Kio, autre appareil.
 
 ## Ce qui manque
 
-- Aucun transfert optique : un seul téléphone a chargé l'AAR, pour un transfert simulé (ci-dessus) ; les autres
+- Aucun transfert optique : un seul modèle de téléphone a chargé l'AAR, pour un transfert simulé (ci-dessus) ; les autres
   essais sont JVM, sur les bibliothèques de la machine hôte.
-- Aucune publication (Maven : lot préparé, non signé, non envoyé) ; aucune caméra ni rendu fournis : l'hôte capture
-  le plan Y et dessine le tampon lui-même.
+- Aucune caméra ni rendu fournis : l'hôte capture le plan Y et dessine le tampon lui-même.
+- NOT RUN : x86_64 sur un appareil ou un émulateur, pages de 16 Kio, un autre téléphone, une application construite
+  avec un compilateur Kotlin 2.2.
 - ABI expérimentale : noms et structures peuvent encore changer avant une ABI stable.
 
 ## Essais

@@ -1,9 +1,10 @@
 # Android
 
-The Kotlin SDK, `com.vorqalux.sdk`, is a first draft: it sends and receives a file on a PC's JVM and,
+The Kotlin SDK, `com.vorqalux.sdk`, is experimental. Its first version, 0.1.0, has been on Maven Central
+since 2026-12-31, and its API may still change. It sends and receives a file on a PC's JVM and,
 with the native libraries of its AAR, in a simulated transfer on one phone; it has never been used
-with a camera, and no app uses it yet. This page shows the code that works today, what is missing before an app can depend
-on it, and what the VORQALUX app itself uses in the meantime.
+with a camera, and the VORQALUX app does not use it yet. This page shows how to depend on it, the code that works
+today, what is still missing, and what the VORQALUX app itself uses in the meantime.
 
 [Overview](index.md) · [Rust](rust.md) · [C and C++](c-cpp.md) · Android · [Web](web.md) ·
 [Other platforms](other-platforms.md) · [Protocol](protocol.md) · [Reference](reference.md)
@@ -12,7 +13,7 @@ on it, and what the VORQALUX app itself uses in the meantime.
 
 | | Emission | Reception |
 |---|---|---|
-| Kotlin SDK `com.vorqalux.sdk` (`apps/android/sdk`) | In progress: `VorqaluxSender`, tested on a PC's JVM; simulated transfer on one phone | In progress: `VorqaluxReceiver`, tested on a PC's JVM; simulated transfer on one phone |
+| Kotlin SDK `com.vorqalux.sdk` (`apps/android/sdk`) | Experimental: `VorqaluxSender`, tested on a PC's JVM; simulated transfer on one phone | Experimental: `VorqaluxReceiver`, tested on a PC's JVM; simulated transfer on one phone |
 | VORQALUX app (version 0.3.5, on Google Play since 2026-12-23) | Internal JNI bridge `libvq_ffi_tx.so`, class `com.vorqalux.receiver.tx.TxNative` | Internal JNI bridge `libvq_ffi.so`, class `com.vorqalux.receiver.core.NativeCore` |
 
 The SDK calls the same libraries as the C interface, `vorqalux_rx` and `vorqalux_tx`, through JNI,
@@ -43,6 +44,37 @@ value. The SDK asks for 3.5: it refuses an older library on
 first use, with a `VorqaluxException` whose code is `E_ABI_MISMATCH`. The shared handles are
 read in the code; `libvorqalux_rx.so` has been built for Android since 2026-12-27, and loaded on one phone
 through `RxNative` only.
+
+## Add the SDK to an app
+
+```text
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+// build.gradle.kts of the module
+dependencies {
+    implementation("com.vorqalux:vorqalux-sdk:0.1.0")
+}
+```
+
+Your app compiles with `compileSdk` 34 or later and has a `minSdk` of at least 26. The AAR carries Kotlin 2.2
+metadata; it was tried with the Kotlin 2.4.21 compiler and AGP 9.5.3 only. By the
+[compatibility rule of Kotlin](https://kotlinlang.org/docs/api-guidelines-backward-compatibility.html), a compiler
+2.1 or later is needed, which was not tried.
+
+The AAR holds the native libraries for `arm64-v8a` and `x86_64`. On 2026-12-31 a new Android project, outside the repository, with these two
+repositories only and `compileSdk` 34, compiled this way in its debug variant, and its APK holds those libraries. The
+variant shrunk by R8 was built offline, against the same files before they were sent, not from Maven Central.
+
+Version 0.1.0 comes from commit `baebc017bc4112e2836bfca64c768eb48f588e45` of the public repository, written in its POM. A
+published version no longer changes: a fix gets a new number. SHA-256 of the AAR:
+`2927bacda41b9794df68683851fd0333c67d2d1a25df6e60b32f6b352f8b2088`. The files are signed (PGP) with the key
+`71573303930A85F42924E6E0814583408E596E80`, available on `keyserver.ubuntu.com`.
 
 ## What works today
 
@@ -329,6 +361,8 @@ Give each receiver its own file.
 
 ## Building the AAR
 
+To use the published version, there is nothing to build. To start from the sources of the repository:
+
 ```sh
 bash tools/build-android-sdk-libs.sh
 cd apps/android
@@ -343,19 +377,22 @@ dependencies limited to the Android system. The AAR,
 `sdk-release.aar`, in the folder `build/outputs/aar` of the module, holds the four files. Gradle
 refuses to build it if one of them is missing or if the sources have changed since they were built.
 
-These checks read the files. A single phone has loaded these libraries, on 2026-12-30: a Galaxy S24+ (arm64-v8a,
-Android 17, 4,096-byte pages). A small test application, plain then shrunk by R8, passed 100,000 bytes from the
-sender to the receiver inside one process, with the right SHA-256, then resumed a closed reception. This is a simulation: no screen was filmed and no camera was used. x86_64 and 16 KiB pages were
-not tried.
+These checks read the files. A single phone model has loaded these libraries, the Galaxy S24+ (arm64-v8a, Android 17,
+4,096-byte pages): on 2026-12-30, then on 2026-12-31 with the published AAR. A small test application, plain then shrunk
+by R8, passed 100,000 bytes from the sender to the receiver inside one process, with the right SHA-256, then resumed a
+closed reception. On 2026-12-31 the shrunk application also resumed a reception whose process had been killed: the 273
+symbols received more than two seconds before the kill had been kept. This is a simulation: no screen was filmed and no
+camera was used.
 
-## What is missing before an app can use it
+## What is still missing
 
-No file has yet been received through a camera with this SDK, and nothing is published to a Maven repository:
-the AAR is built from the repository. A new Android project, outside the repository, compiles the examples of this page
-against that AAR (2026-12-30); it was not run. The AAR carries the third-party notices in `licenses/`: include
-them in the legal notices of your app. The SDK captures no camera image and draws nothing: your app gives it
-the Y plane and draws the buffer. Your app must compile with `compileSdk` 34 or later (tried with 34) and
-have a `minSdk` of at least API 26.
+No file has yet been received through a camera with this SDK. x86_64 has been tried neither on a device nor on an
+emulator; 16 KiB pages, another phone model and an app built with a Kotlin 2.2 compiler (the tests use 2.4.21) have not been
+tried either. A new Android project, outside the repository, compiles the examples of this page against the AAR built
+from the repository (2026-12-30); it was not run.
+
+The AAR carries the third-party notices in `licenses/`: include them in the legal notices of your app. The SDK captures
+no camera image and draws nothing: your app gives it the Y plane and draws the buffer.
 
 ## Lessons from the app
 

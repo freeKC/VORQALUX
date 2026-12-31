@@ -16,7 +16,8 @@ be built on and what is still unknown, so that you can plan.
 
 Everything in the table builds on the C interface ([c-cpp.md](c-cpp.md)), experimental, tested on
 Windows, on Linux and on an Intel Mac, published as archives for those three systems (`capi-v3.4.0`),
-and used by the iPhone application (ABI 3.2 since its version 0.3.3), or on the Android SDK, still a first draft.
+and used by the iPhone application (ABI 3.2 since its version 0.3.3), or on the Android SDK,
+also experimental, published at 0.1.0 on Maven Central.
 
 ## Apple
 

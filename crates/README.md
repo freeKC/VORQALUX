@@ -17,7 +17,7 @@ chaque version, et les crates internes n'ont pas de promesse de stabilité propr
 | émettre un fichier depuis Rust | [`vorqalux-tx`](vorqalux-tx) | [`rust.md`](../docs/sdk/fr/rust.md) |
 | recevoir un fichier en Rust | [`vorqalux-rx`](vorqalux-rx) | [`rust.md`](../docs/sdk/fr/rust.md) |
 | émettre ou recevoir depuis C ou C++ | [`capi`](capi) : en-tête `include/vorqalux.h`, bibliothèques `vorqalux_tx` et `vorqalux_rx` | [`c-cpp.md`](../docs/sdk/fr/c-cpp.md) |
-| Android, en Kotlin | le paquet `com.vorqalux.sdk` ([`apps/android/sdk`](../apps/android/sdk)), au-dessus de l'interface C ; premier jet | [`android.md`](../docs/sdk/fr/android.md) |
+| Android, en Kotlin | le paquet `com.vorqalux.sdk` ([`apps/android/sdk`](../apps/android/sdk)), au-dessus de l'interface C ; expérimental, 0.1.0 sur Maven Central depuis le 2026-12-31 (`com.vorqalux:vorqalux-sdk`) | [`android.md`](../docs/sdk/fr/android.md) |
 | émettre depuis une page web | l'élément `<vorqalux-sender>` ([`web/sender`](../web/sender)), dont le module WebAssembly vient de [`web-tx`](web-tx) | [`web.md`](../docs/sdk/fr/web.md) |
 | écrire votre propre implémentation | la spécification et ses vecteurs ([`docs/spec/`](../docs/spec)) | [`protocol.md`](../docs/sdk/fr/protocol.md) |
 

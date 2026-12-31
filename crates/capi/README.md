@@ -81,7 +81,8 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   Essayée sur des images simulées : sous Windows avec MSVC ; sous Linux, suite complète du dépôt (1 412 essais
   réussis, 0 en échec) ; sur un Mac Intel, essais de l'interface (58 en réception, 25 en émission). NOT RUN
   pour la 3.4 : Apple Silicon, iOS, tout appareil Android, de vraies caméras.
-- ABI 3.5 (2026-12-30, précision du 2026-12-30 de l'ADR 0018 ; non publiée), un ajout seulement, en réception :
+- ABI 3.5 (2026-12-30, précision du 2026-12-30 de l'ADR 0018 ; dans aucune archive,
+  publiée seulement dans l'AAR du SDK Kotlin 0.1.0, le 2026-12-31), un ajout seulement, en réception :
   le consentement `VQRX_CONSENT_MANUAL_AUTO_RESUME`, qui reprend sans nouvel accord un contenu déjà accepté dans
   ce magasin, si c'est le premier vu par la réception ; dès qu'un autre, même nouveau, a été offert ou reçu, ou si
   la reprise échoue, il est offert.
@@ -152,7 +153,9 @@ statique par `tools/build-ios-libs.sh` dans la chaîne Codemagic, et l'applicati
 (`apps/ios`) les emploie ; les essais de la crate n'y sont pas joués. Android : l'application
 passe par ses propres ponts JNI (`crates/ffi`, `crates/ffi-tx`) ; ces bibliothèques sont compilées
 et contrôlées pour Android (arm64 et x86_64) par `tools/build-android-sdk-libs.sh` depuis le
-2026-12-27, pour l'AAR du SDK Kotlin. Les charger sur un appareil : NOT RUN.
+2026-12-27, pour l'AAR du SDK Kotlin. Celles d'arm64-v8a ont été chargées sur un téléphone (Galaxy S24+) par
+l'application d'essai de ce SDK, le 2026-12-30, puis le 2026-12-31 avec l'AAR publié, pour un transfert simulé, sans
+caméra. x86_64 sur un appareil : NOT RUN.
 
 Corpus commun (croisement des liaisons, niveau N3 de `docs/product/INTEROPERABILITY_PLAN.md`) :
 trois cas, `petit` (10 240 octets, 6 images), `deux-chunks` (300 000 octets, 57 images) et `pertes`

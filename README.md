@@ -121,7 +121,7 @@ Rust crates are published on crates.io, at 0.4.0, and may change their API in an
 | Rust | [`vorqalux-tx`](crates/vorqalux-tx) to emit, [`vorqalux-rx`](crates/vorqalux-rx) to receive; the emission side holds no reception code and the reception side no emission code, a rule enforced by the project checks | Experimental, 0.4.0 on crates.io: [tx](https://crates.io/crates/vorqalux-tx), [rx](https://crates.io/crates/vorqalux-rx) |
 | Web | `<vorqalux-sender>` element, engine compiled to WebAssembly, files up to 32 MiB: [web/sender](web/sender), [crates/web-tx](crates/web-tx). `<vorqalux-receiver>` element to receive: [web/receiver](web/receiver), [crates/web-rx](crates/web-rx) | Sender experimental, tried in Chrome on real hardware; receiver a prototype |
 | C | [`vorqalux.h`](crates/capi/include/vorqalux.h), functions prefixed `vqtx_` and `vqrx_`, two example programs | Experimental, ABI 3.5 in the repository; [archives 3.4.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0) for Windows, Linux and macOS (Intel Macs); the iPhone application 0.3.3 uses 3.2 |
-| Kotlin | `com.vorqalux.sdk` | First draft, not yet used by the Android application |
+| Kotlin | `com.vorqalux.sdk` | Experimental, version 0.1.0 published on Maven Central (`com.vorqalux:vorqalux-sdk`), not yet used by the Android application |
 
 From the emission example, the first lines of a transfer: open the file as a session, then choose
 the frame size of the fast profile.
@@ -247,7 +247,7 @@ byte.
 | Optical proof of concept | Demonstrated: physical transfers with identical SHA-256, persistent resume, 30 MiB files decoded offline |
 | Adaptive optical receiver | Demonstrated: real time on the phone in 8 counted trials of 8; in service in the published applications |
 | Universal optical profile | In development: one signal read by several receivers at once in an informal trial; a candidate is designated and specified in the working draft; the measured session and the qualification are still to be done |
-| Cross-platform SDK | In development: Rust libraries (published on crates.io) and web component experimental, C interface experimental and published as archives, Kotlin first draft |
+| Cross-platform SDK | In development: Rust libraries (published on crates.io) and web component experimental, C interface experimental and published as archives, Kotlin SDK experimental and published on Maven Central |
 | Consumer applications | Published: Android, iPhone, Windows, Linux and macOS (sending), Send / Receive with automatic settings |
 | Optional encryption with a code | Objective |
 | Sharing a link or a text | Published: a link on its own or a short text shared from an Android app is recognised on arrival and shown as such, with buttons to open the link or copy the text; it also stays a text file |
