@@ -23,6 +23,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "vorqalux-receiver"
 include(":app")
-// SDK Kotlin neutre (com.vorqalux.sdk, MIG-10e) : module séparé, dont l'application ne dépend pas
-// encore (bascule : MIG-10f).
+// SDK Kotlin neutre (com.vorqalux.sdk, MIG-10e), qu'emploie l'application (MIG-10f).
 include(":sdk")

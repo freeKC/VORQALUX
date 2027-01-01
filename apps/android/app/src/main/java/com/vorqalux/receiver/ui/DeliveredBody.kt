@@ -50,12 +50,12 @@ private val ActionWidth = Modifier.widthIn(max = 420.dp).fillMaxWidth()
  * Aucun effet ici : les boutons viennent de [DeliveredTap.actions] et chaque geste passe par
  * [DeliveredTap.perform], appelé SEULEMENT dans un `onClick`, avec les effets du système injectés
  * ([gestures]). Aucun effet de composition dans ce fichier (essai `DeliveredContentTest`). Aucun aperçu,
- * aucune requête réseau, aucun expéditeur nommé. [core] : `NativeCore::nativeClassifyDelivered`.
+ * aucune requête réseau, aucun expéditeur nommé. [core] : [DeliveredContent.sdkCore].
  */
 @Composable
 fun ColumnScope.DeliveredBody(
     delivered: Delivered,
-    core: (String, ByteArray) -> String,
+    core: DeliveredCore,
     gestures: DeliveredGestures,
     displayMax: Int = DeliveredContent.DISPLAY_MAX,
 ) {

@@ -2,10 +2,10 @@
 
 Le SDK Kotlin, `com.vorqalux.sdk`, est expérimental. Sa première version, la 0.1.0, est sur Maven Central
 depuis le 2026-12-31, et son API peut encore changer. Il envoie et reçoit un fichier sur la JVM
-d'un PC et, avec les bibliothèques natives de son AAR, dans un transfert simulé sur un téléphone ; il n'a
-jamais servi avec une caméra, et l'application VORQALUX ne l'emploie pas encore. Cette page montre comment en
-dépendre, le code qui marche aujourd'hui, ce qui manque encore, et ce qu'emploie en attendant l'application
-VORQALUX elle-même.
+d'un PC. Depuis le 2026-12-31, l'application VORQALUX construite depuis les sources l'emploie : le 2027-01-01, elle a
+reçu des fichiers par la caméra d'un téléphone et en a émis un par son écran, en une séance, sur un seul téléphone
+([détail](#essai-avec-une-caméra)). L'application publiée (0.3.5) ne l'emploie pas. Cette page montre
+comment en dépendre, le code qui marche aujourd'hui, ce qui manque encore, et ce qu'emploie l'application elle-même.
 
 [Vue d'ensemble](index.md) · [Rust](rust.md) · [C et C++](c-cpp.md) · Android · [Web](web.md) ·
 [Autres plateformes](other-platforms.md) · [Protocole](protocol.md) · [Référence](reference.md)
@@ -16,11 +16,12 @@ VORQALUX elle-même.
 |---|---|---|
 | SDK Kotlin `com.vorqalux.sdk` (`apps/android/sdk`) | Expérimental : `VorqaluxSender`, essayé sur la JVM d'un PC ; transfert simulé sur un téléphone | Expérimental : `VorqaluxReceiver`, essayé sur la JVM d'un PC ; transfert simulé sur un téléphone |
 | Application VORQALUX (version 0.3.5, sur Google Play depuis le 2026-12-23) | Pont JNI interne `libvq_ffi_tx.so`, classe `com.vorqalux.receiver.tx.TxNative` | Pont JNI interne `libvq_ffi.so`, classe `com.vorqalux.receiver.core.NativeCore` |
+| Application VORQALUX construite depuis les sources (2026-12-31) | `VorqaluxSender` ; essayé sur un téléphone le 2027-01-01, un fichier | `VorqaluxReceiver` ; essayé avec la caméra d'un téléphone le 2027-01-01. L'ancien pont reste pour le profil P0 |
 
 Le SDK appelle, par JNI, les mêmes bibliothèques que l'interface C, `vorqalux_rx` et
 `vorqalux_tx`, avec la même ABI 3.5 expérimentale et les mêmes codes d'erreur
-([c-cpp.md](c-cpp.md)). Les ponts propres à l'application sont liés à ses noms de paquets et
-partiront quand elle passera au SDK.
+([c-cpp.md](c-cpp.md)). Les ponts propres à l'application publiée sont liés à ses noms de paquets ;
+ses sources n'emploient plus celui d'émission.
 
 Depuis le 2026-12-20, une partie de cette liaison appartient à l'ABI de `vorqalux_rx` : le nom de
 la classe de réception `com.vorqalux.sdk.internal.RxNative` (donc les noms des symboles
@@ -392,11 +393,36 @@ Android 17, pages de 4 096 octets) : le 2026-12-30, puis le 2026-12-31 avec l'AA
 d'essai, normale puis réduite par R8, y a fait passer 100 000 octets de l'émetteur au récepteur dans un même processus,
 avec le bon SHA-256, puis a repris une réception fermée. Le 2026-12-31, l'application réduite a aussi repris une
 réception dont le processus avait été tué : les 273 symboles reçus plus de deux secondes avant l'arrêt étaient gardés.
-C'est une simulation : aucun écran filmé, aucune caméra.
+Cette petite application ne fait qu'une simulation : aucun écran filmé, aucune caméra.
+
+## Essai avec une caméra
+
+Le 2027-01-01, l'application VORQALUX construite depuis les sources, en version de débogage, a reçu et émis par ce SDK
+sur un Galaxy S24+ : une séance, un seul téléphone. Elle emploie le module `apps/android/sdk` du dépôt, pas l'AAR pris sur
+Maven Central. Le code est celui de la 0.1.0 : seuls des commentaires ont changé dans les fichiers Kotlin, et les
+quatre bibliothèques natives du SDK que contient l'application essayée sont, à l'octet, celles de l'AAR publié.
+
+En réception, le téléphone filmait l'écran d'un PC qui émettait depuis la page Essayer de vorqalux.com :
+
+- des fichiers de 1, 2, 24 et 30 Mio reçus, de SHA-256 relu identique ; ceux de 30 Mio l'ont été en plusieurs fois,
+  après une interruption ;
+- 24 Mio en 37 s, de l'accord au fichier vérifié (MESURE, une prise, un seul jeu d'appareils) ; c'est la seule des sept
+  réceptions finies sans état perdu : l'application en a annoncé de 1 à 91 dans les six autres, sans mesure comparable de
+  l'ancienne version ;
+- une réception reprise sans question après un processus tué, et une autre, commencée avec la version de
+  l'application qui n'employait pas encore le SDK, finie par celle qui l'emploie ;
+- un fichier déjà accepté, revu après l'offre d'un autre, repris sans question : c'est l'application qui appelle
+  `confirm`, le SDK l'offre et attend ;
+- un fichier déjà livré, puis émis de nouveau, redemandé : l'application avait supprimé sa session (`deleteSession`).
+
+En émission, l'écran du téléphone a montré un fichier de 1 Mio, reçu dans un navigateur sur un PC avec sa
+webcam, d'après l'opérateur : aucun journal de cette réception, SHA-256 non relevé, enregistrement du fichier non vérifié.
 
 ## Ce qui manque encore
 
-Aucun fichier n'a encore été reçu par une caméra avec ce SDK. x86_64 n'a été essayé ni sur un appareil ni sur un
+Avec une caméra, n'ont pas été essayés : un texte ou un lien, la rotation, le passage à l'arrière-plan, l'arrêt d'une émission
+en cours, le partage depuis une autre application, un fichier trop gros pour la place libre, deux émetteurs à la fois, une
+réception longue, et une application qui prend l'AAR sur Maven Central. x86_64 n'a été essayé ni sur un appareil ni sur un
 émulateur ; les pages de 16 Kio, un autre modèle de téléphone et une application construite avec un compilateur Kotlin 2.2 (les
 essais emploient la 2.4.21) n'ont pas été essayés non plus. Un projet Android neuf, hors du dépôt, compile les exemples
 de cette page contre l'AAR construit depuis le dépôt (2026-12-30) ; il n'a pas été lancé.

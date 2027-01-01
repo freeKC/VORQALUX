@@ -147,7 +147,7 @@ file is published and its SHA-256 read back from disk matches.
 
 ## Codes of the internal Android bridges
 
-The current Android app does not use the C table; its two JNI libraries keep their own codes
+The published Android app (0.3.5) does not use the C table; its two JNI libraries keep their own codes
 (JNI interface version 2), which the C table was built from. Exceptions start with a bracketed
 code such as `[INVALID_HANDLE]`, `[STORE_IN_USE]` or `[FINAL_HASH_MISMATCH]`. Per image, the
 reception bridge returns -1 to -10; -4, -7 and -9 mean an image was dropped and counted. The

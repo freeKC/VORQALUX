@@ -149,7 +149,7 @@ concorde.
 
 ## Codes des ponts Android internes
 
-L'application Android actuelle n'emploie pas la table C ; ses deux bibliothèques JNI gardent leurs
+L'application Android publiée (0.3.5) n'emploie pas la table C ; ses deux bibliothèques JNI gardent leurs
 propres codes (interface JNI version 2), dont la table C est partie. Les exceptions commencent par
 un code entre crochets, comme `[INVALID_HANDLE]`, `[STORE_IN_USE]` ou `[FINAL_HASH_MISMATCH]`. Par
 image, le pont de réception rend -1 à -10 ; -4, -7 et -9 signalent une image perdue et comptée. Le

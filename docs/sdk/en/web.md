@@ -213,8 +213,9 @@ https://vorqalux.com/try/#receive, and only there. It reads the camera through
 `getUserMedia`, decodes in a Worker and asks for consent before writing the file. It receives end
 to end in a headless Chrome with a fake camera (TEST). Under Node, on the development machine, a
 3840 × 2160 image costs 60 to 93 ms of computation; nothing is measured on a phone. Saving the
-received file was fixed on 2026-12-18; no file has been received in full with a real camera since. On
-2026-12-30, with the 1080p webcam of a PC filming the screen of a phone, it received at about 5 KiB/s
+received file was fixed on 2026-12-18; no full reception with a real camera has been checked since. On 2027-01-01 the
+operator reported one, of a 1 MiB file sent by the screen of a phone, in a browser on a PC with its webcam: no log, SHA-256 not
+recorded, saving of the file not checked. On 2026-12-30, with the 1080p webcam of a PC filming the screen of a phone, it received at about 5 KiB/s
 (MEASUREMENT, one take: 1,466 symbols of 256 bytes in the 74.5 s after the file was accepted, 18 % of a 2.1 MiB file in a minute and a half, stopped before
 the end); the version of that morning received at about 2 KiB/s. On the preview, a line says whether the
 reading is good, fair or poor; the preview of a camera facing the person is mirrored. The component needs Chrome or Edge 96, Firefox 114

@@ -76,20 +76,24 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
   application, at ABI 3.2 since its version 0.3.3. Built for Android (arm64 and x86_64) in the AAR
   of the Kotlin SDK since 2026-12-27; the arm64 libraries were loaded on a phone (Galaxy S24+) by the
   test application of that SDK, on 2026-12-30, then on 2026-12-31 with the published AAR, for a simulated
-  transfer without a camera; x86_64 not tried on a device. Published on its own since
+  transfer without a camera, and used with the camera on 2027-01-01 by the Android application built from the source
+  code (entry below); x86_64 not tried on a device. Published on its own since
   2026-12-28 as archives for Windows x64, Linux x86_64 and Intel Macs: GitHub release `capi-v3.3.0`
   at ABI 3.3, then `capi-v3.4.0` at ABI 3.4 on 2026-12-29 (entry below).
 - Rust crates: 0.4.0 since 2026-12-28, published on crates.io on 2026-12-29 (entry below).
   They were numbered 0.3.0 from 2026-12-13 to 2026-12-28, although functions were added and some
   values changed in between: to name a state of that period, use a tag or a commit, not this number.
 - Kotlin SDK: 0.1.0, its first version, published on Maven Central on 2026-12-31 as
-  `com.vorqalux:vorqalux-sdk` (entry below). The Android application does not use it yet.
+  `com.vorqalux:vorqalux-sdk` (entry below). The published Android application (0.3.5) does not use it; the
+  debug build of the repository does (entry below).
 - Full check suite `tools/ci.sh`: passes on Linux (1,053 tests passed, 0 failed, 2026-12-17;
   the steps that need a headless browser, the desktop application and the JVM test of the
   Kotlin SDK are not run there) and on Windows.
 - Web receiver (`web/receiver`): experimental prototype, online on vorqalux.com since 2026-12-28 (entry
-  below). Saving the received file was fixed on 2026-12-18; no file has been
-  received in full with a real camera since (tries with a PC webcam on 2026-12-30: about 2 KiB/s, then 5 KiB/s with the corrected version, stopped before the end). Small contents and the text or link screen were added on 2026-12-23, not tried on a device.
+  below). Saving the received file was fixed on 2026-12-18; no full reception with a
+  real camera has been checked since. Tries with a PC webcam on 2026-12-30: about 2 KiB/s, then 5 KiB/s with the corrected version,
+  stopped before the end. On 2027-01-01 the operator reported a full reception, of a 1 MiB file sent by the screen of a phone, in a browser on a PC with
+  its webcam: no log, SHA-256 not recorded, saving of the file not checked. Small contents and the text or link screen were added on 2026-12-23, not tried on a device.
 
 ### Decisions on 2026-12-20
 
@@ -111,6 +115,40 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
 
 ### Added
 
+- Android application, source code only (2026-12-31): it receives and sends through the public Kotlin SDK
+  `com.vorqalux.sdk`, no longer through its own JNI bridges. **The published version, 0.3.5, does not have this
+  change.** No setting, screen or question is added, and the emission settings are the same.
+  - `libvorqalux_rx.so` and `libvorqalux_tx.so` replace `libvq_ffi_tx.so`; `libvq_ffi.so` stays, for the older P0
+    profile and, in the debug build, for the replay bench and the trials with several cameras. The unsigned release
+    APK goes from 19,554,824 to 25,818,486 bytes (two architectures).
+  - The licence notices of the two libraries are in the APK, under `assets/licenses/`.
+  - The engine is also newer: 0.3.5 carries the one of 2026-12-23, the SDK libraries the one of 2026-12-30. In reception,
+    the diagnostic trace is written line by line, a saved session is resumed only within the size allowed for a file, and a
+    file name that becomes a name reserved by Windows once shortened is changed. In emission, the drawing code was
+    reorganised without a change to its computation (checked by reading, images not compared).
+  - The store is now closed even when the diagnostic trace ends with an error; it stayed locked before.
+  - A file already accepted resumes without a question, on the simple screen and on the technical one. The SDK resumes by
+    itself only the first content a reception sees; the application accepts the later ones, and takes away the question
+    still open for another file. A changed file, even under the same name, is asked.
+  - After an internal error of the engine in reception, the simple screen shows the problem and "Try again"; it stayed on
+    its last state.
+  - TEST: 363 JVM tests of the application, seven of them on the real libraries of a PC (SIMULATION, images passed in
+    memory). `tools/ci.sh` now runs them (`app_jvm`). NOT RUN on that date: a phone, a camera, a screen.
+  - Trial of 2027-01-01, debug build, one session on a single phone (Galaxy S24+). The SDK is the module of the repository,
+    with the code of 0.1.0 (only comments differ) and the same native libraries as the published AAR, byte for byte.
+    - Receiving through the camera, in front of the screen of a PC sending from the Try page of the site: files of 1, 2, 24 and
+      30 MiB, identical SHA-256 read back; those of 30 MiB in several goes, after an interruption. A new 24 MiB file took 37 s
+      from the consent to the verified file (MEASUREMENT, one take, one set of devices).
+    - A reception resumes without a question after its process was killed; a reception started with the build that did not use the
+      SDK is finished by the new one; a file already accepted resumes without a question; the question is asked again
+      for a file delivered, then sent again.
+    - The application reported lost states in six of the seven receptions that were finished (1 to 91), none for the new 24 MiB
+      file; there is no comparable measurement of the former build.
+    - Sending: a 1 MiB file, received in a browser on a PC with its webcam, according to the operator (no log of that reception,
+      SHA-256 not recorded, saving of the file not checked).
+    - Not confirmed by eye: the question left open for another file going away, and no question on the technical screen.
+    - NOT RUN: text and link, rotation, background, stopping an emission in progress, sharing from another application, a file too
+      large for the free space, two senders at once, a long reception, x86_64 on a device, any other phone.
 - Kotlin SDK 0.1.0 published on Maven Central on 2026-12-31: `com.vorqalux:vorqalux-sdk:0.1.0`. First version,
   experimental: its API may still change. An app needs `minSdk` 26 or later and `compileSdk` 34 or later. The AAR
   holds Kotlin 2.2 metadata and was tried with Kotlin 2.4.21 and AGP 9.5.3 only; by the compatibility rule of Kotlin, a
@@ -127,7 +165,8 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
     simulated transfer and the resume pass in debug and shrunk by R8; then, shrunk by R8, a reception whose process was
     killed resumes in another process with the 273 symbols received more than two seconds before the kill. Still a
     SIMULATION inside the application: no screen was filmed and no camera was used.
-  - NOT RUN: an optical transfer with this SDK; x86_64 on a device or an emulator; 16 KiB pages; another device; an app
+  - NOT RUN: an optical transfer with the AAR from Maven Central (with the module of the repository, same code: entry above,
+    2027-01-01); x86_64 on a device or an emulator; 16 KiB pages; another device; an app
     built with a Kotlin 2.2 compiler (the tests use 2.4.21); the variant shrunk by R8 of the project that downloads
     the SDK from Maven Central (it was built offline, against the prepared files).
 - C and JNI interface, ABI 3.5 (2026-12-30; in no archive of the C interface, published only in the AAR of the
@@ -188,8 +227,8 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
   `<vorqalux-receiver>` element (module interface 3) is served by vorqalux.com, on the Try page, section
   "Receive with this browser" (https://vorqalux.com/try/#receive), and nowhere else: no GitHub release, no
   npm package. Checks passed on the files put online: `tools/web_rx.mjs controle` and `corpus`, then
-  `tools/web_rx_page.mjs` (73 checks, headless Chrome, fake camera). Not run: a reception with a real camera
-  since saving the file was fixed on 2026-12-18.
+  `tools/web_rx_page.mjs` (73 checks, headless Chrome, fake camera). Not run on that date: a reception with a
+  real camera since saving the file was fixed on 2026-12-18.
 - Web receiver, distance: when the reading is poor, the line on the preview can now also say to move the camera and the
   screen slightly apart (screen covering at least 45 % of the picture, and a smeared picture). The thresholds are reasonable
   midpoints, not measurements, taken from one try with one webcam and one phone; the advice may be wrong for a computer screen, a moving hand

@@ -1,6 +1,8 @@
 package com.vorqalux.receiver.tx
 
 import com.vorqalux.receiver.start.PlainText
+import com.vorqalux.sdk.VorqaluxException
+import com.vorqalux.sdk.VqStatus
 
 /**
  * États de l'écran « Envoyer » et règles d'arrêt (fonctions pures, testées en JVM).
@@ -175,11 +177,11 @@ object TxFlow {
         if (frozen != null && now != frozen) stopAction(p, StopCause.CONFIG_CHANGED) else StopAction.IGNORE
 
     /**
-     * Échec de `nativeStart` : vrai si c'est un refus du contrôle préalable du cœur (réglages ou
-     * zone refusés, code `[INVALID_ARGUMENT]`), qui laisse la session préparée intacte : retour à
+     * Échec du démarrage : vrai si c'est un refus du contrôle préalable du cœur (réglages ou
+     * zone refusés, `E_INVALID_ARGUMENT`), qui laisse la session préparée intacte : retour à
      * « Fichier prêt » sans arrêt natif ; faux pour toute autre erreur (arrêt complet, bilan).
      */
-    fun startRefusalKeepsSession(message: String?): Boolean = message?.startsWith("[INVALID_ARGUMENT]") == true
+    fun startRefusalKeepsSession(e: Throwable): Boolean = e is VorqaluxException && e.code == VqStatus.E_INVALID_ARGUMENT
 
     /** Passage en mode multi-fenêtre (écran partagé, fenêtre libre) pendant l'écran d'émission : arrêt. */
     fun multiWindowAction(p: SendPhase, inMultiWindow: Boolean): StopAction =

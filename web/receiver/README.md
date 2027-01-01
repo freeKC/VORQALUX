@@ -15,8 +15,10 @@ ni archive sur GitHub, ni paquet npm publié. Contrôles passés sur le paquet m
 Reçu de bout en bout dans Chrome sans tête avec une fausse caméra (TEST, § 6). Aligné le 2026-12-23 sur Windows 0.3.2 et Android 0.3.5 (IND-I3-11) : petits
 contenus reçus sans attendre un chunk entier (ADR 0022), texte ou lien reçu montré comme tel
 (ADR 0019). L'essai physique du 2026-12-17 avait donné un fichier enregistré de
-0 octet ; l'enregistrement est corrigé depuis, et le nouvel essai est NOT RUN (§ 7, QUAL-WEB-03) :
-aucun fichier reçu avec une vraie caméra depuis. Les deux ajouts du 2026-12-23 n'ont
+0 octet ; l'enregistrement est corrigé depuis, et le nouvel essai sur un téléphone est NOT RUN (§ 7, QUAL-WEB-03).
+Aucune réception complète avec une vraie caméra n'a été contrôlée depuis. Le 2027-01-01, l'opérateur en a annoncé une, d'un
+fichier de 1 Mio émis par l'écran d'un téléphone, dans un navigateur sur un PC avec sa webcam : aucun journal, SHA-256 non relevé,
+enregistrement du fichier non vérifié. Les deux ajouts du 2026-12-23 n'ont
 jamais été essayés sur un appareil. Premier essai avec une vraie webcam le 2026-12-30, sur la version en
 ligne : fichier de 2,9 Mio reconnu, accepté, mais 2 % reçus après 40 s, environ 2 Kio/s ; causes et corrections au
 § 9. Second essai le même jour, version corrigée, webcam 1080p d'un PC filmant l'écran d'un téléphone : environ
@@ -632,7 +634,7 @@ développement seulement (`research/reports/WEB_reception_cout_wasm.md`) ; ce n'
 physique.
 
 **NOT RUN** : petits contenus, texte et lien avec une vraie caméra ; presse-papiers réel et ouverture d'un
-lien dans une fenêtre visible ; lecteur d'écran réel ; l'aperçu en miroir et la qualité de lecture avec une caméra réelle ; un fichier reçu en entier avec une caméra réelle ; tout téléphone ; Firefox, Safari, Chrome Android ;
+lien dans une fenêtre visible ; lecteur d'écran réel ; l'aperçu en miroir et la qualité de lecture avec une caméra réelle ; un fichier reçu en entier avec une caméra réelle, son SHA-256 relevé et le fichier enregistré contrôlé ; réception sur tout téléphone ; Firefox, Safari, Chrome Android ;
 `showSaveFilePicker` réel (le contrôle le simule) ; téléchargement et voie choisie sur un vrai
 téléphone ; page réellement gelée ou fermée pendant un enregistrement ; réglages figés de la caméra ;
 avertissement de faible résolution (la fausse caméra donne 1080 lignes) ; fichier de plus de

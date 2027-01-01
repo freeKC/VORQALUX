@@ -45,7 +45,7 @@ import java.util.concurrent.atomic.AtomicLong
 fun interface FastFrameSink {
     /**
      * Le tampon (DIRECT) n'est valide que pendant l'appel : l'image est fermée juste après le
-     * retour. Ne doit jamais attendre. Rend le code de `nativeFastSubmitFrame` (0 = acceptée).
+     * retour. Ne doit jamais attendre. Rend un code de `FastCodes` (0 = acceptée).
      */
     fun onFrame(yPlane: ByteBuffer, width: Int, height: Int, rowStride: Int, pixelStride: Int, timestampNs: Long, droppedBefore: Int): Int
 }

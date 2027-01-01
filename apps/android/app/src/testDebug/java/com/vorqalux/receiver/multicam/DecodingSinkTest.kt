@@ -8,7 +8,7 @@ import com.vorqalux.receiver.camera.multi.SensorFrameSink
 import com.vorqalux.receiver.camera.multi.StatsFrameSink
 import com.vorqalux.receiver.camera.multi.StreamFormat
 import com.vorqalux.receiver.camera.multi.StreamPlan
-import com.vorqalux.receiver.engine.FastEngine
+import com.vorqalux.receiver.engine.BridgeFastEngine
 import com.vorqalux.receiver.engine.NativeMultiSink
 import com.vorqalux.receiver.engine.PipelineShape
 import org.junit.Assert.assertEquals
@@ -46,7 +46,7 @@ class DecodingSinkTest {
         assertEquals(1L, ds.switchRefused.get(1))
         assertNull(ds.current)
         // Session attachée (handle fermé ici : le natif n'est pas chargé en JVM) : premier envoi daté.
-        val aim = NativeMultiSink(FastEngine(Files.createTempDirectory("visee").toFile()), plan, PipelineShape())
+        val aim = NativeMultiSink(BridgeFastEngine(Files.createTempDirectory("visee").toFile()), plan, PipelineShape())
         ds.attach(aim)
         now = 1_250L
         assertEquals(SensorFrameSink.REFUSED_BUSY, frame(ds, 2L)) // E_CLOSED : refus, pas d'acceptation locale
@@ -57,7 +57,7 @@ class DecodingSinkTest {
         assertTrue(ds.detach())
         assertEquals(SensorFrameSink.REFUSED_BUSY, frame(ds, 3L))
         assertEquals(2L, ds.switchRefused.get(1))
-        val measure = NativeMultiSink(FastEngine(Files.createTempDirectory("mesure").toFile()), plan, PipelineShape())
+        val measure = NativeMultiSink(BridgeFastEngine(Files.createTempDirectory("mesure").toFile()), plan, PipelineShape())
         ds.attach(measure)
         assertEquals(-1L, ds.firstSubmitMs.get()) // repère de la première image remis à zéro
         now = 2_000L

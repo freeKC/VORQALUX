@@ -1,9 +1,21 @@
 package com.vorqalux.receiver.core
 
+import com.vorqalux.sdk.VorqaluxException
+import com.vorqalux.sdk.VqStatus
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** Erreur native décodée : code stable entre crochets (ex. `FILE_TOO_LARGE`) et message. */
+/**
+ * Texte d'une erreur tel que le cœur l'a écrit (`[CODE] …`) : [VorqaluxException] y ajoute son code
+ * (« (code -12, E_IO) »), retiré ici pour que les messages montrés restent les mêmes.
+ */
+fun sdkText(t: Throwable): String? =
+    if (t is VorqaluxException) t.message?.removeSuffix(" (code ${t.code}, ${VqStatus.name(t.code)})") else t.message
+
+/**
+ * Erreur native décodée : code stable (ex. `FILE_TOO_LARGE`) et message. Le code vient de
+ * [VorqaluxException.code] pour le SDK, des crochets du message pour l'ancien pont (profil P0).
+ */
 data class NativeError(val code: String?, val message: String) {
     /** Libellé français destiné à l'utilisateur. */
     fun userText(): String {
@@ -26,12 +38,17 @@ data class NativeError(val code: String?, val message: String) {
     companion object {
         private val pattern = Regex("^\\[([A-Z_]+)]\\s*(.*)$", RegexOption.DOT_MATCHES_ALL)
 
-        /** Décode le message d'une exception levée par le pont JNI. */
+        /** Décode une exception du SDK ou de l'ancien pont JNI. */
         fun from(t: Throwable): NativeError {
-            val msg = t.message ?: t.javaClass.simpleName
+            val msg = sdkText(t) ?: t.javaClass.simpleName
             val m = pattern.find(msg.trim())
-            return if (m != null) NativeError(m.groupValues[1], m.groupValues[2]) else NativeError(null, msg)
+            val code = if (t is VorqaluxException) nameOf(t.code) else m?.groupValues?.get(1)
+            return NativeError(code, m?.groupValues?.get(2) ?: msg)
         }
+
+        /** Nom d'un code du SDK dans le vocabulaire de l'application, celui de l'ancien pont. */
+        private fun nameOf(code: Int): String =
+            if (code == VqStatus.E_UNKNOWN_SESSION) "UNKNOWN_MANIFEST" else VqStatus.name(code).removePrefix("E_")
     }
 }
 

@@ -1,8 +1,7 @@
 package com.vorqalux.receiver.tx
 
+import com.vorqalux.sdk.VorqaluxSender
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import kotlin.math.max
 
 /**
@@ -14,7 +13,7 @@ import kotlin.math.max
  * de la marge sûre de l'encoche et du retrait des coins arrondis, moins la barre d'application
  * (habillage) et une marge. La zone est calculée UNE fois au démarrage de l'émission ; la trame
  * qui y est émise (dimensions, origine, module, programme) est décidée par la règle partagée de la
- * façade, côté natif (`nativePreview`, `nativeStart`) : aucune règle de taille ici.
+ * façade, côté natif ([VorqaluxSender.preview], [VorqaluxSender.start]) : aucune règle de taille ici.
  *
  * Barre d'application : rail vertical sur le côté de l'encoche (ou de la barre de navigation à
  * trois boutons) en paysage, barre horizontale en haut en portrait. En paysage, la hauteur de
@@ -123,14 +122,12 @@ object TxZone {
         return Estimate(currentH, currentW, TxFrame.Insets(bottom = navThickness), rotatedCutout)
     }
 
-    /** Demande à la règle (JSON de la zone pour `nativePreview` et `nativeStart`). */
-    fun zoneJson(zone: TxFrame.Rect, refreshHz: Double, modeHz: Double?, label: String): JsonObject = buildJsonObject {
-        put("width", zone.width)
-        put("height", zone.height)
-        put("refresh_hz", refreshHz)
-        modeHz?.let { put("mode_hz", it) }
-        put("label", label)
-    }
+    /** Demande à la règle : zone donnée au SDK (prévisualisation et démarrage) ; [modeHz] nul : inconnu, 0 pour le SDK. */
+    fun surface(zone: TxFrame.Rect, refreshHz: Double, modeHz: Double?, label: String): VorqaluxSender.Surface =
+        VorqaluxSender.Surface(zone.width, zone.height, refreshHz).also {
+            it.modeHz = modeHz ?: 0.0
+            it.label = label
+        }
 
     /**
      * Rectangle de la trame dans la SURFACE d'après la réponse native (`frame_width`,

@@ -63,7 +63,6 @@ import com.vorqalux.receiver.core.FastDisplay
 import com.vorqalux.receiver.core.FastManifest
 import com.vorqalux.receiver.core.FastSnapshot
 import com.vorqalux.receiver.core.Format
-import com.vorqalux.receiver.core.NativeCore
 import com.vorqalux.receiver.start.PlainText
 import com.vorqalux.receiver.start.VqBrand
 import kotlinx.coroutines.delay
@@ -139,8 +138,8 @@ fun SimpleReceiveScreen(
         s?.manifest != null, s?.pendingManifest?.manifestId, ui.refused,
         awaitingConsent = ui.simple && s?.state == "AWAIT_CONFIRMATION",
     )
-    val manualQuestion = !ui.simple && ui.phase == FastPhase.CAPTURE && s?.state == "AWAIT_CONFIRMATION" &&
-        s.pendingManifest != null && s.finalFile == null
+    val manualQuestion = SimpleReceive.manualQuestion(s, ui.resumeFailed, ui.sessionLost)
+        ?.takeIf { !ui.simple && ui.phase == FastPhase.CAPTURE && s?.finalFile == null }
     val stage = SimpleReceive.stage(
         phase = ui.phase,
         permissionGranted = ui.permissionGranted,
@@ -151,10 +150,10 @@ fun SimpleReceiveScreen(
         startError = ui.error != null && !wantStart,
         nativeState = s?.state,
         announced = announced,
-        question = ui.question != null || manualQuestion,
+        question = ui.question != null || manualQuestion != null,
         cameraError = cam.phase == FastCameraPhase.ERROR,
         passed = ui.final?.passed,
-        acceptFailed = ui.acceptError != null,
+        acceptFailed = ui.acceptError != null || ui.sessionLost,
     )
     val retry = {
         fvm.clearMessages()
@@ -217,9 +216,8 @@ fun SimpleReceiveScreen(
             exiting = true
             fvm.closeSpaceQuestion(q.manifest.manifestId)
         })
-    } else if (manualQuestion) {
-        val m = s.pendingManifest
-        QuestionDialog(m, null, -1, { fvm.confirm(m.manifestId) }, { leave() })
+    } else if (manualQuestion != null) {
+        QuestionDialog(manualQuestion, null, -1, { fvm.confirm(manualQuestion.manifestId) }, { leave() })
     }
 }
 
@@ -477,7 +475,7 @@ private fun DonePage(
         if ((content == DoneContent.TEXT || content == DoneContent.LINK) && ff != null) {
             // Texte ou lien (ADR 0019) : montré d'abord ; le fichier reste enregistré comme
             // d'habitude (Téléchargements, ou « Enregistrer » sous Android 8 et 9 et en repli).
-            DeliveredBody(ui.delivered, NativeCore::nativeClassifyDelivered, gestures)
+            DeliveredBody(ui.delivered, DeliveredContent.sdkCore, gestures)
             if (downloads && dl !is DownloadState.Failed) {
                 val line = if (dl is DownloadState.Saved) {
                     PlainText.rxAlsoInDownloads(dl.name)

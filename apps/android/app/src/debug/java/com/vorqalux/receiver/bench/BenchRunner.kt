@@ -16,8 +16,8 @@ import com.vorqalux.receiver.core.FastFinal
 import com.vorqalux.receiver.core.NativeCore
 import com.vorqalux.receiver.core.Snapshot
 import com.vorqalux.receiver.core.jsonNumber
+import com.vorqalux.receiver.engine.BridgeFastEngine
 import com.vorqalux.receiver.engine.DeviceReading
-import com.vorqalux.receiver.engine.FastEngine
 import com.vorqalux.receiver.engine.MetricsSampler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -63,8 +63,8 @@ class BenchDirs(context: Context) {
 }
 
 /**
- * Rejeu d'un jeu `vqlab-capture-1` à travers la MÊME session native que l'application
- * ([FastEngine] → `nativeFastSubmitFrame`), sur un fil qui joue le rôle du fil des images
+ * Rejeu d'un jeu `vqlab-capture-1` à travers la session rapide de l'ANCIEN pont
+ * ([BridgeFastEngine] → `nativeFastSubmitFrame`, `libvq_ffi.so`), sur un fil qui joue le rôle du fil des images
  * (`vq-rejeu`, même priorité que `vq-ff1-image`), avec ou sans la caméra 4K en marche (ses images
  * sont alors fermées sans être soumises : on mesure le coût de la capture concurrente). Écrit la
  * trace native (`trace.jsonl`), la trace de mesure de l'application (`metriques.jsonl`) et le
@@ -73,6 +73,9 @@ class BenchDirs(context: Context) {
  * Les plans Y du jeu sont projetés en mémoire (`FileChannel.map`, tampons DIRECTS sans copie
  * côté Kotlin ; repli : lecture dans des tampons directs) et préchargés avant le départ : ils
  * comptent dans la RSS du processus (`jeu.octets_en_memoire` du rapport).
+ *
+ * Depuis que l'application reçoit par le SDK (`libvorqalux_rx.so`, MIG-10f), ce banc mesure une autre
+ * bibliothèque, qui peut venir d'une autre révision du moteur : ne pas en tirer un réglage de l'application sans le dire.
  */
 class BenchRunner(
     private val context: Context,
@@ -111,7 +114,7 @@ class BenchRunner(
         var replayInfo: JsonObject? = null
         var cameraInfo: JsonElement = JsonNull
         var measures: JsonObject? = null
-        val engine = FastEngine(File(outDir, "magasin"))
+        val engine = BridgeFastEngine(File(outDir, "magasin"))
         var sampler: MetricsSampler? = null
         try {
             outDir.mkdirs()
@@ -339,7 +342,7 @@ class BenchRunner(
         camera?.let { put("camera", it.statsJson()) }
     }
 
-    private fun replay(engine: FastEngine, sch: ReplaySchedule, buffers: List<ByteBuffer>, meta: CaptureMeta): JsonObject {
+    private fun replay(engine: BridgeFastEngine, sch: ReplaySchedule, buffers: List<ByteBuffer>, meta: CaptureMeta): JsonObject {
         Process.setThreadPriority(Process.THREAD_PRIORITY_DISPLAY)
         val w = meta.width
         val h = meta.height
@@ -398,7 +401,7 @@ class BenchRunner(
      * Essai réel : la caméra soumet ses images à la session ; arrêt au fichier vérifié (SHA-256
      * complet, `final_file` publié), à la durée maximale, ou si la caméra tombe en erreur.
      */
-    private fun liveRun(engine: FastEngine): JsonObject {
+    private fun liveRun(engine: BridgeFastEngine): JsonObject {
         val t0 = SystemClock.elapsedRealtime()
         val limitMs = args.seconds * 1000L
         var stop = "durée maximale atteinte"
@@ -438,7 +441,7 @@ class BenchRunner(
     }
 
     /** [sink] null : images fermées sans être soumises (coût de la capture seule). */
-    private fun startCamera(sink: FastEngine?): JsonElement {
+    private fun startCamera(sink: BridgeFastEngine?): JsonElement {
         val mgr = context.getSystemService(android.hardware.camera2.CameraManager::class.java)
         val id = mgr.cameraIdList.firstOrNull { cid ->
             mgr.getCameraCharacteristics(cid).get(android.hardware.camera2.CameraCharacteristics.LENS_FACING) ==

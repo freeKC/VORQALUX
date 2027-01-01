@@ -17,8 +17,8 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLongArray
 
 /**
- * Puits d'images NATIF de l'acquisition multicapteur : UNE session rapide FF1 ([engine], ouverte
- * par l'appelant) reçoit les images de toutes les sources par nativeFastSubmitFrameSource (ABI
+ * Puits d'images NATIF de l'acquisition multicapteur (outils de DÉBOGAGE, ancien pont
+ * [BridgeFastEngine]) : UNE session rapide FF1 ([engine], ouverte par l'appelant) reçoit les images de toutes les sources par nativeFastSubmitFrameSource (ABI
  * 2.1). La session et sa progression appartiennent à l'appelant : elles survivent à tous les
  * redémarrages et replis de la caméra.
  *
@@ -36,7 +36,7 @@ import java.util.concurrent.atomic.AtomicLongArray
  *   L'écart physique − image est TOUJOURS tracé ([PhysicalGap]), qu'il soit remis ou non.
  */
 class NativeMultiSink(
-    private val engine: FastEngine,
+    private val engine: BridgeFastEngine,
     private val plan: CapturePlan,
     private val shape: PipelineShape,
     private val onEvent: (String) -> Unit = {},

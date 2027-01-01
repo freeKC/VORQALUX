@@ -1,6 +1,9 @@
 package com.vorqalux.receiver.ui
 
 import com.vorqalux.receiver.core.FastManifest
+import com.vorqalux.receiver.core.FastSnapshot
+import com.vorqalux.sdk.VorqaluxException
+import com.vorqalux.sdk.VqStatus
 
 /**
  * Règles du parcours simple « Recevoir » (fonctions pures, testées en JVM : SimpleFlowTest,
@@ -67,8 +70,19 @@ object ReceiveConsent {
 /** Question posée avant d'accepter un fichier annoncé, dans le parcours simple. */
 data class AcceptQuestion(val manifest: FastManifest, val decision: ReceiveConsent.Decision, val freeBytes: Long)
 
-/** Ce qu'il faut faire après un instantané, selon [ConsentGate.onAnnounced]. */
+/** Ce qu'il faut faire après un instantané, selon [ConsentGate.onSnapshot]. */
 sealed interface ConsentAction {
+    /**
+     * Question à montrer après cette action, [shown] étant celle affichée. Un contenu confirmé est reçu tout de
+     * suite : aucune question ne reste, même celle d'un AUTRE fichier (ses boutons agiraient sur la réception).
+     */
+    fun questionAfter(shown: AcceptQuestion?): AcceptQuestion? = when (this) {
+        None -> shown
+        is Withdraw -> shown?.takeIf { it.manifest.manifestId != manifestId }
+        is Ask -> question
+        is Confirm -> null
+    }
+
     /** Rien à changer. */
     data object None : ConsentAction
 
@@ -94,7 +108,7 @@ sealed interface ConsentAction {
  *
  * - Fichiers refusés : gardés jusqu'à la fermeture de l'écran (« Réessayer » et les réouvertures
  *   de session les gardent) ; un fichier refusé revu n'est plus proposé. La session native rapide
- *   n'a pas de refus (seulement `nativeFastConfirm`) : le fichier refusé reste « en attente »
+ *   n'a pas de refus (seulement l'accord, `VorqaluxReceiver.confirm`) : le fichier refusé reste « en attente »
  *   dans le cœur, qui n'écrit rien sur le disque et ne garde que le tampon borné d'avant
  *   confirmation (vidé par âge) ; un autre fichier annoncé le remplace.
  * - Une seule question à la fois, gardée tant que son fichier a été vu depuis moins de
@@ -104,6 +118,9 @@ sealed interface ConsentAction {
  * - Fichier accepté : retenu pour la session ; s'il attend de nouveau (la confirmation a échoué
  *   parce qu'un autre fichier attendait à cet instant), il est confirmé sans nouvelle question,
  *   au plus une fois par [RECONFIRM_MS].
+ * - Fichier déjà accepté lors d'une session précédente (`resumable`) : confirmé dès qu'il attend, sans
+ *   attendre la réponse à la question d'un autre. Le cœur ne reprend seul que le premier contenu vu ;
+ *   l'application le fait pour les suivants, sur l'écran simple comme sur l'écran technique.
  *
  * Fil : appelé par le sondage et par l'interface, d'où les méthodes synchronisées.
  */
@@ -118,6 +135,9 @@ class ConsentGate {
     private var askedId: String? = null
     private var askedSeenMs = 0L
 
+    /** Écran technique : contenus dont la reprise d'office a été tentée pendant cette session native. */
+    private val resumeTried = HashSet<String>()
+
     /** Nouvelle ouverture de l'écran : refus oubliés. */
     @Synchronized
     fun newScreen() {
@@ -131,6 +151,7 @@ class ConsentGate {
         accepted = null
         confirmedAtMs = Long.MIN_VALUE / 2
         askedId = null
+        resumeTried.clear()
     }
 
     @Synchronized
@@ -167,7 +188,22 @@ class ConsentGate {
     }
 
     /**
-     * Instantané à [nowMs] : fichier en attente d'accord [pending] (null : rien n'attend, voir
+     * Instantané [snap] à [nowMs], session de l'écran simple ([simple]) ou de l'écran technique, dont l'accord
+     * est donné dans sa propre boîte ([SimpleReceive.manualQuestion]) : seule la reprise d'un contenu déjà
+     * accepté y est faite ici, une fois par contenu (un échec rend la boîte et l'erreur).
+     */
+    @Synchronized
+    fun onSnapshot(snap: FastSnapshot, simple: Boolean, shown: AcceptQuestion?, nowMs: Long, freeBytes: () -> Long): ConsentAction {
+        // Un autre fichier vient de finir et n'est pas encore publié : la reprise fermerait sa session.
+        val finishing = snap.manifest != null && snap.backgroundError == null
+        val pending = SimpleReceive.consentCandidate(snap.state, snap.pendingManifest, snap.finalFile != null)
+            ?.takeUnless { it.resumable && finishing }
+        if (simple) return onAnnounced(pending, shown, nowMs, freeBytes)
+        return if (pending?.resumable == true && resumeTried.add(pending.manifestId)) ConsentAction.Confirm(pending.manifestId) else ConsentAction.None
+    }
+
+    /**
+     * Écran simple, instantané à [nowMs] : fichier en attente d'accord [pending] (null : rien n'attend, voir
      * [SimpleReceive.consentCandidate]), question affichée [shown] ; [freeBytes] n'est lu que
      * s'il faut poser la question.
      */
@@ -181,6 +217,13 @@ class ConsentGate {
             if (nowMs - confirmedAtMs < RECONFIRM_MS) return ConsentAction.None
             confirmedAtMs = nowMs
             return ConsentAction.Confirm(pid)
+        }
+        // Déjà accepté avant cette session : repris tout de suite, même pendant la question d'un autre fichier ;
+        // pas dans la seconde qui suit un accord, dont l'effet n'est pas encore dans l'instantané.
+        if (pending != null && pending.resumable && pid !in refused) {
+            if (nowMs - confirmedAtMs < RECONFIRM_MS) return ConsentAction.None
+            askedId = null
+            return decide(pending, nowMs, freeBytes) ?: ConsentAction.None
         }
         val current = askedId
         if (current != null) {
@@ -234,6 +277,13 @@ object FastLifecycle {
      */
     fun pauseResumeAllowed(engineOpen: Boolean, phase: FastPhase): Boolean =
         engineOpen && (phase == FastPhase.OPENING || phase == FastPhase.CAPTURE)
+
+    /**
+     * Vrai si [e], levée par la lecture de l'instantané, dit que le moteur s'est arrêté sur une erreur interne :
+     * le SDK ferme alors le récepteur, et l'instantané affiché ne changerait plus.
+     */
+    fun sessionLost(e: Throwable): Boolean =
+        e is VorqaluxException && (e.code == VqStatus.E_CLOSED || e.code == VqStatus.E_INTERNAL)
 
     enum class CameraAction { NONE, START, STOP, RESTART }
 
@@ -305,7 +355,7 @@ object SimpleReceive {
      * [nativeState] : état de l'instantané ; [announced] : un fichier est annoncé (manifeste
      * accepté ou en attente) ; [question] : une question attend l'utilisateur ; [cameraError] :
      * caméra en erreur ; [passed] : vérification finale réussie (null : pas de bilan) ;
-     * [acceptFailed] : la confirmation du fichier accepté a échoué.
+     * [acceptFailed] : la confirmation du fichier accepté a échoué, ou la session est perdue.
      */
     fun stage(
         phase: FastPhase,
@@ -359,6 +409,16 @@ object SimpleReceive {
      */
     fun consentCandidate(state: String?, pending: FastManifest?, finalFilePresent: Boolean): FastManifest? =
         pending?.takeIf { state == "AWAIT_CONFIRMATION" && !finalFilePresent }
+
+    /**
+     * Fichier de la boîte d'accord de l'écran technique : celui qui attend. Un contenu déjà accepté n'est pas
+     * demandé, l'application le reprend elle-même ([ConsentGate.onSnapshot]) ; il l'est si sa reprise a échoué
+     * ([resumeFailed]). Rien si la session est perdue ([sessionLost]) : l'accord n'aurait aucun effet.
+     */
+    fun manualQuestion(snap: FastSnapshot?, resumeFailed: Set<String>, sessionLost: Boolean): FastManifest? =
+        snap?.pendingManifest?.takeIf {
+            snap.state == "AWAIT_CONFIRMATION" && !sessionLost && (!it.resumable || it.manifestId in resumeFailed)
+        }
 
     /**
      * Place à comparer à la règle du cœur : la plus petite de la place libre du moment

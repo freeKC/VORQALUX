@@ -21,7 +21,6 @@ import com.vorqalux.receiver.camera.FrameWatchdog
 import com.vorqalux.receiver.core.FastConfig
 import com.vorqalux.receiver.core.FastFinal
 import com.vorqalux.receiver.core.FastSnapshot
-import com.vorqalux.receiver.core.NativeCore
 import com.vorqalux.receiver.core.NativeError
 import com.vorqalux.receiver.core.StoredSession
 import com.vorqalux.receiver.engine.AppStorage
@@ -33,6 +32,8 @@ import com.vorqalux.receiver.engine.FastEngine
 import com.vorqalux.receiver.engine.MetricsSampler
 import com.vorqalux.receiver.engine.NativeCloser
 import com.vorqalux.receiver.engine.SafExport
+import com.vorqalux.sdk.VorqaluxException
+import com.vorqalux.sdk.VqStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -167,6 +168,10 @@ data class FastUiState(
     val question: AcceptQuestion? = null,
     /** Parcours simple : la confirmation du fichier accepté a échoué (détail technique). */
     val acceptError: String? = null,
+    /** Moteur arrêté par une erreur interne ([error]) : l'instantané affiché ne changera plus. */
+    val sessionLost: Boolean = false,
+    /** Contenus dont la confirmation a échoué pendant cette session ([SimpleReceive.manualQuestion]). */
+    val resumeFailed: Set<String> = emptySet(),
     /** Parcours simple : fichiers refusés pendant cette ouverture de l'écran (identifiants). */
     val refused: Set<String> = emptySet(),
     /**
@@ -174,7 +179,16 @@ data class FastUiState(
      * montrés comme tels ; [Delivered.File] sinon (écran de fin habituel).
      */
     val delivered: Delivered = Delivered.File,
-)
+) {
+    /**
+     * Après un instantané illisible : si la session est perdue ([FastLifecycle.sessionLost]), écran de problème
+     * avec « Réessayer » (qui la ferme et la rouvre) au lieu du dernier instantané, figé ; sinon rien ne change.
+     */
+    fun afterSnapshotFailure(e: Throwable): FastUiState {
+        if (phase != FastPhase.CAPTURE || sessionLost || !FastLifecycle.sessionLost(e)) return this
+        return copy(question = null, error = NativeError.from(e).userText(), sessionLost = true)
+    }
+}
 
 /**
  * Coordination du mode rapide FF1 : session native ([FastEngine]), caméra 4K ([FastCamera]),
@@ -329,13 +343,16 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
             it.copy(
                 phase = FastPhase.OPENING, cameraId = cameraId, userPaused = false, error = null, info = null,
                 busy = "Ouverture de la session rapide…", final = null, export = ExportState.Idle, download = DownloadState.Idle,
-                simple = simple, active = s, question = null, acceptError = null, delivered = Delivered.File,
+                simple = simple, active = s, question = null, acceptError = null, sessionLost = false,
+                resumeFailed = emptySet(), delivered = Delivered.File,
             )
         }
         viewModelScope.launch(ctl) {
             try {
                 // Fermeture précédente encore en cours (fil de fond) : le magasin serait pris.
-                if (!NativeCloser.awaitIdle(CLOSE_WAIT_MS)) error("[STORE_IN_USE] fermeture de la session précédente encore en cours")
+                if (!NativeCloser.awaitIdle(CLOSE_WAIT_MS)) {
+                    throw VorqaluxException(VqStatus.E_STORE_IN_USE, "fermeture de la session précédente encore en cours")
+                }
                 // Copies vérifiées dont la session n'a pas pu être supprimée (processus arrêté).
                 purgeSaved()
                 val free = storage.freeBytes()
@@ -345,7 +362,7 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
                     accept = FastConfig.ACCEPT_MANUAL,
                     diskBudgetBytes = if (free >= 0) free else null,
                 )
-                engine.open(cfg.toJson())
+                engine.open(cfg)
                 val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(Date())
                 var traceName: String? = null
                 if (s.nativeTrace) {
@@ -394,13 +411,20 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
                 engine.confirm(manifestId)
                 _ui.update { it.copy(error = null) }
             } catch (e: Throwable) {
+                val code = (e as? VorqaluxException)?.code
+                if (code == VqStatus.E_INVALID_STATE && _ui.value.phase != FastPhase.CAPTURE) {
+                    // Accord donné à l'instant où un autre fichier finissait : le SDK le refuse une fois la
+                    // réception finalisée. Rien à montrer sur l'écran de fin.
+                    Log.i(TAG, "accord après la fin de la réception : sans effet")
+                    return@launch
+                }
                 setError(e)
+                _ui.update { it.copy(resumeFailed = it.resumeFailed + manifestId) }
                 // Parcours simple : l'échec doit se voir (étape « problème », « Réessayer »), sauf
-                // si un autre fichier attendait à cet instant (deux émetteurs, UNKNOWN_MANIFEST) :
+                // si un autre fichier attendait à cet instant (deux émetteurs, E_UNKNOWN_SESSION) :
                 // la confirmation est alors refaite quand ce fichier attend de nouveau.
-                val err = NativeError.from(e)
-                val transient = err.code == "UNKNOWN_MANIFEST" && _snapshot.value?.pendingManifest?.manifestId != manifestId
-                if (_ui.value.simple && !transient) _ui.update { it.copy(acceptError = err.userText()) }
+                val transient = code == VqStatus.E_UNKNOWN_SESSION && _snapshot.value?.pendingManifest?.manifestId != manifestId
+                if (_ui.value.simple && !transient) _ui.update { it.copy(acceptError = NativeError.from(e).userText()) }
             }
         }
     }
@@ -423,26 +447,20 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Parcours simple : fichier annoncé ([FastSnapshot.pendingManifest]) : « Recevoir ce
+     * Fichier annoncé ([FastSnapshot.pendingManifest]). Parcours simple : « Recevoir ce
      * fichier ? », message de place, reprise sans question d'un fichier déjà accepté, ou rien
-     * pour un fichier refusé ([ConsentGate]). Rien après la publication d'un fichier (l'émetteur
-     * peut passer au suivant) ni hors capture.
+     * pour un fichier refusé. Écran technique : cette reprise seulement ([ConsentGate]). Rien
+     * après la publication d'un fichier (l'émetteur peut passer au suivant) ni hors capture.
      */
     private fun askConsent(snap: FastSnapshot) {
         val u = _ui.value
-        if (!u.simple || u.phase != FastPhase.CAPTURE) return
-        val m = SimpleReceive.consentCandidate(snap.state, snap.pendingManifest, snap.finalFile != null)
-        when (val a = consent.onAnnounced(m, u.question, nowMs()) { SimpleReceive.spaceForConsent(storage.freeBytes(), sessionBudget) }) {
-            ConsentAction.None -> Unit
-            // Question devenue sans objet (fichier plus annoncé depuis quelques secondes) : elle
-            // est retirée, pour ne pas confirmer à tort ; jamais une question posée entre-temps.
-            is ConsentAction.Withdraw -> _ui.update { if (it.question?.manifest?.manifestId == a.manifestId) it.copy(question = null) else it }
-            is ConsentAction.Ask -> _ui.update { it.copy(question = a.question) }
-            is ConsentAction.Confirm -> {
-                Log.i(TAG, "parcours simple : fichier déjà accepté, confirmation sans question")
-                _ui.update { if (it.question?.manifest?.manifestId == a.manifestId) it.copy(question = null) else it }
-                confirm(a.manifestId)
-            }
+        if (u.phase != FastPhase.CAPTURE) return
+        val a = consent.onSnapshot(snap, u.simple, u.question, nowMs()) { SimpleReceive.spaceForConsent(storage.freeBytes(), sessionBudget) }
+        if (a == ConsentAction.None) return
+        _ui.update { it.copy(question = a.questionAfter(it.question)) }
+        if (a is ConsentAction.Confirm) {
+            Log.i(TAG, "fichier déjà accepté, confirmation sans question")
+            confirm(a.manifestId)
         }
     }
 
@@ -505,7 +523,7 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
             purgeSaved()
             _snapshot.value = null
             _meter.value = null
-            _ui.update { it.copy(phase = FastPhase.SETUP, busy = null, userPaused = false, active = null, question = null, acceptError = null) }
+            _ui.update { it.copy(phase = FastPhase.SETUP, busy = null, userPaused = false, active = null, question = null, acceptError = null, sessionLost = false) }
             refreshSessions()
         }
     }
@@ -515,8 +533,7 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
         sampler?.stop()
         sampler = null
         try {
-            engine.stopTrace()
-            engine.close()
+            engine.stopTraceAndClose()
         } catch (e: Throwable) {
             setError(e)
         }
@@ -530,6 +547,8 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
                     engine.snapshot()
                 } catch (e: Throwable) {
                     Log.w(TAG, "instantané illisible", e)
+                    // Pas pendant une fermeture voulue : le sondage est annulé avant.
+                    if (isActive) _ui.update { it.afterSnapshotFailure(e) }
                     null
                 }
                 // Sondage arrêté pendant la lecture (« Annuler ») : instantané ignoré.
@@ -600,7 +619,7 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Sens du fichier reçu (ADR 0019), rendu par le cœur (`nativeClassifyDelivered`) sur le début
+     * Sens du fichier reçu (ADR 0019), rendu par le cœur ([DeliveredContent.sdkCore]) sur le début
      * du fichier final du stockage privé, lu ici avant toute copie et avant toute suppression de
      * la session : même chemin sous Android 8 et 9 (le texte ou le lien s'affiche avant
      * « Enregistrer ») que sous Android 10 et plus. Seulement pour un fichier vérifié (SHA-256
@@ -608,7 +627,7 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
      */
     private fun classifyDelivered(fin: FastFinal?): Delivered {
         val ff = fin?.finalFile
-        val d = DeliveredContent.forFinal(fin?.passed == true, ff?.safeName, ff?.path?.let(::File), NativeCore::nativeClassifyDelivered)
+        val d = DeliveredContent.forFinal(fin?.passed == true, ff?.safeName, ff?.path?.let(::File), DeliveredContent.sdkCore)
         Log.i(TAG, "contenu livré : ${d.javaClass.simpleName}")
         return d
     }

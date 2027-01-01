@@ -9,6 +9,10 @@ import android.os.Process
 import android.view.Choreographer
 import android.view.SurfaceHolder
 import androidx.core.graphics.createBitmap
+import com.vorqalux.sdk.VorqaluxException
+import com.vorqalux.sdk.VorqaluxSender
+import com.vorqalux.sdk.VorqaluxSender.StageOutcome
+import com.vorqalux.sdk.VorqaluxSender.VsyncAction
 import java.nio.ByteBuffer
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -27,13 +31,16 @@ import java.util.concurrent.TimeUnit
  *
  * Deux fils :
  * - présentation (`vq-tx-present`, priorité URGENT_DISPLAY) : rappels `Choreographer` sur son
- *   `Looper` ; à chaque synchronisation verticale, `nativeOnVsync(instant)` dit s'il faut montrer
+ *   `Looper` ; à chaque synchronisation verticale, [VorqaluxSender.onVsync] dit s'il faut montrer
  *   l'image en attente ; jamais de copie lourde ni d'attente sur ce fil ;
- * - travail (`vq-tx-stage`) : `nativeStage` écrit l'état suivant dans un tampon direct, copie dans
- *   l'image d'affichage libre (`copyPixelsFromBuffer`), puis `nativeCommit` la rend montrable.
+ * - travail (`vq-tx-stage`) : [VorqaluxSender.stage] écrit l'état suivant dans un tampon direct, copie dans
+ *   l'image d'affichage libre (`copyPixelsFromBuffer`), puis [VorqaluxSender.commit] la rend montrable.
+ *
+ * Le SDK lève une [VorqaluxException] sur erreur : elle est interceptée à chacun de ces trois appels et
+ * devient un arrêt motivé ([Listener.onEnded]), jamais un arrêt du processus.
  *
  * Arrêt : [stop] (tout fil) lève un drapeau lu à chaque rappel et fait dessiner une image noire en
- * tête de file ; l'appelant demande aussi `nativeStop` (immédiat) et couvre l'écran d'une vue
+ * tête de file ; l'appelant demande aussi [VorqaluxSender.halt] (immédiat) et couvre l'écran d'une vue
  * sombre ; [release] attend la fin des deux fils (hors du fil principal).
  *
  * NOT RUN sur appareil : ce chemin est compilé, jamais exécuté dans le lot.
@@ -78,7 +85,7 @@ class TxPresenter(private val holder: SurfaceHolder, private val listener: Liste
     private var mode = Mode.IDLE
     private val times = ArrayList<Long>()
     private var calibrateTarget = 0
-    private var handle = 0L
+    private var sender: VorqaluxSender? = null
     private var rect: TxFrame.Rect? = null
     private var bitmaps: Array<Bitmap>? = null
     private var front = -1
@@ -115,12 +122,12 @@ class TxPresenter(private val holder: SurfaceHolder, private val listener: Liste
     }
 
     /**
-     * Démarre l'émission de la poignée [handle] dans le rectangle [frame] de la surface (trame de
+     * Démarre l'émission de [sender] dans le rectangle [frame] de la surface (trame de
      * la règle partagée à son origine dans la zone, dimensions de la réponse native) à la cadence mesurée
      * [hz] : images allouées et premier état préparé sur le fil de travail (attente bornée à 60 s),
      * puis présentation.
      */
-    fun emit(handle: Long, frame: TxFrame.Rect, hz: Double) {
+    fun emit(sender: VorqaluxSender, frame: TxFrame.Rect, hz: Double) {
         worker.post {
             if (stopped) return@post
             val bms: Array<Bitmap> = try {
@@ -134,25 +141,26 @@ class TxPresenter(private val holder: SurfaceHolder, private val listener: Liste
                 return@post
             }
             present.post {
-                this.handle = handle
+                this.sender = sender
                 this.rect = frame
                 this.bitmaps = bms
                 this.periodNs = (1e9 / hz).toLong()
                 nextSlot = 0
             }
             // Amorçage : premier état dans l'emplacement 0 (le fil de présentation ne le montre
-            // qu'après nativeCommit).
-            when (val r = fill(handle, bms[0], 60_000L, retry = false)) {
-                TxNative.STAGE_STAGED -> present.post {
+            // qu'après commit).
+            when (val r = fill(sender, bms[0], 60_000, retry = false)) {
+                StageOutcome.STAGED -> present.post {
                     if (!stopped) {
                         mode = Mode.EMIT
                         listener.onEmitStarted()
                     }
                 }
-                TxNative.STAGE_STOPPED -> Unit
-                TxNative.STAGE_NOT_READY -> signalEnd(StopCause.ERROR, "aucun état prêt en 60 s")
-                TxNative.STAGE_ENDED -> signalEnd(StopCause.ERROR, "production finie avant le premier état")
-                else -> signalEnd(StopCause.ERROR, "amorçage : code $r")
+                // null : erreur déjà signalée par fill.
+                StageOutcome.STOPPED, null -> Unit
+                StageOutcome.NOT_READY -> signalEnd(StopCause.ERROR, "aucun état prêt en 60 s")
+                StageOutcome.ENDED -> signalEnd(StopCause.ERROR, "production finie avant le premier état")
+                else -> signalEnd(StopCause.ERROR, "amorçage : issue $r")
             }
         }
     }
@@ -212,41 +220,50 @@ class TxPresenter(private val holder: SurfaceHolder, private val listener: Liste
     /**
      * Fil de travail : écrit l'état suivant dans [bm] et le rend montrable. [retry] : en régime,
      * réessaie par tranches de 20 ms tant qu'aucun état n'est prêt (arrêt relu entre elles) ;
-     * sinon un seul appel borné par [timeoutMs] (amorçage). Rend [TxNative.STAGE_STAGED] si l'état
-     * est validé, sinon le code qui a arrêté (STOPPED, ENDED, NOT_READY, BUSY ou négatif).
+     * sinon un seul appel borné par [timeoutMs] (amorçage). Rend [StageOutcome.STAGED] si l'état
+     * est validé, sinon l'issue qui a arrêté (STOPPED, ENDED, NOT_READY, BUSY), ou null après une
+     * erreur, déjà signalée.
      */
-    private fun fill(handle: Long, bm: Bitmap, timeoutMs: Long, retry: Boolean): Int {
-        val buf = staging ?: return TxNative.STAGE_STOPPED
+    private fun fill(sender: VorqaluxSender, bm: Bitmap, timeoutMs: Int, retry: Boolean): StageOutcome? {
+        val buf = staging ?: return StageOutcome.STOPPED
         var timeout = timeoutMs
         while (!stopped) {
             buf.rewind()
             val t0 = System.nanoTime()
-            when (val r = TxNative.nativeStage(handle, buf, TxNative.PIXEL_RGBA8888, timeout)) {
-                TxNative.STAGE_STAGED -> {
-                    if (stopped) return TxNative.STAGE_STOPPED
+            val r = try {
+                sender.stage(buf, VorqaluxSender.BufferFormat.RGBA8, timeout)
+            } catch (e: VorqaluxException) {
+                return fail("stage", e)
+            }
+            when (r) {
+                StageOutcome.STAGED -> {
+                    if (stopped) return StageOutcome.STOPPED
                     buf.rewind()
                     bm.copyPixelsFromBuffer(buf)
                     bm.prepareToDraw()
                     fillsDone++
                     fillMsMax = maxOf(fillMsMax, (System.nanoTime() - t0) / 1e6)
-                    return when (val c = TxNative.nativeCommit(handle)) {
-                        1 -> TxNative.STAGE_STAGED
-                        0 -> TxNative.STAGE_STOPPED
-                        else -> {
-                            signalEnd(StopCause.ERROR, "nativeCommit : code $c")
-                            c
-                        }
+                    return try {
+                        if (sender.commit()) StageOutcome.STAGED else StageOutcome.STOPPED
+                    } catch (e: VorqaluxException) {
+                        fail("commit", e)
                     }
                 }
-                TxNative.STAGE_NOT_READY -> if (retry) timeout = 20L else return r
-                TxNative.STAGE_ENDED, TxNative.STAGE_STOPPED, TxNative.STAGE_BUSY -> return r
+                StageOutcome.NOT_READY -> if (retry) timeout = 20 else return r
+                StageOutcome.ENDED, StageOutcome.STOPPED, StageOutcome.BUSY -> return r
                 else -> {
-                    signalEnd(StopCause.ERROR, "nativeStage : code $r")
-                    return r
+                    signalEnd(StopCause.ERROR, "stage : issue $r")
+                    return null
                 }
             }
         }
-        return TxNative.STAGE_STOPPED
+        return StageOutcome.STOPPED
+    }
+
+    /** Erreur du SDK pendant l'appel [call] : arrêt motivé. */
+    private fun fail(call: String, e: VorqaluxException): StageOutcome? {
+        signalEnd(StopCause.ERROR, "$call : code ${e.code}")
+        return null
     }
 
     private fun onFrame(t: Long) {
@@ -275,28 +292,35 @@ class TxPresenter(private val holder: SurfaceHolder, private val listener: Liste
     /** Un rafraîchissement d'émission ; faux si la boucle s'arrête. */
     private fun emitFrame(t: Long): Boolean {
         val bms = bitmaps ?: return false
-        when (val v = TxNative.nativeOnVsync(handle, t)) {
-            TxNative.VSYNC_SHOW -> {
+        val s = sender ?: return false
+        val v = try {
+            s.onVsync(t)
+        } catch (e: VorqaluxException) {
+            draw(null)
+            fail("onVsync", e)
+            return false
+        }
+        when (v) {
+            VsyncAction.SHOW -> {
                 front = nextSlot
                 nextSlot = 1 - front
                 // L'ancienne image affichée est libre dès que celle-ci est soumise.
                 val slot = nextSlot
-                val h = handle
-                worker.post { if (!stopped) fill(h, bms[slot], 0L, retry = true) }
+                worker.post { if (!stopped) fill(s, bms[slot], 0, retry = true) }
             }
-            TxNative.VSYNC_KEEP, TxNative.VSYNC_UNDERFLOW, TxNative.VSYNC_NOT_STARTED -> Unit
-            TxNative.VSYNC_FINISHED -> {
+            VsyncAction.KEEP, VsyncAction.UNDERFLOW, VsyncAction.NOT_STARTED -> Unit
+            VsyncAction.FINISHED -> {
                 draw(null)
                 signalEnd(StopCause.END, null)
                 return false
             }
-            TxNative.VSYNC_STOPPED -> {
+            VsyncAction.STOPPED -> {
                 draw(null)
                 return false
             }
             else -> {
                 draw(null)
-                signalEnd(StopCause.ERROR, "nativeOnVsync : code $v")
+                signalEnd(StopCause.ERROR, "onVsync : décision $v")
                 return false
             }
         }

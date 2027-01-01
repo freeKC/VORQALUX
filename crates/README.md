@@ -65,7 +65,7 @@ dépendre directement (règle DEP-4) ; les règles DEP-1 à DEP-4 sont contrôl�
 |---|---|---|
 | [`capi`](capi) | interface C : `include/vorqalux.h`, bibliothèques `rx` et `tx`, `common`, exemples C, contrôles de l'en-tête | expérimentale, ABI 3.4, publiée en archives (`capi-v3.4.0`) ; dans l'application iPhone depuis sa version 0.3.3, en 3.2 ([README](capi/README.md)) |
 | [`ffi`](ffi) | `libvq_ffi.so`, pont JNI de réception de l'application Android | interne à l'application, pas une interface publique ([README](ffi/README.md)) |
-| [`ffi-tx`](ffi-tx) | `libvq_ffi_tx.so`, liaison JNI d'émission | expérimentale |
+| [`ffi-tx`](ffi-tx) | `libvq_ffi_tx.so`, liaison JNI d'émission de l'application Android jusqu'à la 0.3.5 | expérimentale |
 | [`web-tx`](web-tx) | module WebAssembly de `<vorqalux-sender>` | expérimental ; hors du workspace, construit par `tools/build-web.sh` |
 | [`web-rx`](web-rx) | module WebAssembly du récepteur Web | prototype expérimental, en ligne sur vorqalux.com ; hors du workspace, construit par `tools/build-web-rx.sh` |
 | [`wasm-smoke`](wasm-smoke) | démonstration WebAssembly vérifiée sous Node | hors du workspace, contrôlée par `tools/ci.sh` |

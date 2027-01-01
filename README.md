@@ -121,7 +121,7 @@ Rust crates are published on crates.io, at 0.4.0, and may change their API in an
 | Rust | [`vorqalux-tx`](crates/vorqalux-tx) to emit, [`vorqalux-rx`](crates/vorqalux-rx) to receive; the emission side holds no reception code and the reception side no emission code, a rule enforced by the project checks | Experimental, 0.4.0 on crates.io: [tx](https://crates.io/crates/vorqalux-tx), [rx](https://crates.io/crates/vorqalux-rx) |
 | Web | `<vorqalux-sender>` element, engine compiled to WebAssembly, files up to 32 MiB: [web/sender](web/sender), [crates/web-tx](crates/web-tx). `<vorqalux-receiver>` element to receive: [web/receiver](web/receiver), [crates/web-rx](crates/web-rx) | Sender experimental, tried in Chrome on real hardware; receiver a prototype |
 | C | [`vorqalux.h`](crates/capi/include/vorqalux.h), functions prefixed `vqtx_` and `vqrx_`, two example programs | Experimental, ABI 3.5 in the repository; [archives 3.4.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0) for Windows, Linux and macOS (Intel Macs); the iPhone application 0.3.3 uses 3.2 |
-| Kotlin | `com.vorqalux.sdk` | Experimental, version 0.1.0 published on Maven Central (`com.vorqalux:vorqalux-sdk`), not yet used by the Android application |
+| Kotlin | `com.vorqalux.sdk` | Experimental, version 0.1.0 published on Maven Central (`com.vorqalux:vorqalux-sdk`); used by the Android application built from the source code, tried with a camera on 1 January 2027 on a single phone; not used by the published Android application (0.3.5) |
 
 From the emission example, the first lines of a transfer: open the file as a session, then choose
 the frame size of the fast profile.
@@ -199,7 +199,8 @@ The commands below are the ones recorded in the repository.
   (`cargo build -p vorqalux-desktop`, Rust 1.95 or later). The Linux packages are built by
   `tools/build-linux-packages.sh`, the macOS application by `tools/build-macos-app.sh`.
 - Android application: see [apps/android/README.md](apps/android/README.md) (`./gradlew assembleDebug`,
-  `./gradlew testDebugUnitTest`; native libraries built by `tools/build-android-libs.sh`).
+  `./gradlew testDebugUnitTest`; native libraries built by `tools/build-android-sdk-libs.sh` and
+  `tools/build-android-libs.sh`).
 - Web sender package: `bash tools/build-web.sh`, see [web/sender/README.md](web/sender/README.md).
 - Reference vectors (Python standard library):
   `python docs/spec/reference_vectors.py --check`, `python docs/spec/research_vectors.py --check`,

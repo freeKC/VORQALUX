@@ -80,7 +80,8 @@ since its version 0.3.3, 3.0 before. The tests of the interface are not run ther
 2026-12-27 they are also built for Android (arm64-v8a and x86_64) by
 `tools/build-android-sdk-libs.sh`, for the AAR of the Kotlin SDK. The arm64-v8a ones were loaded on
 a phone (Galaxy S24+) by the test application of that SDK, on 2026-12-30, then on 2026-12-31 with the published AAR, for
-a simulated transfer, without a camera; x86_64 has not been tried on a device.
+a simulated transfer, without a camera. On 2027-01-01 the VORQALUX app built from the source code used them with the
+camera of a phone of the same model ([android.md](android.md#trial-with-a-camera)); x86_64 has not been tried on a device.
 
 Each library crate declares a dynamic library only (`cdylib`, in `crates/capi/rx/Cargo.toml` and
 `crates/capi/tx/Cargo.toml`), on purpose: the library has the same name as the Rust facade crate

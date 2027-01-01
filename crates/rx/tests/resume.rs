@@ -405,7 +405,8 @@ fn persisted_session_waits_for_confirmation_when_asked() {
 
 /// Règle `AutoUnlessOffered` (ABI C 3.5) : reprise seule du premier contenu, jamais d'un contenu mis en
 /// attente ni après une session, même terminée ; échec de reprise : mis en attente, l'accord rend
-/// l'erreur. La règle historique `Auto`, celle de l'application Android, ne change pas.
+/// l'erreur. La règle historique `Auto`, celle de l'ancien pont Android (0.3.5), ne
+/// change pas.
 #[test]
 fn automatic_resume_never_overrides_a_question() {
     let dir = tempfile::tempdir().expect("tempdir");

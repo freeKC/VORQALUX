@@ -90,7 +90,8 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   JNI inchangée ; le SDK Kotlin emploie la nouvelle valeur par défaut. Essais : `rx/src/tests_abi35.rs`, et
   l'exemple C avec `--reprise-auto` (`rx/tests/exemple_c.rs`), sous Windows avec MSVC. Les programmes C et
   l'en-tête de la 3.4 passent avec la bibliothèque 3.5. Chargée sur un Galaxy S24+ par l'APK d'essai du SDK Kotlin
-  (2026-12-30, transfert simulé, sans caméra). NOT RUN : Linux, macOS, iOS, vraies caméras.
+  (2026-12-30, transfert simulé, sans caméra), puis employée avec la caméra de ce modèle par l'application Android du dépôt
+  (2027-01-01, un seul téléphone, reprises comprises). NOT RUN : Linux, macOS, iOS.
 
 Construire et essayer (Windows avec MSVC, ou Linux avec gcc et g++ ; depuis la racine du dépôt,
 après `source tools/env.sh`) :
@@ -151,11 +152,13 @@ avec gcc et g++ 15 en `-Wall -Wextra -Werror` : les 53 essais de `crates/capi` r
 C compris (TEST). Pour iOS (arm64), les deux bibliothèques sont compilées en bibliothèque
 statique par `tools/build-ios-libs.sh` dans la chaîne Codemagic, et l'application iPhone
 (`apps/ios`) les emploie ; les essais de la crate n'y sont pas joués. Android : l'application
-passe par ses propres ponts JNI (`crates/ffi`, `crates/ffi-tx`) ; ces bibliothèques sont compilées
+publiée (0.3.5) passe par ses propres ponts JNI (`crates/ffi`, `crates/ffi-tx`) ; celle du dépôt emploie, par le SDK
+Kotlin, ces bibliothèques-ci (révision `db0442a0`, 2026-12-31). Elles sont compilées
 et contrôlées pour Android (arm64 et x86_64) par `tools/build-android-sdk-libs.sh` depuis le
 2026-12-27, pour l'AAR du SDK Kotlin. Celles d'arm64-v8a ont été chargées sur un téléphone (Galaxy S24+) par
 l'application d'essai de ce SDK, le 2026-12-30, puis le 2026-12-31 avec l'AAR publié, pour un transfert simulé, sans
-caméra. x86_64 sur un appareil : NOT RUN.
+caméra. Le 2027-01-01, l'application du dépôt a reçu des fichiers par la caméra et en a émis un avec elles, sur un Galaxy S24+
+(`apps/android/sdk/README.md`, « Essai avec une caméra »). x86_64 sur un appareil : NOT RUN.
 
 Corpus commun (croisement des liaisons, niveau N3 de `docs/product/INTEROPERABILITY_PLAN.md`) :
 trois cas, `petit` (10 240 octets, 6 images), `deux-chunks` (300 000 octets, 57 images) et `pertes`

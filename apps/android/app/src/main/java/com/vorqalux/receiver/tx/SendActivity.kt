@@ -77,8 +77,8 @@ import kotlin.math.roundToInt
  * ARRÊT IMMÉDIAT : le bouton « Arrêter » de la barre, un appui n'importe où, la touche retour, la
  * mise en arrière-plan, la perte du focus, l'extinction de l'écran, la destruction de la surface
  * ou un changement de configuration déclenchent [stopNow] dès le contact : vue sombre par-dessus
- * la surface (image fixe), arrêt de la présentation, `nativeStop` (sans verrou), puis, hors du fil
- * principal, fin des fils natifs, bilan et libération de la poignée.
+ * la surface (image fixe), arrêt de la présentation, `VorqaluxSender.halt` (immédiat), puis, hors du
+ * fil principal, fin des fils natifs, bilan et fermeture de l'émetteur.
  *
  * PARCOURS SIMPLE (défaut, « Envoyer » de l'accueil, ou partage reçu par [ShareActivity]) :
  * réglages par défaut, choix du fichier ouvert tout de suite (ou fichier du partage),
@@ -844,7 +844,7 @@ class SendActivity : ComponentActivity() {
             }
         }
         vm.updatePreview(
-            layout?.let { TxZone.zoneJson(it.zone, hz, hz, "prévisualisation") },
+            layout?.let { TxZone.surface(it.zone, hz, hz, "prévisualisation") },
             notes,
             "zone d'émission vide après l'habillage et les marges (fenêtre ${est.width}×${est.height})",
             reducedResolution = reduced,
@@ -985,10 +985,10 @@ class SendActivity : ComponentActivity() {
         vm.startEmission(
             ScreenInfo(z, m.hz, modeHz, label, layoutJson),
             m,
-            onStarted = { frame, hz, started ->
+            onStarted = { tx, frame, hz, started ->
                 // Parcours simple : aucune grandeur technique dans la barre (temps écoulé dès le premier état).
                 if (!simple) TxReport.fit(started)?.let { setBarText(listOf("Émission") + TxReport.fitShort(it).split('\n')) }
-                presenter?.emit(vm.handle, frame, hz)
+                presenter?.emit(tx, frame, hz)
             },
             onFailed = { msg -> stopNow(StopCause.ERROR, msg) },
         )

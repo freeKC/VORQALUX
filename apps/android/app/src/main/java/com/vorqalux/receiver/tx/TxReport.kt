@@ -1,5 +1,6 @@
 package com.vorqalux.receiver.tx
 
+import com.vorqalux.receiver.engine.StreamCopy
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -7,8 +8,10 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.put
 import java.util.Locale
 
 /**
@@ -35,7 +38,17 @@ object TxReport {
     fun strings(o: JsonObject, vararg keys: String): List<String> =
         (o.path(*keys) as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content } ?: emptyList()
 
-    /** Lignes clé : valeur d'un bilan d'émission (`nativeFinish`). */
+    /**
+     * Fichier préparé, sous les noms de champs qu'affichent les écrans. Le nom annoncé par le manifeste
+     * n'y est pas : le SDK ne le donne qu'au démarrage (`startJson`), les écrans montrent celui du fichier copié.
+     */
+    fun prepared(fileSize: Long, chunkCount: Int, fileSha256: ByteArray): JsonObject = buildJsonObject {
+        put("file_size", fileSize)
+        put("file_sha256", StreamCopy.hex(fileSha256))
+        put("chunk_count", chunkCount)
+    }
+
+    /** Lignes clé : valeur d'un bilan d'émission (`finishJson`). */
     fun reportLines(o: JsonObject): List<Pair<String, String>> {
         val n = { v: Number? -> v?.toString() ?: "-" }
         val pct = { v: Double? -> v?.let { String.format(Locale.FRANCE, "%.2f %%", it * 100) } ?: "-" }
@@ -57,7 +70,7 @@ object TxReport {
         )
     }
 
-    /** Résumé d'une ligne du démarrage (`nativeStart`). */
+    /** Résumé d'une ligne du démarrage (`startJson`). */
     fun startLine(o: JsonObject): String {
         val w = long(o, "frame_width")
         val h = long(o, "frame_height")

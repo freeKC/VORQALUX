@@ -76,6 +76,9 @@
 #      corpus commun N3 compris ;
 #      BLOQUANT quand Java et apps/android/gradlew sont là (au moins un essai, aucun ignoré,
 #      aucun échec), NOT RUN écrit au bilan sinon (sauté aussi avec --rapide).
+#      Puis, aux mêmes conditions, essais JVM de l'application Android (app_jvm, gradle
+#      :app:testDebugUnitTest) sur les mêmes bibliothèques : ses décisions et son parcours envoyer puis
+#      recevoir par le SDK, images remises en mémoire ; ni téléphone, ni caméra, ni APK construit.
 #   8. Cibles de fuzzing (IND-I5-04) : essais stables de fuzz/cibles (tools/fuzz.sh --essais : graines,
 #      mutations pseudo-aléatoires à graine fixe, entrées de non-régression) ; BLOQUANT ; sauté avec
 #      --rapide. La campagne guidée par la couverture ne fait pas partie de la suite.
@@ -104,10 +107,10 @@
 # (CARGO_TARGET_DIR, sinon celui de tools/env.sh). Code de retour : 0 si tout passe, 1 si une étape
 # échoue, 2 sous macOS si rien n'échoue mais qu'au moins une étape est NOT RUN faute de Node, de la
 # cible wasm32 ou de Python 3.11. Une étape sans navigateur sans tête, marquée NOT RUN elle aussi,
-# compte comme un échec (code 1), sur tout système. Les NOT RUN restants (sdk_jvm sans Java,
-# bureau_ecran, --rapide, essais sautés par une variable) ne changent pas le code : lire le bilan. Le
+# compte comme un échec (code 1), sur tout système. Les NOT RUN restants (sdk_jvm et app_jvm
+# sans Java, bureau_ecran, --rapide, essais sautés par une variable) ne changent pas le code : lire le bilan. Le
 # bilan liste chaque étape avec son code. Hors de ce script : bancs et labo (hors workspace),
-# application Android (gradle ; seul l'essai JVM du SDK est ici), relevé des empreintes (tools/empreintes_reference.py).
+# APK de l'application Android (gradle ; seuls les essais JVM sont ici), relevé des empreintes (tools/empreintes_reference.py).
 set -uo pipefail
 
 ici="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -296,19 +299,24 @@ web_rx() {
 # SDK Kotlin (relecture MIG-10, C2) : vraies bibliothèques de la machine hôte, résultats JUnit
 # relus (un essai ignoré, faute de bibliothèque, est un échec ici).
 sdk_jvm() {
-  cargo build -p vorqalux-capi-rx -p vorqalux-capi-tx --locked --offline -j "$j" || return 1
   corpus_n3 || return 1
+  essais_jvm sdk "essais JVM du SDK"
+}
+# Application Android : mêmes bibliothèques et même exigence. Les bibliothèques Android ne servent pas ici.
+app_jvm() { essais_jvm app "essais JVM de l'application"; }
+essais_jvm() {  # $1 : module gradle ; $2 : libellé du compte
+  cargo build -p vorqalux-capi-rx -p vorqalux-capi-tx --locked --offline -j "$j" || return 1
   local natif="${CARGO_TARGET_DIR:-$depot/target}"
   natif="${natif%/}/debug"
-  local res=apps/android/sdk/build/test-results/testDebugUnitTest
+  local res="apps/android/$1/build/test-results/testDebugUnitTest"
   rm -rf "$res"
-  (cd apps/android && VQ_SDK_NATIVE_DIR="$natif" VQ_SDK_CORPUS_DIR="$corpus" ./gradlew --offline --no-daemon -q :sdk:testDebugUnitTest) \
+  (cd apps/android && VQ_SDK_NATIVE_DIR="$natif" VQ_SDK_CORPUS_DIR="$corpus" ./gradlew --offline --no-daemon -q ":$1:testDebugUnitTest") \
     || return 1
-  cat "$res"/*.xml 2> /dev/null | grep -o '<testsuite [^>]*>' | awk '
+  cat "$res"/*.xml 2> /dev/null | grep -o '<testsuite [^>]*>' | awk -v nom="$2" '
     { for (i = 1; i <= NF; i++) { split($i, kv, "=\""); v = kv[2] + 0
         if (kv[1] == "tests") t += v; else if (kv[1] == "skipped") s += v
         else if (kv[1] == "failures" || kv[1] == "errors") f += v } }
-    END { printf "essais JVM du SDK : %d, ignorés %d, échecs %d\n", t, s, f; exit !(t > 0 && s == 0 && f == 0) }'
+    END { printf "%s : %d, ignorés %d, échecs %d\n", nom, t, s, f; exit !(t > 0 && s == 0 && f == 0) }'
 }
 sdk_prerequis() {  # vide si l'étape peut tourner, sinon la raison du NOT RUN
   [ -x apps/android/gradlew ] || { echo "apps/android/gradlew absent ou non exécutable"; return; }
@@ -435,10 +443,12 @@ if [ "$wasm_seul" = 0 ]; then
   raison="$(sdk_prerequis)"
   [ "$rapide" = 1 ] && raison="--rapide"
   if [ -n "$raison" ]; then
-    bilan+=("sdk_jvm : NOT RUN ($raison)"); echo "   sdk_jvm : NOT RUN ($raison)"
+    for e in sdk_jvm app_jvm; do bilan+=("$e : NOT RUN ($raison)"); echo "   $e : NOT RUN ($raison)"; done
   else
-    etape sdk_jvm oui sdk_jvm
-    tail -1 "$sortie/sdk_jvm.txt" | sed 's/^/      /'
+    for e in sdk_jvm app_jvm; do
+      etape "$e" oui "$e"
+      tail -1 "$sortie/$e.txt" | sed 's/^/      /'
+    done
   fi
   if [ -n "${VQ_CAPI_SANS_COMPILATEUR:-}" ]; then
     bilan+=("contrôles C de vorqalux.h : NOT RUN possible (VQ_CAPI_SANS_COMPILATEUR posé, voir tests.txt)")

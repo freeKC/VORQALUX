@@ -1,10 +1,11 @@
 # Android
 
 The Kotlin SDK, `com.vorqalux.sdk`, is experimental. Its first version, 0.1.0, has been on Maven Central
-since 2026-12-31, and its API may still change. It sends and receives a file on a PC's JVM and,
-with the native libraries of its AAR, in a simulated transfer on one phone; it has never been used
-with a camera, and the VORQALUX app does not use it yet. This page shows how to depend on it, the code that works
-today, what is still missing, and what the VORQALUX app itself uses in the meantime.
+since 2026-12-31, and its API may still change. It sends and receives a file on a PC's JVM. Since
+2026-12-31 the VORQALUX app built from the source code uses it: on 2027-01-01 that app received files
+through the camera of a phone and sent one with its screen, in one session, on a single phone
+([details](#trial-with-a-camera)). The published app (0.3.5) does not use it. This page shows how to depend on it, the code that works
+today, what is still missing, and what the VORQALUX app itself uses.
 
 [Overview](index.md) · [Rust](rust.md) · [C and C++](c-cpp.md) · Android · [Web](web.md) ·
 [Other platforms](other-platforms.md) · [Protocol](protocol.md) · [Reference](reference.md)
@@ -15,10 +16,11 @@ today, what is still missing, and what the VORQALUX app itself uses in the meant
 |---|---|---|
 | Kotlin SDK `com.vorqalux.sdk` (`apps/android/sdk`) | Experimental: `VorqaluxSender`, tested on a PC's JVM; simulated transfer on one phone | Experimental: `VorqaluxReceiver`, tested on a PC's JVM; simulated transfer on one phone |
 | VORQALUX app (version 0.3.5, on Google Play since 2026-12-23) | Internal JNI bridge `libvq_ffi_tx.so`, class `com.vorqalux.receiver.tx.TxNative` | Internal JNI bridge `libvq_ffi.so`, class `com.vorqalux.receiver.core.NativeCore` |
+| VORQALUX app built from the source code (2026-12-31) | `VorqaluxSender`; tried on a phone on 2027-01-01, one file | `VorqaluxReceiver`; tried with the camera of a phone on 2027-01-01. The former bridge stays for the P0 profile |
 
 The SDK calls the same libraries as the C interface, `vorqalux_rx` and `vorqalux_tx`, through JNI,
-with the same experimental ABI 3.5 and the same error codes ([c-cpp.md](c-cpp.md)). The app's own
-bridges are tied to its package names and will go once the app moves to the SDK.
+with the same experimental ABI 3.5 and the same error codes ([c-cpp.md](c-cpp.md)). The published
+app's own bridges are tied to its package names; its source code no longer uses the emission one.
 
 Since 2026-12-20, part of this binding belongs to the ABI of `vorqalux_rx`: the name of the
 reception class `com.vorqalux.sdk.internal.RxNative` (hence the names of the
@@ -381,12 +383,36 @@ These checks read the files. A single phone model has loaded these libraries, th
 4,096-byte pages): on 2026-12-30, then on 2026-12-31 with the published AAR. A small test application, plain then shrunk
 by R8, passed 100,000 bytes from the sender to the receiver inside one process, with the right SHA-256, then resumed a
 closed reception. On 2026-12-31 the shrunk application also resumed a reception whose process had been killed: the 273
-symbols received more than two seconds before the kill had been kept. This is a simulation: no screen was filmed and no
-camera was used.
+symbols received more than two seconds before the kill had been kept. This small application only runs a simulation: no
+screen was filmed and no camera was used.
+
+## Trial with a camera
+
+On 2027-01-01 the VORQALUX app built from the source code, as a debug build, received and sent through this SDK on a
+Galaxy S24+: one session, a single phone. It uses the `apps/android/sdk` module of the repository, not the AAR downloaded
+from Maven Central. The code is that of 0.1.0: only comments have changed in the Kotlin files, and the four native
+libraries of the SDK in the app that was tried are, byte for byte, those of the published AAR.
+
+Receiving, the phone filmed the screen of a PC that was sending from the Try page of vorqalux.com:
+
+- files of 1, 2, 24 and 30 MiB received, with an identical SHA-256 read back; those of 30 MiB took several goes, after
+  an interruption;
+- 24 MiB in 37 s, from the consent to the verified file (MEASUREMENT, one take, one set of devices); it is the only one of
+  the seven finished receptions without a lost state: the app reported 1 to 91 in the six others, with no comparable
+  measurement of the former build;
+- a reception resumed without a question after its process was killed, and another one, started with the version of the
+  app that did not use the SDK yet, finished by the one that does;
+- a file already accepted, seen again after another one had been offered, resumed without a question: the app itself calls
+  `confirm`, the SDK offers it and waits;
+- a file already delivered, then sent again, was offered again: the app had deleted its session (`deleteSession`).
+
+Sending, the screen of the phone showed a 1 MiB file, received in a browser on a PC with its webcam,
+according to the operator: no log of that reception, SHA-256 not recorded, saving of the file not checked.
 
 ## What is still missing
 
-No file has yet been received through a camera with this SDK. x86_64 has been tried neither on a device nor on an
+With a camera, these have not been tried: a text or a link, rotation, the app going to the background, stopping an emission
+in progress, sharing from another app, a file too large for the free space, two senders at once, a long reception, and an app that takes the AAR from Maven Central. x86_64 has been tried neither on a device nor on an
 emulator; 16 KiB pages, another phone model and an app built with a Kotlin 2.2 compiler (the tests use 2.4.21) have not been
 tried either. A new Android project, outside the repository, compiles the examples of this page against the AAR built
 from the repository (2026-12-30); it was not run.

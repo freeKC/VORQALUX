@@ -8,7 +8,7 @@ après `source tools/env.sh`.
 |---|---|
 | `env.sh` | environnement de construction (Rust, Android) ; à sourcer |
 | `ci.sh` | contrôles d'intégration en une commande ; son en-tête liste les étapes |
-| `build-android-libs.sh`, `build-android-tx-libs.sh` | bibliothèques JNI Android de réception et d'émission |
+| `build-android-libs.sh`, `build-android-tx-libs.sh` | anciens ponts JNI Android de réception (`libvq_ffi.so`, encore embarqué) et d'émission (`libvq_ffi_tx.so`, jusqu'à la 0.3.5) |
 | `build-android-sdk-libs.sh` | bibliothèques natives du SDK Kotlin (`apps/android/sdk`), leurs contrôles et leur relevé d'empreintes |
 | `build-capi-archive.sh` | archive de l'interface C pour la machine hôte, ses contrôles et son essai de liaison hors du dépôt ; `--conteneur` (Linux) la construit dans Debian 11 ; `--signer` (Windows, macOS) appelle une commande de signature ; dernières archives publiées : release [`capi-v3.4.0`](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0) |
 | `conteneur-debian11.sh` | conteneur Debian 11 commun à `build-linux-packages.sh` et `build-capi-archive.sh` ; à sourcer |

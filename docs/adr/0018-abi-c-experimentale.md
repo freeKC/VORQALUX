@@ -513,3 +513,12 @@ a chargé les bibliothèques 3.5 et repris une réception fermée : transfert si
 ni caméra (`CHANGELOG.md`). Après un processus tué moins d'une seconde après la réception, l'accord était gardé, pas
 les symboles : c'est la période d'écriture du moteur (ADR 0003), l'en-tête le dit. NOT RUN : Linux, macOS, iOS, vraies caméras. Rien de
 publié sous ce numéro.
+
+## Précision du 2026-12-31 : l'application Android passe au SDK
+
+Depuis la révision `db0442a0` (MIG-10f), l'application Android du dépôt reçoit et émet par le SDK Kotlin, donc par
+`libvorqalux_rx.so` et `libvorqalux_tx.so` ; la version publiée, 0.3.5, emploie encore l'ABI JNI 2. La décision 10 laissait
+cette ABI en place jusqu'à la bascule. `libvq_ffi_tx.so` n'est plus embarquée ; `libvq_ffi.so` l'est encore, pour le profil P0, que
+le SDK ne couvre pas, et pour les outils de débogage qui ouvrent en `accept: first`. L'ABI ne change pas. Essai sur
+appareil : NOT RUN à cette date ; fait le 2027-01-01 sur un seul téléphone (Galaxy S24+), réception par la caméra, reprises et
+émission d'un fichier (`apps/android/sdk/README.md`, « Essai avec une caméra »).

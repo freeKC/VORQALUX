@@ -84,6 +84,9 @@ android {
 }
 
 dependencies {
+    // Réception et émission de l'application : le SDK public, avec ses bibliothèques natives
+    // (libvorqalux_rx.so, libvorqalux_tx.so, copiées et contrôlées par :sdk:syncVqSdkNativeLibs).
+    implementation(project(":sdk"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -98,19 +101,23 @@ dependencies {
     testImplementation(libs.junit)
 }
 
+// Essais JVM de l'application sur les vraies bibliothèques du SDK de la machine hôte (SdkLoopbackTest) :
+// dossier donné par VQ_SDK_NATIVE_DIR, comme pour :sdk ; absent, ces essais-là sont ignorés.
+tasks.withType<Test>().configureEach {
+    systemProperty("vorqalux.sdk.native.dir", System.getenv("VQ_SDK_NATIVE_DIR") ?: "")
+}
+
 // ---------------------------------------------------------------------------------------------
-// Bibliothèques natives : vq-ffi (réception, crates/ffi/jniLibs/<abi>/libvq_ffi.so) et vq-ffi-tx
-// (émission expérimentale, crates/ffi-tx/jniLibs/<abi>/libvq_ffi_tx.so), copiées et contrôlées
-// par la même tâche paramétrée.
+// Ancien pont de réception vq-ffi (crates/ffi/jniLibs/<abi>/libvq_ffi.so), gardé pour le profil P0 et
+// pour les outils de débogage (banc de rejeu, essais à plusieurs caméras).
 // ---------------------------------------------------------------------------------------------
 
 /**
  * Copie la bibliothèque [libName] de chaque ABI vers un répertoire généré, après contrôle :
  * fichier ELF64 de la bonne architecture, chaque segment PT_LOAD aligné sur au moins 16 Kio, et
  * symboles JNI exportés (.dynsym) de préfixe [jniPrefix] identiques aux `external fun` déclarées
- * dans le fichier Kotlin du contrat (NativeCore.kt pour la réception, TxNative.kt pour
- * l'émission ; même contrôle que le nombre attendu des scripts tools/build-android-*libs.sh, mais
- * par nom).
+ * dans le fichier Kotlin du contrat (NativeCore.kt ; même contrôle que le nombre attendu du script
+ * tools/build-android-libs.sh, mais par nom).
  */
 abstract class SyncVqNativeLibs : DefaultTask() {
     @get:InputDirectory
@@ -124,7 +131,7 @@ abstract class SyncVqNativeLibs : DefaultTask() {
     @get:Input
     abstract val abis: ListProperty<String>
 
-    /** Nom du fichier (libvq_ffi.so, libvq_ffi_tx.so). */
+    /** Nom du fichier (libvq_ffi.so). */
     @get:Input
     abstract val libName: Property<String>
 
@@ -256,27 +263,52 @@ val syncVqNativeLibs = tasks.register<SyncVqNativeLibs>("syncVqNativeLibs") {
     }
 }
 
-val buildVqTxNativeLibs = tasks.register<Exec>("buildVqTxNativeLibs") {
-    group = "vorqalux"
-    description = "Recompile libvq_ffi_tx.so (arm64-v8a, x86_64) via tools/build-android-tx-libs.sh."
-    workingDir = monorepoRoot
-    commandLine("bash", "tools/build-android-tx-libs.sh")
+// ---------------------------------------------------------------------------------------------
+// Avis de licence des bibliothèques natives du SDK. L'AAR les porte à côté de son code, sans les verser
+// dans l'application : ils sont repris ici, tels quels, dans assets/licenses/ de l'APK.
+// ---------------------------------------------------------------------------------------------
+
+/** Nom sous assets/licenses/, puis fichier d'origine : la même liste que l'AAR (sdk/build.gradle.kts). */
+val vqSdkLicenses = mapOf(
+    "LICENSE.txt" to "apps/desktop/installer/LICENSE.txt",
+    "NOTICE.txt" to "apps/desktop/installer/NOTICE.txt",
+    "THIRD_PARTY_NOTICES_vorqalux_rx.txt" to "apps/android/sdk/licenses/THIRD_PARTY_NOTICES_vorqalux_rx.txt",
+    "THIRD_PARTY_NOTICES_vorqalux_tx.txt" to "apps/android/sdk/licenses/THIRD_PARTY_NOTICES_vorqalux_tx.txt",
+    "COPYRIGHT-library.html" to "crates/capi/jniLibs/COPYRIGHT-library.html",
+)
+
+/** Copie les avis de licence vers un répertoire d'assets généré ; échoue s'il en manque un. */
+abstract class SyncVqLicenses : DefaultTask() {
+    /** Nom sous licenses/, puis chemin du fichier d'origine. */
+    @get:Input
+    abstract val licenses: MapProperty<String, String>
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val files: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun run() {
+        val out = outputDir.get().asFile
+        out.deleteRecursively()
+        for ((name, path) in licenses.get()) {
+            val src = File(path)
+            if (!src.isFile) throw GradleException("avis de licence absent : $src (tools/build-android-sdk-libs.sh)")
+            src.copyTo(out.resolve("licenses/$name"))
+        }
+    }
 }
 
-/** Bibliothèque d'émission EXPÉRIMENTALE (vq-ffi-tx), distincte de celle de la réception. */
-val syncVqTxNativeLibs = tasks.register<SyncVqNativeLibs>("syncVqTxNativeLibs") {
+val syncVqLicenses = tasks.register<SyncVqLicenses>("syncVqLicenses") {
     group = "vorqalux"
-    description = "Copie et contrôle libvq_ffi_tx.so depuis crates/ffi-tx/jniLibs."
-    sourceDir.set(monorepoRoot.resolve("crates/ffi-tx/jniLibs"))
-    nativeCoreKt.set(layout.projectDirectory.file("src/main/java/com/vorqalux/receiver/tx/TxNative.kt"))
-    abis.set(vqAbis)
-    libName.set("libvq_ffi_tx.so")
-    jniPrefix.set("Java_com_vorqalux_receiver_tx_TxNative_")
-    buildScript.set("tools/build-android-tx-libs.sh")
-    outputDir.set(layout.buildDirectory.dir("generated/vqTxJniLibs"))
-    if (providers.gradleProperty("vq.buildNative").orNull == "true") {
-        dependsOn(buildVqTxNativeLibs)
-    }
+    description = "Copie les avis de licence des bibliothèques du SDK dans les assets de l'application."
+    val sources = vqSdkLicenses.mapValues { monorepoRoot.resolve(it.value) }
+    licenses.set(sources.mapValues { it.value.path })
+    files.from(sources.values)
+    outputDir.set(layout.buildDirectory.dir("generated/vqLicenses"))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -286,8 +318,8 @@ val syncVqTxNativeLibs = tasks.register<SyncVqNativeLibs>("syncVqTxNativeLibs") 
 /**
  * Échoue si le manifeste fusionné ou l'APK déclarent une permission hors liste blanche (en
  * particulier INTERNET / ACCESS_NETWORK_STATE, qu'une dépendance pourrait ajouter par fusion),
- * si allowBackup n'est pas false, si libvq_ffi.so ou libvq_ffi_tx.so manque ou est compressée, ou
- * si l'APK n'est pas aligné pour des pages de 16 Kio (zipalign -c -P 16).
+ * si allowBackup n'est pas false, si une bibliothèque attendue manque ou est compressée, si un avis de
+ * licence manque, ou si l'APK n'est pas aligné pour des pages de 16 Kio (zipalign -c -P 16).
  */
 abstract class CheckVqApkPolicy : DefaultTask() {
     @get:InputFile
@@ -313,6 +345,10 @@ abstract class CheckVqApkPolicy : DefaultTask() {
     /** Bibliothèques natives attendues dans l'APK, non compressées. */
     @get:Input
     abstract val nativeLibs: ListProperty<String>
+
+    /** Avis de licence attendus dans l'APK, sous assets/licenses/. */
+    @get:Input
+    abstract val licenses: ListProperty<String>
 
     @get:OutputFile
     abstract val report: RegularFileProperty
@@ -403,6 +439,10 @@ abstract class CheckVqApkPolicy : DefaultTask() {
                         if (entry.method != ZipEntry.STORED) errors += "APK : lib/$abi/$lib compressée"
                     }
                 }
+                for (name in licenses.get()) {
+                    if (zip.getEntry("assets/licenses/$name") == null) errors += "APK : assets/licenses/$name absent"
+                    else lines += "assets/licenses/$name : présent"
+                }
             }
             val align = runTool(listOf(zipalign.path, "-c", "-P", "16", "-v", "4", apk.path))
             val verdict = align.second.lines().lastOrNull { it.isNotBlank() } ?: ""
@@ -432,7 +472,7 @@ abstract class CheckVqApkPolicy : DefaultTask() {
 androidComponents {
     onVariants { variant ->
         variant.sources.jniLibs?.addGeneratedSourceDirectory(syncVqNativeLibs, SyncVqNativeLibs::outputDir)
-        variant.sources.jniLibs?.addGeneratedSourceDirectory(syncVqTxNativeLibs, SyncVqNativeLibs::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(syncVqLicenses, SyncVqLicenses::outputDir)
 
         val cap = variant.name.replaceFirstChar { it.uppercase() }
         val check = tasks.register<CheckVqApkPolicy>("check${cap}ApkPolicy") {
@@ -451,7 +491,8 @@ androidComponents {
             // propre à l'application, sans accès réseau.
             allowedPermissions.add(variant.applicationId.map { "$it.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" })
             abis.set(vqAbis)
-            nativeLibs.set(listOf("libvq_ffi.so", "libvq_ffi_tx.so"))
+            nativeLibs.set(listOf("libvq_ffi.so", "libvorqalux_rx.so", "libvorqalux_tx.so"))
+            licenses.set(vqSdkLicenses.keys.toList())
             report.set(layout.buildDirectory.file("reports/vq/apk-policy-${variant.name}.txt"))
         }
         tasks.matching { it.name == "assemble$cap" }.configureEach { finalizedBy(check) }

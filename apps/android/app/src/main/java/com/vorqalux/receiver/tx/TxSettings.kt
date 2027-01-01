@@ -6,8 +6,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * Réglages de l'émission (mode avancé), envoyés en JSON à `TxNative.nativeStart` (champs de
- * `crates/ffi-tx/src/settings.rs`, `EmitSettings`). Les défauts partent de l'émission de
+ * Réglages de l'émission (mode avancé), envoyés en JSON à `VorqaluxSender.start` (champs de
+ * `EmitSettings`, façade `vorqalux-tx`). Les défauts partent de l'émission de
  * référence de l'émetteur Windows pour une webcam :
  * `send FICHIER --profile fast --program "c2:3x4,c2:2x3,c4:3x4,c8:0x5" --hold 6 --module 20 --loop`,
  * avec un seul changement : le type robuste c8:0 y est remplacé par c6:0, à parts égales

@@ -8,8 +8,8 @@ import java.lang.ref.ReferenceQueue
 import java.util.Collections
 
 /**
- * SDK Kotlin de VORQALUX (paquet `com.vorqalux.sdk`, PREMIER JET de l'étape MIG-10e,
- * EXPÉRIMENTAL) : transfert de fichiers par la lumière d'un écran vers une caméra, sans canal
+ * SDK Kotlin de VORQALUX (paquet `com.vorqalux.sdk`, première version publiée : 0.1.0,
+ * EXPÉRIMENTALE) : transfert de fichiers par la lumière d'un écran vers une caméra, sans canal
  * retour ni réseau.
  *
  * - [VorqaluxReceiver] : réception (bibliothèque native `vorqalux_rx`) ;

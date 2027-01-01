@@ -127,7 +127,7 @@ private fun Idle(ui: SendUi, actions: SendActions) {
 
 /**
  * Trame prévue AVANT le démarrage (comme l'écran Envoyer de l'application Windows) : réponse de
- * `nativePreview` pour la zone prévue (règle partagée de la façade) ; valeurs CALCULÉES.
+ * `VorqaluxSender.preview` pour la zone prévue (règle partagée de la façade) ; valeurs CALCULÉES.
  */
 @Composable
 private fun FramePreview(ui: SendUi) {

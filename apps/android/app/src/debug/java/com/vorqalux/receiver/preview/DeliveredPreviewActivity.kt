@@ -36,9 +36,10 @@ import com.vorqalux.receiver.ui.VqTheme
  * Aperçu de l'écran de fin d'un texte ou d'un lien reçu (ADR 0019), CONSTRUCTION DE DÉBOGAGE
  * SEULEMENT (déclaré par src/debug/AndroidManifest.xml, absent de l'APK de publication) : sur un
  * émulateur, aucune réception optique n'est possible, cet aperçu fait passer un contenu donné par
- * adb par la VRAIE bibliothèque native (`nativeClassifyDelivered`), puis montre le même haut
- * d'écran que la fin de réception ([DeliveredBody] : « Copier », « Partager », « Ouvrir le lien »
- * avec sa nouvelle validation). Il ne montre ni l'enregistrement du fichier ni l'écran de fin d'un
+ * adb par le VRAI cœur, à travers le SDK comme l'application ([DeliveredContent.sdkCore]), puis montre
+ * le même haut d'écran que la fin de réception ([DeliveredBody] : « Copier », « Partager », « Ouvrir le
+ * lien » avec sa nouvelle validation). La réponse brute montrée et journalisée est celle de l'ancien pont
+ * (`nativeClassifyDelivered`, même règle) : le SDK rend un objet, pas ce JSON. Il ne montre ni l'enregistrement du fichier ni l'écran de fin d'un
  * fichier ordinaire, qui restent ceux de la réception réelle.
  *
  * ```
@@ -66,7 +67,7 @@ class DeliveredPreviewActivity : ComponentActivity() {
             "erreur : $e"
         }
         Log.i(TAG, "VQPREVIEW nom=$name octets=${bytes.size} reponse=${asciiOnly(json.take(JSON_SHOWN))}")
-        val delivered = DeliveredContent.parse(json)
+        val delivered = DeliveredContent.classify(name, bytes, DeliveredContent.sdkCore)
         // Même décision que l'écran de fin (fichier vérifié) : un texte vide ou fait de blancs
         // est un fichier.
         val content = DoneContent.of(SimpleRxStage.RECEIVED, true, true, delivered)
@@ -94,7 +95,7 @@ class DeliveredPreviewActivity : ComponentActivity() {
                                 textAlign = TextAlign.Center,
                             )
                         } else {
-                            DeliveredBody(delivered, NativeCore::nativeClassifyDelivered, gestures, displayMax)
+                            DeliveredBody(delivered, DeliveredContent.sdkCore, gestures, displayMax)
                         }
                         // Début de la réponse brute du cœur, hors ASCII échappé : le champ `text` peut
                         // contenir des caractères de sens d'écriture, qu'il ne faut pas montrer tels

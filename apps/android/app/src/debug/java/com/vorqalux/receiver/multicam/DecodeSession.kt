@@ -8,9 +8,9 @@ import com.vorqalux.receiver.camera.multi.SourceDescriptor
 import com.vorqalux.receiver.camera.multi.StatsFrameSink
 import com.vorqalux.receiver.core.FastConfig
 import com.vorqalux.receiver.core.Snapshot
+import com.vorqalux.receiver.engine.BridgeFastEngine
 import com.vorqalux.receiver.engine.DecodeVerdict
 import com.vorqalux.receiver.engine.DeviceReading
-import com.vorqalux.receiver.engine.FastEngine
 import com.vorqalux.receiver.engine.MultiSnapshotView
 import com.vorqalux.receiver.engine.NativeCloser
 import com.vorqalux.receiver.engine.NativeMultiSink
@@ -57,7 +57,7 @@ class DecodeSession(
 ) {
     enum class Role { MEASURE, AIM }
 
-    val engine = FastEngine(File(outDir, if (role == Role.AIM) "magasin_visee" else "magasin"))
+    val engine = BridgeFastEngine(File(outDir, if (role == Role.AIM) "magasin_visee" else "magasin"))
     lateinit var native: NativeMultiSink
         private set
     var config: JsonObject = JsonObject(emptyMap())
@@ -155,7 +155,7 @@ class DecodeSession(
 
     fun setDevice(r: DeviceReading) {
         try {
-            engine.setDeviceState(r.toDeviceState().toJson())
+            engine.setDeviceState(r.toDeviceState())
         } catch (e: Exception) {
             Log.w(TAG, "état de l'appareil", e)
         }

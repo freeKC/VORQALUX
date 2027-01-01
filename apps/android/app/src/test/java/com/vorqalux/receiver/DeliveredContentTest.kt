@@ -10,6 +10,8 @@ import com.vorqalux.receiver.ui.DoneContent
 import com.vorqalux.receiver.ui.FastUiState
 import com.vorqalux.receiver.ui.SimpleRxStage
 import com.vorqalux.receiver.ui.TapResult
+import com.vorqalux.sdk.VorqaluxException
+import com.vorqalux.sdk.VqStatus
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -28,7 +30,7 @@ import java.io.InputStream
 /**
  * Texte ou lien reçu (ADR 0019) : lecture des VRAIES réponses du cœur
  * (delivered-fixtures/classify.json, écrit et vérifié par crates/ffi/tests/delivered.rs, mêmes
- * octets que `nativeClassifyDelivered`), contenu de l'écran de fin, nouvelle validation au geste
+ * octets que `nativeClassifyDelivered`, même règle que le SDK), contenu de l'écran de fin, nouvelle validation au geste
  * « Ouvrir le lien » et refus d'ouvrir autre chose que l'adresse rendue par le cœur ; parcours
  * fichier inchangé.
  */
@@ -49,32 +51,29 @@ class DeliveredContentTest {
 
     private fun case(label: String): Case = cases.single { it.label == label }
 
-    private fun parsed(label: String): Delivered = DeliveredContent.parse(case(label).json)
+    private fun parsed(label: String): Delivered = read(case(label).json)
+
+    /** Réponse JSON du cœur en objet ; dans l'application, c'est le SDK qui la lit (et l'essaie, `anUnexpectedAnswerIsAnOrdinaryFile`). */
+    private fun read(answer: String): Delivered {
+        val o = runCatching { Json.parseToJsonElement(answer).jsonObject }.getOrNull() ?: return Delivered.File
+        fun str(key: String) = o[key]!!.jsonPrimitive.content
+        return when (str("kind")) {
+            "text" -> Delivered.Text(str("text"), str("display"))
+            "link" -> Delivered.Link(str("url"), str("host"))
+            else -> Delivered.File
+        }
+    }
 
     /** Cœur de substitution : rend toujours [answer] et note les appels. */
-    private class FakeCore(var answer: String) {
+    private inner class FakeCore(var answer: String) {
         val calls = mutableListOf<Pair<String, ByteArray>>()
-        fun invoke(name: String, bytes: ByteArray): String {
+        fun invoke(name: String, bytes: ByteArray): Delivered {
             calls += name to bytes
-            return answer
+            return read(answer)
         }
     }
 
     // ------------------------------------------------------------------ réponses réelles du cœur
-
-    @Test
-    fun realCoreAnswersAreReadAsFileTextOrLink() {
-        assertEquals(10, cases.size)
-        for (c in cases) {
-            val d = DeliveredContent.parse(c.json)
-            val expected = when {
-                c.label.startsWith("texte") -> Delivered.Text::class
-                c.label.startsWith("lien") -> Delivered.Link::class
-                else -> Delivered.File::class
-            }
-            assertEquals("${c.label} : ${c.json}", expected, d::class)
-        }
-    }
 
     @Test
     fun textKeepsTheReceivedTextAndShowsOnlyTheCoreRendering() {
@@ -119,36 +118,11 @@ class DeliveredContentTest {
     // ------------------------------------------------------------------ lecture prudente
 
     @Test
-    fun anythingIncompleteOrUnknownIsAFile() {
-        val s = "\"schema\":\"vorqalux-delivered-1\""
-        for (bad in listOf(
-            "", "pas du JSON", "[]", "null", "{}",
-            "{\"schema\":\"vorqalux-delivered-2\",\"kind\":\"link\",\"url\":\"https://example.com/\",\"host\":\"example.com\"}",
-            "{$s,\"kind\":\"archive\"}",
-            "{$s,\"kind\":\"file\"}",
-            "{$s,\"kind\":\"text\",\"text\":\"a\"}",
-            "{$s,\"kind\":\"text\",\"display\":\"a\"}",
-            "{$s,\"kind\":\"text\",\"text\":1,\"display\":\"a\"}",
-            "{$s,\"kind\":\"link\",\"url\":\"\",\"host\":\"example.com\"}",
-            "{$s,\"kind\":\"link\",\"url\":\"https://example.com/\"}",
-            "{$s,\"kind\":\"link\",\"url\":\"https://example.com/\",\"host\":\"\"}",
-            "{$s,\"kind\":2}",
-            "{\"kind\":\"link\",\"url\":\"https://example.com/\",\"host\":\"example.com\"}",
-        )) {
-            assertEquals(bad, Delivered.File, DeliveredContent.parse(bad))
-        }
-        // Champs en plus tolérés.
-        assertEquals(
-            Delivered.Link("https://example.com/", "example.com"),
-            DeliveredContent.parse("{$s,\"kind\":\"link\",\"url\":\"https://example.com/\",\"host\":\"example.com\",\"autre\":[1]}"),
-        )
-    }
-
-    @Test
     fun coreErrorsGiveAFile() {
         assertEquals(Delivered.File, DeliveredContent.classify("a.txt", ByteArray(1)) { _, _ -> throw UnsatisfiedLinkError("absente") })
-        assertEquals(Delivered.File, DeliveredContent.classify("a.txt", ByteArray(1)) { _, _ -> throw IllegalArgumentException("[INVALID_ARGUMENT]") })
-        assertEquals(Delivered.File, DeliveredContent.classify("a.txt", ByteArray(1)) { _, _ -> "illisible" })
+        assertEquals(Delivered.File, DeliveredContent.classify("a.txt", ByteArray(1)) { _, _ -> throw VorqaluxException(VqStatus.E_INVALID_ARGUMENT, "name") })
+        // Genre du SDK qui n'est ni un texte ni un lien : un fichier.
+        assertEquals(Delivered.File, DeliveredContent.fromSdk(com.vorqalux.sdk.DeliveredContent.File))
     }
 
     @Test
@@ -376,7 +350,7 @@ class DeliveredContentTest {
         // Non-régression du parcours fichier : état neuf, fichier ordinaire, gros texte, réponse
         // absente du cœur : écran de fin habituel.
         assertEquals(Delivered.File, FastUiState().delivered)
-        for (d in listOf(Delivered.File, parsed("fichier"), parsed("trop_long"), DeliveredContent.parse(""))) {
+        for (d in listOf(Delivered.File, parsed("fichier"), parsed("trop_long"), read(""))) {
             assertEquals(DoneContent.FILE, DoneContent.of(SimpleRxStage.RECEIVED, true, true, d))
         }
         // Le texte de l'écran de fin habituel n'a pas bougé.
@@ -424,7 +398,7 @@ class DeliveredContentTest {
             listOf(
                 "val content = DoneContent.of(stage, ff != null, ui.final?.passed == true, ui.delivered)",
                 "val gestures = remember(context) { SystemGestures(context) }",
-                "DeliveredBody(ui.delivered, NativeCore::nativeClassifyDelivered, gestures)",
+                "DeliveredBody(ui.delivered, DeliveredContent.sdkCore, gestures)",
             ),
             screen.lines().map { it.trim() }.filter { Regex("""\bgestures\b|SystemGestures|DeliveredTap|DeliveredAction\b|\bui\.delivered\b""").containsMatchIn(it) },
         )

@@ -215,8 +215,7 @@ private fun FastCapture(fvm: FastViewModel, ui: FastUiState) {
             }
         }
     }
-    val pending = snap?.pendingManifest
-    if (snap?.state == "AWAIT_CONFIRMATION" && pending != null) FastConfirmDialog(fvm, pending)
+    SimpleReceive.manualQuestion(snap, ui.resumeFailed, ui.sessionLost)?.let { FastConfirmDialog(fvm, it) }
 }
 
 /** Transformation « image entière visible » de l'aperçu (cadrage : rien n'est rogné). */

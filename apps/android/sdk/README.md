@@ -4,8 +4,9 @@ Module Android `:sdk` (bibliothèque AAR) au-dessus des bibliothèques natives `
 (réception) et `vorqalux_tx` (émission), par JNI, ABI 3 expérimentale (`docs/adr/0018-abi-c-experimentale.md`,
 même numéro d'ABI que l'interface C `vorqalux.h`) : le SDK demande la 3.5 au moins, celle des
 bibliothèques du dépôt, et refuse une bibliothèque plus ancienne au premier emploi (`E_ABI_MISMATCH`).
-L'application VORQALUX (`:app`) n'en dépend PAS encore : elle garde son JNI historique jusqu'à
-la bascule (étape MIG-10f).
+Depuis la révision `db0442a0` du dépôt (2026-12-31, étape MIG-10f), l'application VORQALUX construite depuis les sources
+(`:app`) reçoit et émet par ce SDK ; la version publiée, 0.3.5, ne l'emploie pas. Cette bascule a été essayée le 2027-01-01
+sur un seul téléphone, caméra comprise (« Essai avec une caméra », plus bas).
 
 ## Employer la version publiée
 
@@ -96,7 +97,7 @@ cd apps/android
 - L'AAR porte aussi, dans `licenses/`, la licence, les avis des composants tiers de chaque bibliothèque (dossier
   `licenses/` de ce module, écrit et contrôlé par `tools/third_party_notices.py`, avis du NDK pour `libunwind` et
   bionic compris) et les notices de la bibliothèque standard de Rust. Ils ne vont pas dans l'APK : à l'application
-  de les reprendre dans ses propres mentions.
+  de les reprendre dans ses propres mentions (`:app` les copie dans `assets/licenses/`).
 - La tâche `check<Variante>AarContent` relit l'AAR final : les quatre bibliothèques du relevé, au
   même SHA-256, et aucune autre ; la licence et les avis, ceux du `Cargo.lock` du relevé. Rapport : `build/reports/vq/aar-<variante>.txt`.
 
@@ -183,10 +184,32 @@ garder relus du stockage), `VERDICT PASS (reprendre)`. `verdict` rend le code 0 
 
 Dans tous ces essais, ni écran filmé ni caméra. NOT RUN : x86_64, pages de 16 Kio, autre appareil.
 
+## Essai avec une caméra
+
+Le 2027-01-01, sur un Galaxy S24+ (SM-S926B), une séance, avec l'application VORQALUX construite depuis les sources
+(`:app`, APK de débogage `fa3307fc…`), qui dépend de ce module et non de l'AAR de Maven Central. Le code du module est celui de
+la 0.1.0 : depuis le commit public `baebc017`, seuls des commentaires ont changé (`Vorqalux.kt`, `build.gradle.kts`), et les
+quatre bibliothèques natives du SDK que contient l'APK ont le même SHA-256 que celles de l'AAR publié.
+
+- Réception par la caméra, devant l'écran d'un PC qui émettait depuis la page Essayer du site : fichiers de 1, 2, 24 et
+  30 Mio, SHA-256 relu identique ; ceux de 30 Mio en plusieurs fois, après une interruption. Un fichier neuf de 24 Mio en 37 s, de
+  l'accord au fichier vérifié (MESURE, une prise, un seul jeu d'appareils).
+- Reprise sans question après un processus tué ; reprise d'une réception commencée avec la version de l'application
+  d'avant la bascule.
+- Comportements de l'application, pas du SDK seul : un fichier déjà accepté, revu après l'offre d'un autre, repris sans question
+  (elle appelle `confirm` ; le SDK l'offre et attend) ; un fichier livré puis émis de nouveau, redemandé (elle avait supprimé
+  sa session par `deleteSession`).
+- États perdus annoncés dans six des sept réceptions finies (de 1 à 91), aucun pour le fichier neuf de 24 Mio ; sans mesure
+  comparable de l'ancienne version.
+- Émission d'un fichier de 1 Mio par l'écran du téléphone, reçu dans un navigateur sur un PC avec sa webcam, d'après
+  l'opérateur : aucun journal de cette réception, SHA-256 non relevé, enregistrement du fichier non vérifié.
+- NOT RUN : texte et lien, rotation, arrière-plan, arrêt d'une émission en cours, partage depuis une autre application, fichier
+  trop gros pour la place libre, deux émetteurs à la fois, réception longue.
+
 ## Ce qui manque
 
-- Aucun transfert optique : un seul modèle de téléphone a chargé l'AAR, pour un transfert simulé (ci-dessus) ; les autres
-  essais sont JVM, sur les bibliothèques de la machine hôte.
+- Transfert optique : un seul téléphone, une seule séance (ci-dessus), jamais avec l'AAR pris sur Maven Central ; les autres
+  essais sont simulés, sur ce modèle de téléphone ou sur la JVM avec les bibliothèques de la machine hôte.
 - Aucune caméra ni rendu fournis : l'hôte capture le plan Y et dessine le tampon lui-même.
 - NOT RUN : x86_64 sur un appareil ou un émulateur, pages de 16 Kio, un autre téléphone, une application construite
   avec un compilateur Kotlin 2.2.

@@ -16,8 +16,8 @@ import org.junit.Test
 /**
  * Consentement à la réception du parcours simple ([ConsentGate]) : annonce, accord, refus, même
  * fichier refusé revu, reprise d'un fichier déjà accepté, place insuffisante, deux émetteurs.
- * [Screen] rejoue ce que fait le modèle de vue (FastViewModel.askConsent, acceptAnnounced,
- * refuseAnnounced) : action appliquée à la question affichée, confirmations envoyées.
+ * [Screen] joue la décision et la question affichée du modèle de vue (FastViewModel.askConsent, mêmes
+ * fonctions) et rejoue ses gestes (acceptAnnounced, refuseAnnounced) ; confirmations envoyées.
  */
 class ConsentTest {
     private val mib = 1L shl 20
@@ -28,28 +28,24 @@ class ConsentTest {
         fileSha256 = "ab".repeat(32), resumable = resumable,
     )
 
-    private class Screen(val gate: ConsentGate = ConsentGate()) {
+    private class Screen(val gate: ConsentGate = ConsentGate(), val simple: Boolean = true) {
         var shown: AcceptQuestion? = null
         val confirmed = mutableListOf<String>()
         var freeReads = 0
         var now = 0L
 
         /** Un sondage (250 ms plus tard) avec [pending] en attente d'accord. */
-        fun poll(pending: FastManifest?, free: Long = 50L shl 30): ConsentAction {
+        fun poll(pending: FastManifest?, free: Long = 50L shl 30): ConsentAction =
+            poll(FastSnapshot(abi = 2, state = if (pending != null) "AWAIT_CONFIRMATION" else "SEARCHING", pendingManifest = pending), free)
+
+        fun poll(snap: FastSnapshot, free: Long = 50L shl 30): ConsentAction {
             now += 250
-            val a = gate.onAnnounced(pending, shown, now) {
+            val a = gate.onSnapshot(snap, simple, shown, now) {
                 freeReads++
                 free
             }
-            when (a) {
-                ConsentAction.None -> Unit
-                is ConsentAction.Withdraw -> if (shown?.manifest?.manifestId == a.manifestId) shown = null
-                is ConsentAction.Ask -> shown = a.question
-                is ConsentAction.Confirm -> {
-                    if (shown?.manifest?.manifestId == a.manifestId) shown = null
-                    confirmed += a.manifestId
-                }
-            }
+            shown = a.questionAfter(shown)
+            if (a is ConsentAction.Confirm) confirmed += a.manifestId
             return a
         }
 
@@ -182,9 +178,8 @@ class ConsentTest {
 
     @Test
     fun alreadyAcceptedFileResumesWithoutQuestion() {
-        // Session conservée de ce fichier (acceptée plus tôt sur ce téléphone) : reprise. En
-        // pratique le cœur reprend lui-même ces sessions sans passer par l'attente ; ce chemin
-        // couvre le cas où il les laisse en attente.
+        // Session conservée de ce fichier (acceptée plus tôt sur ce téléphone) : reprise. Le cœur
+        // ne reprend lui-même que le premier contenu vu ; les suivants passent par cette attente.
         val sc = Screen()
         assertEquals(ConsentAction.Confirm("A"), sc.poll(manifest("A", resumable = true)))
         assertNull(sc.shown)
@@ -193,6 +188,81 @@ class ConsentTest {
         // Pas de rafale tant que le fichier attend encore.
         assertEquals(ConsentAction.None, sc.poll(manifest("A", resumable = true)))
         assertEquals(listOf("A"), sc.confirmed)
+    }
+
+    @Test
+    fun anAcceptedFileTakesTheQuestionOfAnotherOneAway() {
+        // X demandé, sans réponse ; F, déjà accepté, est vu : il est repris au premier sondage, et la
+        // question de X ne reste pas affichée pendant sa réception. Même chose pour le message de place.
+        for (free in listOf(50 * gib, 0L)) {
+            val sc = Screen()
+            assertTrue(sc.poll(manifest("X"), free) is ConsentAction.Ask)
+            assertEquals(ConsentAction.Confirm("F"), sc.poll(manifest("F", resumable = true), free))
+            assertNull(sc.shown)
+            repeat(20) { assertEquals(ConsentAction.None, sc.poll(FastSnapshot(abi = 2, state = "RECEIVING", manifest = manifest("F")))) }
+            assertNull(sc.shown)
+            assertEquals(listOf("F"), sc.confirmed)
+        }
+    }
+
+    @Test
+    fun anAcceptedFileDoesNotWaitForTheAnswerWithTwoSenders() {
+        // X revu sans cesse : la question ne serait jamais oubliée, F ne doit pas en dépendre.
+        val sc = Screen()
+        sc.poll(manifest("X"))
+        repeat(3) { sc.poll(manifest("X")) }
+        assertEquals(ConsentAction.Confirm("F"), sc.poll(manifest("F", resumable = true)))
+        assertNull(sc.shown)
+    }
+
+    @Test
+    fun anAcceptedFileNeverOverridesAnAnswerOfTheUser() {
+        // Refusé pendant cette ouverture de l'écran : pas repris, et la question de X reste.
+        val refused = Screen()
+        refused.gate.refuse("F")
+        refused.poll(manifest("X"))
+        repeat(20) { i -> assertEquals(ConsentAction.None, refused.poll(manifest(if (i % 2 == 0) "F" else "X", resumable = i % 2 == 0))) }
+        assertEquals("X", refused.shown!!.manifest.manifestId)
+        assertTrue(refused.confirmed.isEmpty())
+        // « Recevoir » sur X vient d'être envoyé : un instantané plus ancien où F attend ne le défait pas.
+        val accepted = Screen()
+        accepted.poll(manifest("X"))
+        accepted.accept(pendingNow = "X")
+        assertEquals(ConsentAction.None, accepted.poll(manifest("F", resumable = true)))
+        assertEquals(listOf("X"), accepted.confirmed)
+    }
+
+    @Test
+    fun theTechnicalScreenResumesAnAcceptedFileOnceAndAsksForTheOthers() {
+        val sc = Screen(simple = false)
+        val x = FastSnapshot(abi = 2, state = "AWAIT_CONFIRMATION", pendingManifest = manifest("X"))
+        val f = x.copy(pendingManifest = manifest("F", resumable = true))
+        // Jamais accepté : boîte de l'écran technique, aucune confirmation d'office.
+        repeat(20) { assertEquals(ConsentAction.None, sc.poll(x)) }
+        assertEquals("X", SimpleReceive.manualQuestion(x, emptySet(), false)!!.manifestId)
+        // Déjà accepté : repris, sans boîte, une seule fois par session.
+        assertEquals(ConsentAction.Confirm("F"), sc.poll(f))
+        repeat(20) { assertEquals(ConsentAction.None, sc.poll(f)) }
+        assertNull(SimpleReceive.manualQuestion(f, emptySet(), false))
+        // Reprise refusée par le cœur : la boîte revient, avec l'erreur.
+        assertEquals("F", SimpleReceive.manualQuestion(f, setOf("F"), false)!!.manifestId)
+        assertNull(SimpleReceive.manualQuestion(f, setOf("F"), true))
+        assertNull(SimpleReceive.manualQuestion(x.copy(state = "PAUSED"), emptySet(), false))
+        sc.gate.newSession()
+        assertEquals(ConsentAction.Confirm("F"), sc.poll(f))
+        assertNull(sc.shown)
+    }
+
+    @Test
+    fun aFileBeingPublishedIsNotInterruptedByAResume() {
+        // Tous les blocs de A sont reçus, sa publication n'est pas faite, F attend : confirmer F fermerait A.
+        for (simple in listOf(true, false)) {
+            val sc = Screen(simple = simple)
+            val s = FastSnapshot(abi = 2, state = "AWAIT_CONFIRMATION", manifest = manifest("A"), pendingManifest = manifest("F", resumable = true))
+            repeat(8) { assertEquals(ConsentAction.None, sc.poll(s)) }
+            // Publication en échec : F n'attend plus pour rien.
+            assertEquals(ConsentAction.Confirm("F"), sc.poll(s.copy(backgroundError = "[IO] disque plein")))
+        }
     }
 
     @Test

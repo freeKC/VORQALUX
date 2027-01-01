@@ -85,7 +85,9 @@ iPhone, et cette application les emploie : la 3.2 depuis sa version 0.3.3, la 3.
 de l'interface n'y sont pas joués. Depuis le 2026-12-27, elles sont aussi construites pour Android
 (arm64-v8a et x86_64) par `tools/build-android-sdk-libs.sh`, pour l'AAR du SDK Kotlin. Celles
 d'arm64-v8a ont été chargées sur un téléphone (Galaxy S24+) par l'application d'essai de ce SDK, le 2026-12-30, puis
-le 2026-12-31 avec l'AAR publié, pour un transfert simulé, sans caméra ; x86_64 n'a pas été essayé sur un appareil.
+le 2026-12-31 avec l'AAR publié, pour un transfert simulé, sans caméra. Le 2027-01-01, l'application VORQALUX construite
+depuis les sources les a employées avec la caméra d'un téléphone du même modèle ([android.md](android.md#essai-avec-une-caméra)) ;
+x86_64 n'a pas été essayé sur un appareil.
 
 Chaque crate de bibliothèque ne déclare qu'une bibliothèque dynamique (`cdylib`, dans
 `crates/capi/rx/Cargo.toml` et `crates/capi/tx/Cargo.toml`), et c'est voulu : la bibliothèque

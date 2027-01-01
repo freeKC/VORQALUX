@@ -4,8 +4,9 @@
 #
 # L'APK de DÉBOGAGE de com.vorqalux.app.debug contient un banc de rejeu (activité
 # .bench.BenchActivity, absente de l'APK de publication) : il rejoue un jeu `vqlab-capture-1`
-# (meta.json, frames.jsonl, luma.raw) à cadence fixée à travers la MÊME session native rapide que
-# l'application (nativeFastSubmitFrame), avec ou sans la caméra 4K en marche (images jetées), écrit
+# (meta.json, frames.jsonl, luma.raw) à cadence fixée à travers la session rapide de l'ANCIEN pont
+# (nativeFastSubmitFrame, libvq_ffi.so ; depuis MIG-10f, l'application reçoit par le SDK,
+# libvorqalux_rx.so : ce banc ne mesure plus sa bibliothèque), avec ou sans la caméra 4K en marche (images jetées), écrit
 # une trace native, une trace de mesure (chauffe, batterie, mémoire, CPU par fil) et un rapport,
 # puis se ferme. Aucune action sur l'écran du téléphone n'est nécessaire.
 #

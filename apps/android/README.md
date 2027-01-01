@@ -12,8 +12,10 @@ permission réseau, aucun canal retour : l'émetteur ne sait jamais ce que ce t�
   `VORQALUX_ANDROID_PKG` pour un autre identifiant). minSdk 26, compileSdk/targetSdk 36, ABI `arm64-v8a`
   (téléphones) et `x86_64` (émulateur).
 - Kotlin (Kotlin intégré à AGP 9), Jetpack Compose Material 3 (thème sombre), Camera2 réel
-  (`camera/Camera2Source.kt`), cœur natif Rust `libvq_ffi.so` (crate `crates/ffi`) via JNI ;
-  émission EXPÉRIMENTALE par `libvq_ffi_tx.so` (crate `crates/ffi-tx`), voir plus bas.
+  (`camera/Camera2Source.kt`). Réception FF1 et émission par le SDK Kotlin public `com.vorqalux.sdk` (module
+  `:sdk`, `libvorqalux_rx.so` et `libvorqalux_tx.so`) depuis la révision `db0442a0` (2026-12-31, MIG-10f) ; la
+  version publiée, 0.3.5, emploie encore ses ponts internes. L'ancien pont `libvq_ffi.so` (crate `crates/ffi`) reste pour
+  le profil P0 et pour les outils de débogage.
 
 ## Versions épinglées (`gradle/libs.versions.toml`)
 
@@ -44,13 +46,23 @@ cd apps/android
 
 APK : `app/build/outputs/apk/debug/app-debug.apk`.
 
-Sans le préfixe `:app:`, `assembleDebug` construit aussi l'AAR du SDK Kotlin (module `:sdk`), qui
-demande ses propres bibliothèques natives (`tools/build-android-sdk-libs.sh`, voir
-`sdk/README.md`). L'application n'en dépend pas.
+L'application dépend du SDK Kotlin (module `:sdk`), qui demande ses propres bibliothèques natives
+(`tools/build-android-sdk-libs.sh`, voir `sdk/README.md`). Sans le préfixe `:app:`, `assembleDebug` construit
+aussi son AAR.
+
+`SdkLoopbackTest` joue le parcours de l'application (réglages d'envoi, réception, consentement, reprise, lien) sur les
+vraies bibliothèques du SDK de la machine hôte, images remises en mémoire ; sans `VQ_SDK_NATIVE_DIR`, il est ignoré
+(l'étape `app_jvm` de `tools/ci.sh` lance tous ces essais et refuse un résultat ignoré) :
+
+```bash
+cargo build -p vorqalux-capi-rx -p vorqalux-capi-tx --offline
+VQ_SDK_NATIVE_DIR=$CARGO_TARGET_DIR/debug ./gradlew --offline :app:testDebugUnitTest
+```
 
 ### Bibliothèques natives
 
-La tâche `syncVqNativeLibs` copie `crates/ffi/jniLibs/<abi>/libvq_ffi.so` dans un répertoire
+Celles du SDK viennent du module `:sdk`, qui les contrôle (`syncVqSdkNativeLibs`). Pour l'ancien pont, la tâche
+`syncVqNativeLibs` copie `crates/ffi/jniLibs/<abi>/libvq_ffi.so` dans un répertoire
 généré, ajouté aux `jniLibs` de chaque variante, après contrôle : ELF64 de la bonne architecture,
 chaque segment `PT_LOAD` aligné sur au moins 16 Kio. Pour les recompiler d'abord (appelle
 `tools/build-android-libs.sh`, qui écrit dans `crates/ffi/jniLibs/`) :
@@ -68,7 +80,8 @@ pour des pages de 16 Kio dans l'APK (vérifié par `zipalign -c -P 16 -v 4`).
 analyse le manifeste FUSIONNÉ et l'APK final (`aapt2 dump permissions`) et échoue si une
 permission hors liste blanche apparaît (INTERNET, ACCESS_NETWORK_STATE, Wi-Fi, Bluetooth,
 RECORD_AUDIO… : y compris si une dépendance l'ajoute par fusion), si `allowBackup` n'est pas
-`false`, si `libvq_ffi.so` ou `libvq_ffi_tx.so` manque ou est compressée, ou si l'APK n'est pas aligné 16 Kio.
+`false`, si `libvq_ffi.so`, `libvorqalux_rx.so` ou `libvorqalux_tx.so` manque ou est compressée, si un avis de licence
+manque dans `assets/licenses/`, ou si l'APK n'est pas aligné 16 Kio.
 Rapport : `app/build/reports/vq/apk-policy-<variante>.txt`. Liste blanche : `CAMERA` et
 `com.vorqalux.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (identifiant de l'application suivi du
 suffixe, niveau signature, ajoutée par
@@ -91,12 +104,13 @@ androidx.core).
 | `engine/FrameDumps.kt` | enregistreur d'images caméra (opt-in) : réglages, dossiers `diagnostics/frames/<horodatage>/`, suppression |
 | `engine/Export.kt` | export SAF en continu avec SHA-256 et relecture |
 | `ui/*` | Compose : accueil, capture, fin, reprise, réglages, diagnostics ; géométrie de l'overlay |
-| `core/FastModels.kt`, `core/FastDisplay.kt` | mode rapide FF1 : instantané de `nativeFastSnapshotJson`, bilan de finalisation, configuration, état de l'appareil, libellés |
+| `core/FastModels.kt`, `core/FastDisplay.kt` | mode rapide FF1 : instantané JSON (`snapshotJson` du SDK), bilan de finalisation, configuration, état de l'appareil, libellés |
 | `camera/FastCameraPlan.kt`, `camera/FastCamera.kt` | caméra FF1 : 3840 × 2160 à 30 i/s, pose et ISO fixés, verrous AF/AWB (réglages du labo), fil des images sans attente |
-| `engine/FastEngine.kt`, `engine/DeviceMetrics.kt` | session native rapide, fermeture sur un fil de fond (`NativeCloser`) ; relevé à 1 Hz (chauffe, batterie et branchement `EXTRA_PLUGGED`, énergie CALCUL sur les seuls intervalles débranchés, mémoire, CPU par fil) et trace JSONL de mesure |
+| `engine/FastSession.kt`, `engine/BridgeFastEngine.kt` | ce que le relevé lit d'une session ; session par l'ancien pont, outils de débogage seulement |
+| `engine/FastEngine.kt`, `engine/DeviceMetrics.kt` | session rapide par le récepteur du SDK (`VorqaluxReceiver`), fermeture sur un fil de fond (`NativeCloser`) ; relevé à 1 Hz (chauffe, batterie et branchement `EXTRA_PLUGGED`, énergie CALCUL sur les seuls intervalles débranchés, mémoire, CPU par fil) et trace JSONL de mesure |
 | `ui/FastViewModel.kt`, `ui/FastScreen.kt` | écran « Rapide (FF1) » : réglages, capture, fin (SHA-256 relu), magasin `files/receiver-ff1` |
 | `src/debug/…/bench/*` | banc de rejeu FF1 piloté par adb (DÉBOGAGE seulement, absent de l'APK de publication) : `research/tools/ff1_rx_phone.sh` |
-| `ui/DeliveredContent.kt`, `ui/DeliveredBody.kt`, `ui/DeliveredActions.kt` | texte ou lien reçu (ADR 0019) : réponse de `nativeClassifyDelivered` (règle du cœur), garde « seulement après le SHA-256 relu », contenu de l'écran de fin, gestes (« Copier », « Partager », « Ouvrir le lien » revalidé par le cœur, « Copier l'adresse ») appelés seulement dans des `onClick`, effets du système injectés |
+| `ui/DeliveredContent.kt`, `ui/DeliveredBody.kt`, `ui/DeliveredActions.kt` | texte ou lien reçu (ADR 0019) : réponse de `DeliveredContent.classify` du SDK (règle du cœur), garde « seulement après le SHA-256 relu », contenu de l'écran de fin, gestes (« Copier », « Partager », « Ouvrir le lien » revalidé par le cœur, « Copier l'adresse ») appelés seulement dans des `onClick`, effets du système injectés |
 | `start/PlainText.kt`, `start/UiLanguage.kt`, `res/values{,-en,-fr}/strings.xml` | textes du parcours grand public en français et en anglais (IND-I2-26) : `tr(français, anglais)` pour chaque texte, langue du système relue au début de `onCreate` de chaque activité (français pour un téléphone en français, anglais sinon) ; libellé de la feuille de partage en ressources, anglais en repli ; essais `PlainTextTest`, `UiLanguageTest`. « Détails » et Outils experts restent en français |
 | `src/debug/…/preview/DeliveredPreviewActivity.kt`, `tools/test_delivered_preview.py` | aperçu de l'écran de fin d'un texte ou d'un lien sur émulateur, contenu donné par adb et reconnu par la vraie bibliothèque, gestes journalisés (DÉBOGAGE seulement) ; essai d'interface par adb : rien avant le toucher, un seul geste après |
 
@@ -108,9 +122,8 @@ faux adb : `bash apps/android/tools/test_ff1_rx_phone.sh`).
 Accueil (`start/HomeActivity.kt`, lanceur) : « Envoyer », « Recevoir » (le récepteur existant,
 `MainActivity`, inchangé, qui n'est plus le lanceur) et « Mode avancé » (réglages d'émission).
 « Envoyer » (`tx/SendActivity.kt`) : fichier choisi par le sélecteur du système (aucune
-permission de stockage), copié dans `files/tx/source/`, préparé par la bibliothèque d'émission
-`libvq_ffi_tx.so` (crate `crates/ffi-tx`, au-dessus de la seule façade `vorqalux-tx`, DISTINCTE
-de `libvq_ffi.so`), trame prévue affichée AVANT le démarrage (prévisualisation native :
+permission de stockage), copié dans `files/tx/source/`, préparé par l'émetteur du SDK
+(`VorqaluxSender`, `libvorqalux_tx.so`), trame prévue affichée AVANT le démarrage (prévisualisation native :
 dimensions, module, programme, états par seconde, débit brut calculé, replis), avertissement de
 scintillement à valider, puis écran d'émission en PAYSAGE (portrait en mode avancé) SOUS
 L'HABILLAGE : barre d'application (rail du côté de l'encoche, bouton « Arrêter » toujours
@@ -134,14 +147,15 @@ exportables.
 
 | Fichier | Rôle |
 |---|---|
-| `tx/TxNative.kt` | contrat JNI de `libvq_ffi_tx.so` (14 symboles `Java_com_vorqalux_receiver_tx_TxNative_*`, dont `nativePreview`) |
+| `tx/TxLibrary.kt` | chargement de la bibliothèque d'émission du SDK, horloge ancrée sur `System.nanoTime` |
 | `tx/TxPresenter.kt` | présentation : `SurfaceView`, `lockHardwareCanvas` à chaque rafraîchissement, `Choreographer` sur un fil dédié, fil de travail pour l'état suivant |
 | `tx/TxCadence.kt`, `tx/TxFrame.kt`, `tx/TxZone.kt`, `tx/TxFlow.kt`, `tx/TxReport.kt`, `tx/TxSettings.kt` | logique pure testée en JVM (`TxLogicTest`, `TxZoneTest`) : cadence, tenue, mode, zone sous l'habillage, états, arrêts, JSON |
 | `tx/SendViewModel.kt`, `tx/SendScreens.kt`, `start/*` | écrans (kit graphique `assets/`) |
 
-Bibliothèque : `tools/build-android-tx-libs.sh` (écrit `crates/ffi-tx/jniLibs/`, non suivi ;
-copiée et contrôlée par la tâche `syncVqTxNativeLibs`, comme `libvq_ffi.so`). NOT RUN sur
-appareil au moment de l'écriture.
+L'ancien pont d'émission `libvq_ffi_tx.so` (crate `crates/ffi-tx`, `tools/build-android-tx-libs.sh`) n'est plus embarqué ;
+c'est celui de la version publiée 0.3.5. L'émission par le SDK a été essayée le
+2027-01-01 sur un Galaxy S24+ : un fichier de 1 Mio, reçu dans un navigateur sur un PC avec sa webcam, d'après l'opérateur
+(aucun journal de cette réception, SHA-256 non relevé, enregistrement du fichier non vérifié).
 
 ## Acquisition multicapteur (expérimentale, MS2)
 

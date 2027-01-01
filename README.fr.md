@@ -127,7 +127,7 @@ crates Rust sont publiées sur crates.io, en 0.4.0, et peuvent changer d'API à 
 | Rust | [`vorqalux-tx`](crates/vorqalux-tx) pour émettre, [`vorqalux-rx`](crates/vorqalux-rx) pour recevoir ; le côté émission ne contient aucun code de réception et inversement, règle tenue par les contrôles du projet | Expérimental, 0.4.0 sur crates.io : [tx](https://crates.io/crates/vorqalux-tx), [rx](https://crates.io/crates/vorqalux-rx) |
 | Web | Élément `<vorqalux-sender>`, moteur compilé en WebAssembly, fichiers de 32 Mio au plus : [web/sender](web/sender), [crates/web-tx](crates/web-tx). Élément `<vorqalux-receiver>` pour recevoir : [web/receiver](web/receiver), [crates/web-rx](crates/web-rx) | Émetteur expérimental, essayé dans Chrome sur appareils réels ; récepteur en prototype |
 | C | [`vorqalux.h`](crates/capi/include/vorqalux.h), fonctions préfixées `vqtx_` et `vqrx_`, deux programmes d'exemple | Expérimental, ABI 3.5 dans le dépôt ; [archives 3.4.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0) pour Windows, Linux et macOS (Mac Intel) ; l'application iPhone 0.3.3 emploie la 3.2 |
-| Kotlin | `com.vorqalux.sdk` | Expérimental, version 0.1.0 publiée sur Maven Central (`com.vorqalux:vorqalux-sdk`), non encore employé par l'application Android |
+| Kotlin | `com.vorqalux.sdk` | Expérimental, version 0.1.0 publiée sur Maven Central (`com.vorqalux:vorqalux-sdk`) ; employé par l'application Android construite depuis les sources, essayée avec une caméra le 1er janvier 2027 sur un seul téléphone ; non employé par l'application Android publiée (0.3.5) |
 
 Dans l'exemple d'émission, les premières lignes d'un transfert : ouvrir le fichier en session, puis
 choisir la taille de trame du profil rapide (les commentaires du code sont en anglais).
@@ -204,7 +204,8 @@ Les commandes ci-dessous sont celles consignées dans le dépôt.
   (`cargo build -p vorqalux-desktop`, Rust 1.95 ou plus récent). Les paquets Linux sont fabriqués par
   `tools/build-linux-packages.sh`, l'application macOS par `tools/build-macos-app.sh`.
 - Application Android : voir [apps/android/README.md](apps/android/README.md) (`./gradlew assembleDebug`,
-  `./gradlew testDebugUnitTest` ; bibliothèques natives construites par `tools/build-android-libs.sh`).
+  `./gradlew testDebugUnitTest` ; bibliothèques natives construites par `tools/build-android-sdk-libs.sh` et
+  `tools/build-android-libs.sh`).
 - Paquet de l'émetteur Web : `bash tools/build-web.sh`, voir [web/sender/README.md](web/sender/README.md).
 - Vecteurs de référence (bibliothèque standard de Python) :
   `python docs/spec/reference_vectors.py --check`, `python docs/spec/research_vectors.py --check`,

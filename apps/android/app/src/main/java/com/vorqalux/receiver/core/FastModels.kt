@@ -1,5 +1,6 @@
 package com.vorqalux.receiver.core
 
+import com.vorqalux.sdk.VorqaluxReceiver
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -11,8 +12,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * Modèle de l'instantané JSON de la session rapide FF1 ([NativeCore.nativeFastSnapshotJson],
- * contrat : crates/ffi/src/session/fast/snapshot.rs et la KDoc de NativeCore.kt). Seuls les
+ * Modèle de l'instantané JSON de la session rapide FF1 ([VorqaluxReceiver.snapshotJson], le même que
+ * [NativeCore.nativeFastSnapshotJson], décrit dans la KDoc de NativeCore.kt). Seuls les
  * champs affichés ou relevés par l'application sont décrits ; les autres sont ignorés. Aucune
  * valeur n'est calculée ici : absent ou `null` reste `null` et s'affiche `Format.UNKNOWN` (trait d'union).
  */
@@ -351,7 +352,7 @@ data class FastTraceInfo(
     @SerialName("run_id") val runId: String? = null,
 )
 
-/** Bilan de [NativeCore.nativeFastFinalize]. */
+/** Bilan de la finalisation ([VorqaluxReceiver.resultJson], le même que [NativeCore.nativeFastFinalize]). */
 @Serializable
 data class FastFinal(
     val abi: Int,
@@ -368,8 +369,26 @@ data class FastFinal(
     }
 }
 
-/** Libellés des codes de retour de [NativeCore.nativeFastSubmitFrame]. */
+/**
+ * Libellés des issues de la soumission d'une image, écrits dans les traces et les bilans. Codes de
+ * [NativeCore.nativeFastSubmitFrame] ; les issues du SDK y sont ramenées par [of], et ses erreurs portent
+ * déjà les mêmes numéros (`E_INVALID_ARGUMENT`, `E_BUFFER_TOO_SMALL`, `E_INTERNAL`).
+ */
 object FastCodes {
+    /** Issue sans libellé propre : comptée « AUTRE ». */
+    const val OTHER: Int = Int.MIN_VALUE
+
+    /** Code d'une issue du SDK ; énumération ouverte : une valeur nouvelle vaut [OTHER]. */
+    fun of(outcome: VorqaluxReceiver.SubmitOutcome): Int = when (outcome) {
+        VorqaluxReceiver.SubmitOutcome.ACCEPTED -> NativeCore.FAST_ACCEPTED
+        VorqaluxReceiver.SubmitOutcome.SKIPPED -> NativeCore.FAST_SKIPPED_STANDBY
+        VorqaluxReceiver.SubmitOutcome.DROPPED_QUEUE_FULL -> NativeCore.E_QUEUE_FULL
+        VorqaluxReceiver.SubmitOutcome.PAUSED -> NativeCore.E_PAUSED
+        VorqaluxReceiver.SubmitOutcome.CLOSED -> NativeCore.E_CLOSED
+        VorqaluxReceiver.SubmitOutcome.UNKNOWN_SOURCE -> NativeCore.E_UNKNOWN_SOURCE
+        else -> OTHER
+    }
+
     /** Index d'un code dans les tableaux de compteurs ([NAMES]). */
     fun index(code: Int): Int = when (code) {
         NativeCore.FAST_ACCEPTED -> 0
@@ -454,7 +473,29 @@ data class FastConfig(
 
     fun toJson(): String = toJsonObject().toString()
 
+    /**
+     * Réglages pour le SDK : le consentement et le budget sont des champs de sa configuration, le reste passe
+     * dans `advancedJson`, qui refuse ces clés. Accord manuel seulement ; un contenu déjà accepté reprend sans
+     * question (défaut du SDK).
+     */
+    fun toSdkConfig(): VorqaluxReceiver.Config {
+        require(accept == ACCEPT_MANUAL && expectSha256 == null) { "SDK : consentement manuel, sans SHA-256 attendu" }
+        return VorqaluxReceiver.Config(sdkBudget(diskBudgetBytes)).apply {
+            advancedJson = JsonObject(toJsonObject() - SDK_FIELDS).toString()
+        }
+    }
+
     companion object {
+        /** Clés que le SDK porte dans `VorqaluxReceiver.Config`. */
+        private val SDK_FIELDS = setOf("accept", "expect_sha256", "disk_budget_bytes")
+
+        /**
+         * Budget disque pour le SDK, qui l'exige positif. Place libre inconnue ([bytes] nul) : aucun plafond,
+         * comme avant, donc aucun fichier refusé pour ce motif. Place nulle : 1 octet, qui refuse tout fichier
+         * comme le faisait 0 (il faut toujours au moins 64 Mio de temporaires).
+         */
+        fun sdkBudget(bytes: Long?): Long = bytes?.coerceAtLeast(1) ?: Long.MAX_VALUE
+
         const val ACCEPT_MANUAL = "manual"
         const val ACCEPT_FIRST = "first"
 
@@ -473,8 +514,8 @@ data class FastConfig(
 }
 
 /**
- * État de l'appareil relevé par l'application ([NativeCore.nativeFastSetDeviceState]) : le natif
- * ne lit aucun capteur. `null` = non lu (champ omis).
+ * État de l'appareil relevé par l'application : le natif ne lit aucun capteur. `null` = non lu (champ
+ * omis). [toSdk] pour le SDK, [toJson] pour l'ancien pont ([NativeCore.nativeFastSetDeviceState]).
  */
 data class DeviceState(
     val thermalStatus: Int? = null,
@@ -500,6 +541,21 @@ data class DeviceState(
     }
 
     fun toJson(): String = toJsonObject().toString()
+
+    /** Mêmes champs et mêmes valeurs écartées que [toJsonObject]. */
+    fun toSdk(): VorqaluxReceiver.DeviceState {
+        val s = this
+        return VorqaluxReceiver.DeviceState().apply {
+            thermalStatus = s.thermalStatus?.takeIf { it in 0..6 }
+            thermalHeadroom = s.thermalHeadroom?.takeIf { it.isFinite() }
+            batteryCurrentUa = s.batteryCurrentUa
+            batteryVoltageMv = s.batteryVoltageMv
+            batteryTemperatureDc = s.batteryTemperatureDc
+            batteryLevelPct = s.batteryLevelPct
+            charging = s.charging
+            plugged = s.plugged?.takeIf { it >= 0 }
+        }
+    }
 }
 
 /** Valeur JSON d'un nombre facultatif (non fini ou null = `null`). */

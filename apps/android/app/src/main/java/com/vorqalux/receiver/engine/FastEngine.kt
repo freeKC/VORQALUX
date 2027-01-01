@@ -1,24 +1,28 @@
 package com.vorqalux.receiver.engine
 
 import android.util.Log
+import com.vorqalux.receiver.core.DeviceState
 import com.vorqalux.receiver.core.FastCodes
+import com.vorqalux.receiver.core.FastConfig
 import com.vorqalux.receiver.core.FastFinal
-import com.vorqalux.receiver.core.FastSnapshot
 import com.vorqalux.receiver.core.NativeCore
 import com.vorqalux.receiver.core.SessionList
+import com.vorqalux.receiver.core.sdkText
+import com.vorqalux.sdk.Vorqalux
+import com.vorqalux.sdk.VorqaluxException
+import com.vorqalux.sdk.VorqaluxReceiver
+import com.vorqalux.sdk.VqStatus
 import java.io.File
 import java.nio.ByteBuffer
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicLong
-import java.util.concurrent.atomic.AtomicLongArray
 
 /**
- * Fermetures natives en arrière-plan (fil `vq-ff1-fermeture`) : `nativeFastDestroy` est BLOQUANT
+ * Fermetures natives en arrière-plan (fil `vq-ff1-fermeture`) : [VorqaluxReceiver.close] est BLOQUANT
  * (vidage du pipeline, décodages RaptorQ en cours) et ne doit jamais tourner sur le fil principal
  * (`ViewModel.onCleared`, risque d'ANR). Une ouverture suivante attend la fin des fermetures en
- * cours ([awaitIdle]) pour ne pas trouver le magasin encore pris (`[STORE_IN_USE]`).
+ * cours ([awaitIdle]) pour ne pas trouver le magasin encore pris (`E_STORE_IN_USE`).
  */
 object NativeCloser {
     private val executor = Executors.newSingleThreadExecutor { r -> Thread(r, "vq-ff1-fermeture").apply { isDaemon = true } }
@@ -49,39 +53,81 @@ object NativeCloser {
 }
 
 /**
- * Propriétaire du handle de la session rapide FF1 (une à la fois). Les appels qui peuvent faire
- * des E/S disque ([open], [close], [pause], [finalizeFile], traces) sont faits par l'appelant hors
- * du fil principal et hors du fil des images. [submit] est appelé par le fil des images : il
- * n'attend jamais le pipeline (contrat de `nativeFastSubmitFrame`), ne prend aucun verrou Kotlin
- * et n'alloue rien (compteurs atomiques préalloués).
+ * Ce que [FastEngine] demande au récepteur du SDK. [VorqaluxReceiver] n'existe qu'avec sa bibliothèque
+ * native : les essais JVM lui substituent un récepteur simulé pour les cas d'erreur.
  */
-class FastEngine(val storeDir: File) {
+interface RxPort : AutoCloseable {
+    /** Identité de la bibliothèque native (JSON), pour le journal. */
+    val library: String
+    fun submit(plane: ByteBuffer, width: Int, height: Int, rowStride: Int, info: VorqaluxReceiver.FrameInfo): VorqaluxReceiver.SubmitOutcome
+    fun snapshotJson(): String
+    fun confirm(sessionId: ByteArray)
+    fun pause()
+    fun resume()
+
+    /** Finalisation, puis bilan JSON. */
+    fun finalizeJson(): String
+    fun setDeviceState(state: VorqaluxReceiver.DeviceState)
+    fun startTrace(file: File, maxBytes: Long)
+    fun stopTrace()
+}
+
+/** Le récepteur du SDK, source 0. */
+private class SdkRxPort(private val rx: VorqaluxReceiver) : RxPort {
+    override val library: String get() = Vorqalux.receiverInfoJson()
+
+    override fun submit(plane: ByteBuffer, width: Int, height: Int, rowStride: Int, info: VorqaluxReceiver.FrameInfo) =
+        rx.submitSourceFrame(0, plane, width, height, rowStride, info)
+
+    override fun snapshotJson(): String = rx.snapshotJson()
+    override fun confirm(sessionId: ByteArray) = rx.confirm(sessionId)
+    override fun pause() = rx.pause()
+    override fun resume() = rx.resume()
+
+    override fun finalizeJson(): String {
+        rx.complete()
+        return rx.resultJson()
+    }
+
+    override fun setDeviceState(state: VorqaluxReceiver.DeviceState) = rx.setDeviceState(state)
+    override fun startTrace(file: File, maxBytes: Long) = rx.startTrace(file, maxBytes)
+
+    override fun stopTrace() {
+        rx.stopTrace()
+    }
+
+    override fun close() = rx.close()
+}
+
+/**
+ * Propriétaire du récepteur du SDK ([VorqaluxReceiver], un à la fois). Les appels qui peuvent faire des
+ * E/S disque ([open], [close], [pause], [finalizeFile], traces) sont faits par l'appelant hors du fil
+ * principal et hors du fil des images. [submit] est appelé par le fil des images : il n'attend jamais le
+ * pipeline et ne prend aucun verrou Kotlin.
+ *
+ * Erreurs : [VorqaluxException], dont le `code` se lit par [com.vorqalux.receiver.core.NativeError].
+ */
+class FastEngine(
+    storeDir: File,
+    private val opener: (File, VorqaluxReceiver.Config) -> RxPort = { dir, c -> SdkRxPort(VorqaluxReceiver.open(dir, c)) },
+    private val log: (String) -> Unit = { Log.i(TAG, it) },
+) : FastSession(storeDir) {
 
     @Volatile
-    var handle: Long = 0L
-        private set
+    private var rx: RxPort? = null
 
-    val isOpen: Boolean get() = handle != 0L
-
-    /** Codes rendus par [submit] (index : [FastCodes.index]). */
-    val codes = AtomicLongArray(FastCodes.NAMES.size)
-
-    /** Durée de l'appel JNI de soumission : dernière valeur et maximum (ns). */
-    val lastSubmitNs = AtomicLong(-1)
-    val maxSubmitNs = AtomicLong(0)
+    val isOpen: Boolean get() = rx != null
 
     /** Ouvre la session (bloquant : ouverture du magasin, création des fils natifs). */
     @Synchronized
-    fun open(configJson: String): Long {
-        if (handle != 0L) return handle
+    fun open(config: FastConfig) {
+        if (rx != null) return
         storeDir.mkdirs()
-        for (i in 0 until codes.length()) codes.set(i, 0)
-        lastSubmitNs.set(-1)
-        maxSubmitNs.set(0)
-        val h = NativeCore.nativeFastCreate(storeDir.absolutePath, configJson)
-        handle = h
-        Log.i(TAG, "nativeFastCreate ${storeDir.name} $configJson -> handle $h")
-        return h
+        resetMeter()
+        val c = config.toSdkConfig()
+        val r = opener(storeDir, c)
+        rx = r
+        log("session ouverte par le SDK : ${storeDir.name} ${c.advancedJson} budget ${c.diskBudgetBytes} ${r.library}")
     }
 
     /**
@@ -90,16 +136,28 @@ class FastEngine(val storeDir: File) {
      */
     @Synchronized
     fun close() {
-        val h = handle
-        if (h == 0L) return
-        handle = 0L
-        NativeCore.nativeFastDestroy(h)
-        Log.i(TAG, "nativeFastDestroy $h")
+        val r = rx ?: return
+        rx = null
+        r.close()
+        log("session fermée")
     }
 
     /**
-     * Soumet le plan Y (tampon DIRECT, lu pendant l'appel seulement). Rend le code natif ; jamais
-     * d'exception (handle fermé : [NativeCore.E_CLOSED]).
+     * Ferme la trace, puis la session. Une trace en erreur (`E_IO`, disque plein par exemple) ne doit pas
+     * laisser le magasin ouvert : la session est fermée dans tous les cas, l'erreur de la trace vient après.
+     */
+    fun stopTraceAndClose() {
+        try {
+            stopTrace()
+        } finally {
+            close()
+        }
+    }
+
+    /**
+     * Soumet le plan Y (tampon DIRECT, lu pendant l'appel seulement). Rend un code de [FastCodes], 0 si
+     * l'image est prise ; une erreur du SDK devient son code, jamais une exception sur le fil des images.
+     * Une valeur négative ([timestampNs], [frameNumber], [droppedBefore]) veut dire « inconnue ».
      */
     fun submit(
         yPlane: ByteBuffer,
@@ -111,94 +169,105 @@ class FastEngine(val storeDir: File) {
         frameNumber: Long,
         droppedBefore: Int,
     ): Int {
-        val h = handle
-        val rc = if (h == 0L) {
-            NativeCore.E_CLOSED
-        } else {
-            val t0 = System.nanoTime()
-            val r = NativeCore.nativeFastSubmitFrame(h, yPlane, width, height, rowStride, pixelStride, timestampNs, frameNumber, droppedBefore)
-            val dt = System.nanoTime() - t0
-            lastSubmitNs.set(dt)
-            if (dt > maxSubmitNs.get()) maxSubmitNs.set(dt)
-            r
+        val r = rx
+        val code = when {
+            r == null -> NativeCore.E_CLOSED
+            // Le SDK lit un plan Y serré et ne reçoit pas le pas de pixel : contrôlé ici.
+            pixelStride != 1 -> NativeCore.E_INVALID_ARGUMENT
+            else -> timed {
+                try {
+                    FastCodes.of(r.submit(yPlane, width, height, rowStride, frameInfo(timestampNs, frameNumber, droppedBefore)))
+                } catch (e: VorqaluxException) {
+                    e.code
+                }
+            }
         }
-        codes.incrementAndGet(FastCodes.index(rc))
-        return rc
+        codes.incrementAndGet(FastCodes.index(code))
+        return code
     }
 
-    /** Compteurs de codes de soumission (nom → nombre, seulement les non nuls). */
-    fun codeCounts(): Map<String, Long> {
-        val out = linkedMapOf<String, Long>()
-        for (i in FastCodes.NAMES.indices) {
-            val v = codes.get(i)
-            if (v > 0) out[FastCodes.NAMES[i]] = v
-        }
-        return out
-    }
+    override fun snapshotJson(): String? = rx?.snapshotJson()
 
-    /** Instantané JSON brut (léger : verrous mémoire, aucune E/S) ; null sans handle. */
-    fun snapshotJson(): String? {
-        val h = handle
-        if (h == 0L) return null
-        return NativeCore.nativeFastSnapshotJson(h)
-    }
-
-    fun snapshot(): FastSnapshot? = snapshotJson()?.let { FastSnapshot.parse(it) }
-
-    fun confirm(manifestId: String) = NativeCore.nativeFastConfirm(requireHandle(), manifestId)
+    /** Accord pour le contenu [manifestId] (64 chiffres hexadécimaux). */
+    fun confirm(manifestId: String) = requireOpen().confirm(sessionId(manifestId))
 
     /** Pause (BLOQUANTE : le pipeline natif se vide et tout est ingéré avant la pause). */
     fun pause() {
-        val h = handle
-        if (h != 0L) NativeCore.nativeFastPause(h)
+        rx?.pause()
     }
 
     /** Reprise : pipeline natif neuf (les états non émis pendant la pause ne sont pas des pertes). */
     fun resume() {
-        val h = handle
-        if (h != 0L) NativeCore.nativeFastResume(h)
+        rx?.resume()
     }
 
     /** Finalisation (bloquante) : arrêt définitif du pipeline, SHA-256 relu si complet. */
-    fun finalizeJson(): String = NativeCore.nativeFastFinalize(requireHandle())
+    fun finalizeFile(): FastFinal = FastFinal.parse(requireOpen().finalizeJson())
 
-    fun finalizeFile(): FastFinal = FastFinal.parse(finalizeJson())
-
-    /** État de l'appareil (JSON de [com.vorqalux.receiver.core.DeviceState]) ; sans effet sans handle. */
-    fun setDeviceState(json: String) {
-        val h = handle
-        if (h != 0L) NativeCore.nativeFastSetDeviceState(h, json)
+    override fun setDeviceState(state: DeviceState) {
+        rx?.setDeviceState(state.toSdk())
     }
 
+    /** Trace native, sans borne de taille : durée et poids restent ceux d'avant le SDK, qui borne par défaut. */
     fun startTrace(file: File) {
         file.parentFile?.mkdirs()
-        NativeCore.nativeFastStartTrace(requireHandle(), file.absolutePath)
+        requireOpen().startTrace(file, Long.MAX_VALUE)
     }
-
-    fun stopTrace() {
-        val h = handle
-        if (h != 0L) NativeCore.nativeFastStopTrace(h)
-    }
-
-    /** Sessions persistées du magasin FF1 (le magasin doit être fermé ou ouvert par ce handle). */
-    fun listSessions(): SessionList = SessionList.parse(NativeCore.nativeListSessionsJson(storeDir.absolutePath))
 
     /**
-     * Supprime la session [manifestId] du magasin FF1 (fichier final compris). Handle fermé
-     * exigé (le cœur refuse sinon, `[STORE_IN_USE]`). @return vrai si la session existait.
+     * Ferme la trace. Le SDK dit aussi l'erreur d'une trace arrêtée depuis longtemps, que l'application n'a
+     * jamais montrée : elle va au journal, comme celle d'une session perdue, déjà dite par l'écran ; seul l'échec
+     * de cette fermeture-ci est levé.
      */
-    fun deleteSession(manifestId: String): Boolean {
-        check(handle == 0L) { "[STORE_IN_USE] fermer la session rapide avant suppression" }
-        return NativeCore.nativeDeleteSession(storeDir.absolutePath, manifestId)
+    fun stopTrace() {
+        val r = rx ?: return
+        val running = runCatching { snapshot()?.trace?.active }.getOrNull() ?: false
+        try {
+            r.stopTrace()
+        } catch (e: VorqaluxException) {
+            if (running) throw e
+            log("trace native déjà arrêtée sur une erreur : ${sdkText(e)}")
+        }
     }
 
-    private fun requireHandle(): Long {
-        val h = handle
-        check(h != 0L) { "[NO_ACTIVE_SESSION] aucune session rapide ouverte" }
-        return h
+    /** Sessions persistées du magasin FF1 (lecture seule, session ouverte ou non). */
+    fun listSessions(): SessionList = SessionList.parse(VorqaluxReceiver.sessionsJson(storeDir))
+
+    /**
+     * Supprime la session [manifestId] du magasin FF1 (fichier final compris) ; session fermée exigée.
+     * @return vrai si elle existait.
+     */
+    fun deleteSession(manifestId: String): Boolean {
+        if (rx != null) throw VorqaluxException(VqStatus.E_STORE_IN_USE, "fermer la session rapide avant suppression")
+        return try {
+            VorqaluxReceiver.deleteSession(storeDir, sessionId(manifestId))
+            true
+        } catch (e: VorqaluxException) {
+            if (e.code != VqStatus.E_UNKNOWN_SESSION) throw e
+            false
+        }
     }
+
+    private fun requireOpen(): RxPort =
+        rx ?: throw VorqaluxException(VqStatus.E_NO_ACTIVE_SESSION, "aucune session rapide ouverte")
 
     companion object {
         private const val TAG = "VQ-Fast"
+
+        /** Renseignements d'une image pour le SDK, qui refuse une valeur négative : `null` si inconnue. */
+        fun frameInfo(timestampNs: Long, frameNumber: Long, droppedBefore: Int) = VorqaluxReceiver.FrameInfo().apply {
+            this.timestampNs = timestampNs.takeIf { it >= 0 }
+            this.frameNumber = frameNumber.takeIf { it >= 0 }
+            this.droppedBefore = droppedBefore.takeIf { it >= 0 }?.toLong()
+        }
+
+        /** Identifiant de session du SDK (32 octets) d'un identifiant de manifeste (64 chiffres hexadécimaux). */
+        fun sessionId(manifestId: String): ByteArray {
+            val hex = manifestId.trim()
+            if (hex.length != 64 || hex.any { Character.digit(it, 16) < 0 || it > 'f' }) {
+                throw VorqaluxException(VqStatus.E_INVALID_ARGUMENT, "manifest_id : 64 chiffres hexadécimaux attendus")
+            }
+            return ByteArray(32) { hex.substring(2 * it, 2 * it + 2).toInt(16).toByte() }
+        }
     }
 }

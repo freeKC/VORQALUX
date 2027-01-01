@@ -1,17 +1,14 @@
 package com.vorqalux.receiver.ui
 
 import com.vorqalux.receiver.start.PlainText
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
 import java.io.InputStream
+import com.vorqalux.sdk.DeliveredContent as SdkContent
 
 /**
  * Sens du fichier reçu, complet et vérifié (ADR 0019, `IND-I2-20`) : fichier ordinaire, petit
- * texte ou lien. Valeur rendue par le cœur ([DeliveredContent.parse] de la réponse de
- * `NativeCore.nativeClassifyDelivered`) ; l'application n'a aucune règle de reconnaissance à
- * elle.
+ * texte ou lien. Valeur rendue par le cœur à travers le SDK ([DeliveredContent.sdkCore]) ;
+ * l'application n'a aucune règle de reconnaissance à elle.
  */
 sealed interface Delivered {
     /** Fichier ordinaire : écran de fin habituel. */
@@ -31,15 +28,26 @@ sealed interface Delivered {
     data class Link(val url: String, val host: String) : Delivered
 }
 
+/** Classificateur du cœur : nom assaini et début du fichier, sens du fichier. */
+typealias DeliveredCore = (name: String, head: ByteArray) -> Delivered
+
 /**
- * Lecture de la réponse du cœur et garde de l'ouverture d'un lien (fonctions pures, testées en
- * JVM : DeliveredContentTest). Le classificateur est passé en paramètre
- * (`NativeCore::nativeClassifyDelivered` dans l'application) : les essais JVM lui substituent les
- * réponses réelles écrites par `crates/ffi/tests/delivered.rs`.
+ * Appel du cœur et garde de l'ouverture d'un lien (testés en JVM : DeliveredContentTest). Le
+ * classificateur est passé en paramètre ([sdkCore] dans l'application) : les essais JVM lui substituent
+ * les réponses réelles écrites par `crates/ffi/tests/delivered.rs`.
  */
 object DeliveredContent {
-    /** Schéma du JSON du cœur (`vorqalux_rx::delivered::DELIVERED_JSON_SCHEMA`). */
-    const val SCHEMA = "vorqalux-delivered-1"
+    /**
+     * Classificateur de l'application, celui du SDK (`com.vorqalux.sdk.DeliveredContent.classify`). Type
+     * ouvert : un genre que cette version ne connaît pas est montré comme un fichier.
+     */
+    val sdkCore: DeliveredCore = { name, head -> fromSdk(SdkContent.classify(name, head)) }
+
+    fun fromSdk(c: SdkContent): Delivered = when (c) {
+        is SdkContent.Text -> Delivered.Text(c.text, c.display)
+        is SdkContent.Link -> Delivered.Link(c.url, c.host)
+        else -> Delivered.File
+    }
 
     /**
      * Octets du fichier passés au cœur au plus : 64 Kio + 1. Ce n'est pas la règle (le cœur
@@ -59,43 +67,13 @@ object DeliveredContent {
      */
     const val DISPLAY_MAX = 8_192
 
-    private val json = Json { ignoreUnknownKeys = true }
-
     /**
-     * Réponse du cœur lue avec prudence : tout ce qui n'est pas un texte ou un lien complet et du
-     * bon schéma (JSON illisible, autre schéma, `kind` inconnu, champ manquant ou vide, adresse
-     * ou hôte vides) vaut [Delivered.File], c'est-à-dire l'écran de fin habituel.
+     * Reconnaissance par le cœur ([core]) ; toute erreur (bibliothèque absente,
+     * exception) vaut [Delivered.File].
      */
-    fun parse(text: String): Delivered {
-        val o = try {
-            json.parseToJsonElement(text) as? JsonObject
-        } catch (e: Exception) {
-            null
-        } ?: return Delivered.File
-        fun str(key: String): String? = (o[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
-        if (str("schema") != SCHEMA) return Delivered.File
-        return when (str("kind")) {
-            "text" -> {
-                val t = str("text")
-                val d = str("display")
-                if (t == null || d == null) Delivered.File else Delivered.Text(t, d)
-            }
-            "link" -> {
-                val url = str("url")
-                val host = str("host")
-                if (url.isNullOrEmpty() || host.isNullOrEmpty()) Delivered.File else Delivered.Link(url, host)
-            }
-            else -> Delivered.File
-        }
-    }
-
-    /**
-     * Reconnaissance par le cœur ([core] : `NativeCore::nativeClassifyDelivered`) ; toute
-     * erreur (bibliothèque sans la fonction, exception) vaut [Delivered.File].
-     */
-    fun classify(name: String, head: ByteArray, core: (String, ByteArray) -> String): Delivered =
+    fun classify(name: String, head: ByteArray, core: DeliveredCore): Delivered =
         try {
-            parse(core(name, head))
+            core(name, head)
         } catch (e: Throwable) {
             Delivered.File
         }
@@ -116,7 +94,7 @@ object DeliveredContent {
      * Reconnaissance du fichier reçu [file] (nom assaini [name]) : lecture de son début, puis
      * [core]. Fichier illisible : [Delivered.File]. Appeler hors du fil principal.
      */
-    fun classifyFile(name: String, file: File, core: (String, ByteArray) -> String): Delivered {
+    fun classifyFile(name: String, file: File, core: DeliveredCore): Delivered {
         val head = try {
             file.inputStream().use { readHead(it) }
         } catch (e: Exception) {
@@ -130,7 +108,7 @@ object DeliveredContent {
      * au manifeste ([passed]) et si le fichier est connu ([name], [file]) ; sinon
      * [Delivered.File], sans lire le fichier ni appeler le cœur.
      */
-    fun forFinal(passed: Boolean, name: String?, file: File?, core: (String, ByteArray) -> String): Delivered {
+    fun forFinal(passed: Boolean, name: String?, file: File?, core: DeliveredCore): Delivered {
         if (!passed || name == null || file == null) return Delivered.File
         return classifyFile(name, file, core)
     }
@@ -143,7 +121,7 @@ object DeliveredContent {
      *
      * @return l'adresse passée à [launch], ou null si rien n'a été lancé.
      */
-    fun openLink(shown: Delivered.Link, core: (String, ByteArray) -> String, launch: (String) -> Unit): String? {
+    fun openLink(shown: Delivered.Link, core: DeliveredCore, launch: (String) -> Unit): String? {
         val again = classify(RECHECK_NAME, shown.url.toByteArray(Charsets.UTF_8), core)
         if (again !is Delivered.Link || again.url != shown.url || again.host != shown.host) return null
         launch(again.url)
@@ -222,7 +200,7 @@ object DeliveredTap {
      * l'adresse rendue par le cœur ; « Ouvrir le lien » passe par [DeliveredContent.openLink]
      * (nouvelle validation par [core]). À n'appeler que dans le gestionnaire d'un bouton.
      */
-    fun perform(action: DeliveredAction, d: Delivered, core: (String, ByteArray) -> String, gestures: DeliveredGestures): TapResult =
+    fun perform(action: DeliveredAction, d: Delivered, core: DeliveredCore, gestures: DeliveredGestures): TapResult =
         when {
             action == DeliveredAction.COPY_TEXT && d is Delivered.Text ->
                 if (gestures.copy(d.text)) TapResult(copied = true) else TapResult(problem = PlainText.RX_COPY_FAILED)

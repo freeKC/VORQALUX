@@ -6,6 +6,10 @@ import android.os.StatFs
 import android.provider.OpenableColumns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.vorqalux.receiver.core.sdkText
+import com.vorqalux.sdk.VorqaluxException
+import com.vorqalux.sdk.VorqaluxSender
+import com.vorqalux.sdk.VqStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -54,7 +58,7 @@ data class SendUi(
     val report: JsonObject? = null,
     val androidStats: TxPresenter.Stats? = null,
     val calibration: TxCadence.Measure? = null,
-    /** Prévisualisation native (`nativePreview` : `ok`, `error`, `fit`) pour la zone prévue. */
+    /** Prévisualisation native (`VorqaluxSender.preview` : `ok`, `error`, `fit`) pour la zone prévue. */
     val preview: JsonObject? = null,
     /** Remarques sur la zone prévue (estimation avant bascule, pixels non exacts…). */
     val previewNotes: List<String> = emptyList(),
@@ -82,7 +86,7 @@ data class SendUi(
 
 /**
  * Logique de l'écran « Envoyer » : copie du fichier choisi dans le stockage privé, préparation
- * native (progression, annulation), démarrage, arrêt et bilan. La poignée native vit ici ; la
+ * native (progression, annulation), démarrage, arrêt et bilan. L'émetteur du SDK vit ici ; la
  * présentation (surface, `Choreographer`) vit dans l'activité. Aucun appel natif long sur le fil
  * principal.
  */
@@ -90,8 +94,8 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
     private val _ui = MutableStateFlow(SendUi())
     val ui: StateFlow<SendUi> = _ui.asStateFlow()
 
-    /** Poignée native (0 : aucune). */
-    @Volatile var handle: Long = 0L
+    /** Émetteur du SDK (null : aucun fichier préparé). */
+    @Volatile var sender: VorqaluxSender? = null
         private set
 
     private var job: Job? = null
@@ -116,7 +120,7 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
                 if (f.isFile || now - f.lastModified() > STALE_SOURCE_MS) f.deleteRecursively()
             }
         }
-        val lib = TxNativeLoader.load()
+        val lib = TxLibrary.load()
         _ui.update {
             it.copy(
                 libVersion = lib.getOrNull(),
@@ -204,12 +208,12 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
     private var previewJob: Job? = null
 
     /**
-     * Trame prévue pour la zone [zone] (JSON de [TxZone.zoneJson]) avec les réglages courants :
-     * calcul natif court (`nativePreview`, règle partagée), hors du fil principal ; [notes] :
+     * Trame prévue pour la zone [zone] ([TxZone.surface]) avec les réglages courants :
+     * calcul natif court (`VorqaluxSender.preview`, règle partagée), hors du fil principal ; [notes] :
      * remarques de l'activité affichées avec.
      */
     fun updatePreview(
-        zone: JsonObject?,
+        zone: VorqaluxSender.Surface?,
         notes: List<String>,
         emptyReason: String = "zone d'émission vide",
         reducedResolution: Boolean = false,
@@ -230,13 +234,13 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
         previewJob?.cancel()
         previewJob = viewModelScope.launch {
             val r = withContext(Dispatchers.Default) {
-                runCatching { TxNative.nativePreview(settings, zone.toString()) }
+                runCatching { VorqaluxSender.preview(settings, zone) }
             }
             val o = r.getOrNull()?.let { TxReport.parse(it) }
             _ui.update {
                 it.copy(
                     preview = o,
-                    previewNotes = if (o == null) notes + "prévisualisation impossible : ${r.exceptionOrNull()?.message}" else notes,
+                    previewNotes = if (o == null) notes + "prévisualisation impossible : ${r.exceptionOrNull()?.let { e -> sdkText(e) }}" else notes,
                 )
             }
         }
@@ -313,28 +317,28 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Préparation native du fichier copié (nouvelle poignée). */
+    /** Préparation native du fichier copié (nouvel émetteur). */
     private suspend fun prepare(file: File) {
         _ui.update { it.copy(phase = SendPhase.PREPARING, prepDone = 0, prepTotal = file.length(), countdownS = null, autoInterrupted = false) }
-        val h = withContext(Dispatchers.IO) { TxNative.nativeCreate() }
-        handle = h
+        val tx = withContext(Dispatchers.IO) { VorqaluxSender.create() }
+        sender = tx
         val poll = viewModelScope.launch {
             while (isActive) {
-                TxReport.parse(TxNative.nativeProgressJson(h))?.let { o ->
-                    _ui.update { it.copy(prepDone = TxReport.long(o, "done") ?: 0, prepTotal = TxReport.long(o, "total") ?: it.prepTotal) }
-                }
+                // Émetteur fermé par une erreur interne : c'est prepareFile qui la dit.
+                runCatching { tx.prepareProgress() }.onSuccess { p -> _ui.update { it.copy(prepDone = p.readBytes, prepTotal = p.totalBytes) } }
                 delay(100)
             }
         }
         try {
-            val info = withContext(Dispatchers.IO) { TxNative.nativePrepareFile(h, file.path) }
-            _ui.update { it.copy(phase = SendPhase.READY, prepared = TxReport.parse(info)) }
+            val info = withContext(Dispatchers.IO) { tx.prepareFile(file) }
+            val prepared = TxReport.prepared(info.fileSize, info.chunkCount, info.fileSha256)
+            _ui.update { it.copy(phase = SendPhase.READY, prepared = prepared) }
         } catch (e: Exception) {
-            destroyHandle()
-            if (e.message?.startsWith("[CANCELLED]") == true) {
+            closeSender()
+            if ((e as? VorqaluxException)?.code == VqStatus.E_CANCELLED) {
                 _ui.update { SendUi(libVersion = it.libVersion, libError = it.libError, settings = it.settings, consent = it.consent) }
             } else {
-                fail("préparation : ${e.message}")
+                fail("préparation : ${sdkText(e)}")
             }
         } finally {
             poll.cancel()
@@ -345,7 +349,7 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
     fun cancelPreparation() {
         when (phase) {
             SendPhase.COPYING -> job?.cancel()
-            SendPhase.PREPARING -> handle.takeIf { it > 0 }?.let { TxNative.nativeCancel(it) }
+            SendPhase.PREPARING -> sender?.let { runCatching { it.cancel() } }
             else -> Unit
         }
     }
@@ -370,21 +374,22 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
     fun startEmission(
         screen: ScreenInfo,
         measure: TxCadence.Measure,
-        onStarted: (frame: TxFrame.Rect, hz: Double, started: JsonObject) -> Unit,
+        onStarted: (tx: VorqaluxSender, frame: TxFrame.Rect, hz: Double, started: JsonObject) -> Unit,
         onFailed: (String) -> Unit,
     ) {
         if (phase != SendPhase.CALIBRATING) return
-        val h = handle
+        val tx = sender ?: return onFailed("démarrage : aucun fichier préparé")
         val settings = _ui.value.settings
         _ui.update { it.copy(phase = SendPhase.STARTING, calibration = measure, layout = screen.layout) }
         viewModelScope.launch {
             try {
                 val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(Date())
                 val journal = File(journalDir, "txlog-$stamp.jsonl")
-                val screenJson = TxZone.zoneJson(screen.zone, screen.refreshHz, screen.modeHz, screen.label).toString()
+                val surface = TxZone.surface(screen.zone, screen.refreshHz, screen.modeHz, screen.label)
                 val started = withContext(Dispatchers.IO) {
                     journalDir.mkdirs()
-                    TxNative.nativeStart(h, settings.toNativeJson().toString(), screenJson, journal.path)
+                    tx.start(settings.toNativeJson().toString(), surface, journal)
+                    tx.startJson()
                 }
                 if (phase != SendPhase.STARTING) return@launch // arrêté pendant le démarrage
                 val o = TxReport.parse(started)
@@ -395,19 +400,19 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
                     return@launch
                 }
                 _ui.update { it.copy(phase = SendPhase.EMITTING, started = o, journal = journal) }
-                onStarted(frame, screen.refreshHz, o)
+                onStarted(tx, frame, screen.refreshHz, o)
             } catch (e: Exception) {
                 if (phase != SendPhase.STARTING) return@launch
-                if (TxFlow.startRefusalKeepsSession(e.message)) {
+                if (TxFlow.startRefusalKeepsSession(e)) {
                     // Réglages ou zone refusés par le contrôle préalable du cœur : la session
                     // préparée est intacte (aucun arrêt natif) ; retour à « Fichier prêt », motif
                     // affiché. L'activité quitte l'écran d'émission en suivant la phase.
                     _ui.update {
-                        it.copy(phase = SendPhase.READY, layout = null, message = "Démarrage refusé : ${e.message?.removePrefix("[INVALID_ARGUMENT] ")}")
+                        it.copy(phase = SendPhase.READY, layout = null, message = "Démarrage refusé : ${sdkText(e)?.removePrefix("[INVALID_ARGUMENT] ")}")
                     }
                 } else {
                     // Arrêt complet par l'activité (présentation, vue sombre, natif, bilan).
-                    onFailed("démarrage : ${e.message}")
+                    onFailed("démarrage : ${sdkText(e)}")
                 }
             }
         }
@@ -419,21 +424,21 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun beginStop(cause: StopCause): Boolean {
         if (TxFlow.stopAction(phase, cause) != StopAction.STOP_EMISSION) return false
-        handle.takeIf { it > 0 }?.let { TxNative.nativeStop(it) }
+        sender?.halt()
         _ui.update { it.copy(phase = SendPhase.STOPPING) }
         return true
     }
 
-    /** Fin de l'arrêt hors du fil principal : fils de présentation, bilan natif, poignée libérée. */
+    /** Fin de l'arrêt hors du fil principal : fils de présentation, bilan natif, émetteur fermé. */
     fun finishStop(cause: StopCause, presenter: TxPresenter?, detail: String? = null) {
         viewModelScope.launch {
             val stats = withContext(Dispatchers.IO) { presenter?.release() }
-            val h = handle
+            val tx = sender
             val reportText = withContext(Dispatchers.IO) {
-                if (h > 0) runCatching { TxNative.nativeFinish(h, cause.label) }.getOrNull() else null
+                tx?.let { runCatching { it.finishJson(cause.label) }.getOrNull() }
             }
             val report = reportText?.let { TxReport.parse(it) }
-            destroyHandle()
+            closeSender()
             val bilan = withContext(Dispatchers.IO) {
                 runCatching {
                     journalDir.mkdirs()
@@ -490,7 +495,7 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Retour au choix du fichier (copie supprimée). */
     fun reset() {
-        destroyHandle()
+        closeSender()
         viewModelScope.launch(Dispatchers.IO) { sourceDir.deleteRecursively() }
         _ui.update { SendUi(libVersion = it.libVersion, libError = it.libError, settings = currentSettings(), consent = consentStore.given()) }
     }
@@ -512,16 +517,16 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Libère la poignée sur un fil à part (la destruction attend la fin du pré-calcul). */
-    private fun destroyHandle() {
-        val h = handle
-        handle = 0
-        if (h > 0) Thread({ runCatching { TxNative.nativeDestroy(h) } }, "vq-tx-destroy").start()
+    /** Ferme l'émetteur sur un fil à part (la fermeture attend la fin du pré-calcul). */
+    private fun closeSender() {
+        val tx = sender ?: return
+        sender = null
+        Thread({ runCatching { tx.close() } }, "vq-tx-destroy").start()
     }
 
     override fun onCleared() {
-        handle.takeIf { it > 0 }?.let { runCatching { TxNative.nativeStop(it) } }
-        destroyHandle()
+        sender?.halt()
+        closeSender()
         super.onCleared()
     }
 

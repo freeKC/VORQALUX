@@ -454,13 +454,13 @@ object MetricsLine {
 
 /**
  * Fil de mesure à 1 Hz (`vq-ff1-mesures`) : relève l'appareil, transmet l'état au natif
- * ([FastEngine.setDeviceState] : il apparaît dans l'instantané et la trace native) et écrit une
+ * ([FastSession.setDeviceState] : il apparaît dans l'instantané et la trace native) et écrit une
  * ligne [MetricsLine] dans [file] (stockage propre de l'application ; aucun réseau). Le fil des
  * images n'attend jamais ce fil (aucun verrou commun).
  */
 class MetricsSampler(
     context: Context,
-    private val engine: FastEngine,
+    private val engine: FastSession,
     private val file: File?,
     private val source: String,
     private val frames: FrameSourceStats?,
@@ -551,7 +551,7 @@ class MetricsSampler(
             lastReading = d
             energy.add(d.elapsedRealtimeNs, d.batteryVoltageMv, d.batteryCurrentUa, d.batteryChargeCounterUah, d.plugged)
             try {
-                engine.setDeviceState(d.toDeviceState().toJson())
+                engine.setDeviceState(d.toDeviceState())
             } catch (e: Exception) {
                 Log.w(TAG, "état de l'appareil refusé par le natif", e)
             }

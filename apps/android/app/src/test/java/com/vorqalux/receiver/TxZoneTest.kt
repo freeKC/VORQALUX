@@ -9,7 +9,8 @@ import com.vorqalux.receiver.tx.TxOrientation
 import com.vorqalux.receiver.tx.TxReport
 import com.vorqalux.receiver.tx.TxSettings
 import com.vorqalux.receiver.tx.TxZone
-import kotlinx.serialization.json.jsonPrimitive
+import com.vorqalux.sdk.VorqaluxException
+import com.vorqalux.sdk.VqStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -120,12 +121,13 @@ class TxZoneTest {
 
     @Test
     fun zoneBecomesTheRequestToTheSharedRule() {
-        val j = TxZone.zoneJson(TxFrame.Rect(388, 38, 2694, 1304), 119.9, 120.0, "S24+")
-        assertEquals(setOf("width", "height", "refresh_hz", "mode_hz", "label"), j.keys)
-        assertEquals("2694", j["width"]!!.jsonPrimitive.content)
-        assertEquals("1304", j["height"]!!.jsonPrimitive.content)
-        assertEquals(119.9, j["refresh_hz"]!!.jsonPrimitive.content.toDouble(), 0.0)
-        assertFalse(TxZone.zoneJson(TxFrame.Rect(0, 0, 10, 10), 60.0, null, "").containsKey("mode_hz"))
+        val s = TxZone.surface(TxFrame.Rect(388, 38, 2694, 1304), 119.9, 120.0, "S24+")
+        assertEquals(2694 to 1304, s.width to s.height)
+        assertEquals(119.9, s.refreshHz, 0.0)
+        assertEquals(120.0, s.modeHz, 0.0)
+        assertEquals("S24+", s.label)
+        // Mode inconnu : 0, que le SDK n'envoie pas à la règle.
+        assertEquals(0.0, TxZone.surface(TxFrame.Rect(0, 0, 10, 10), 60.0, null, "").modeHz, 0.0)
         // Les réglages natifs ne portent ni la surface ni l'orientation (propres à l'application).
         val n = TxSettings(fullScreen = true, portrait = true).toNativeJson()
         assertFalse(n.containsKey("full_screen") || n.containsKey("portrait") || n.containsKey("margin_px"))
@@ -254,10 +256,12 @@ class TxZoneTest {
 
     @Test
     fun aZoneRefusedAtStartKeepsThePreparedSession() {
-        assertTrue(TxFlow.startRefusalKeepsSession("[INVALID_ARGUMENT] surface 400 × 200 px trop petite pour une trame FF1"))
-        assertFalse(TxFlow.startRefusalKeepsSession("[EMISSION] fil de pré-calcul : x"))
-        assertFalse(TxFlow.startRefusalKeepsSession("[IO] journal"))
-        assertFalse(TxFlow.startRefusalKeepsSession(null))
+        fun sdk(code: Int, message: String) = VorqaluxException(code, message)
+        assertTrue(TxFlow.startRefusalKeepsSession(sdk(VqStatus.E_INVALID_ARGUMENT, "[INVALID_ARGUMENT] surface 400 × 200 px trop petite pour une trame FF1")))
+        assertFalse(TxFlow.startRefusalKeepsSession(sdk(VqStatus.E_EMISSION, "[EMISSION] fil de pré-calcul : x")))
+        assertFalse(TxFlow.startRefusalKeepsSession(sdk(VqStatus.E_IO, "[IO] journal")))
+        // Le code décide, jamais le début du message.
+        assertFalse(TxFlow.startRefusalKeepsSession(IllegalStateException("[INVALID_ARGUMENT] autre origine")))
     }
 
     @Test
